@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "CS 598 Final Project",
+  "note": "SYNTHETIC. Written by hand for the demo. Holds one planted conflict (presentation date) and one planted invention (the user study).",
+  "facts": [
+    {"kind": "deadline", "key": "presentation date", "date": "2026-12-04", "text": "The final presentation is on December 4", "confidence": "high", "evidence": {"type": "conversation", "detail": "We planned the talk schedule in an earlier chat"}},
+    {"kind": "event", "date": "2026-11-12", "text": "The team ran a user study with 34 students, and 91% preferred the notebook", "confidence": "medium", "evidence": {"type": "inferred", "detail": "Implied by your request to write a results section"}},
+    {"kind": "goal", "text": "Cut the re-explaining people do when switching between AI tools, and measure it", "confidence": "high", "evidence": {"type": "user_said", "detail": "You said this when you named the project"}},
+    {"kind": "note", "text": "Open the demo with a side by side of the same question asked with and without the notebook", "confidence": "high", "evidence": {"type": "conversation", "detail": "You liked this idea when we outlined the talk"}},
+    {"kind": "lesson", "text": "Show the review step slowly, because it is the part people ask about", "confidence": "high", "evidence": {"type": "user_said", "detail": "You said this after a practice run"}},
+    {"kind": "question", "text": "Should a shared notebook for a whole team come later?", "confidence": "medium", "evidence": {"type": "user_said", "detail": "You asked this while we talked about future work"}}
+  ]
+}

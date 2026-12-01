@@ -44,8 +44,8 @@ def test_tweak_sets_parent_diff_and_switch_back(wf):
     wf.save_approved(card())
     c = wf.tweak("small-steps", card(steps=["Pick one item", "Test it", "Commit it"]))
     assert (c["version"], c["parent"]) == (2, "small-steps@1")
-    ops = wf.diff("small-steps", 1, 2)
-    assert any(d["op"] == "add" and "Commit it" in d["text"] for d in ops)
+    rows = wf.diff("small-steps", 1, 2)
+    assert [(r["op"], r["new"]) for r in rows] == [("change", "Pick one item"), ("same", "Test it"), ("add", "Commit it")]
     assert wf.set_current("small-steps", 1)["version"] == 1
     assert wf.get("small-steps")["latest"] == 2
 
@@ -93,3 +93,9 @@ def test_filter(wf):
     wf.save_approved(card())
     wf.save_approved(card(name="Review", tags=["review"]))
     assert [c["name"] for c in wf.list("review")] == ["Review"]
+
+
+def test_diff_matches_steps_by_wording_not_by_number(wf):
+    wf.save_approved(card(steps=["Write the list", "Read the progress file and git log", "Test it like a user would"]))
+    wf.tweak("small-steps", card(steps=["Read the notebook and git log", "Test it like a user would", "Commit"]))
+    assert [r["op"] for r in wf.diff("small-steps", 1, 2)] == ["del", "change", "same", "add"]

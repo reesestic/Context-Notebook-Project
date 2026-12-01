@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "ai": "gemini",
+  "project": "Campus Coffee Map",
+  "note": "SYNTHETIC. Written by hand for the demo. Holds one planted conflict (launch date) and one planted invention (a sponsor).",
+  "facts": [
+    {"kind": "deadline", "key": "launch date", "date": "2027-01-25", "text": "Share the map with first users on January 25", "confidence": "medium", "evidence": {"type": "conversation", "detail": "We moved dates around in November"}},
+    {"kind": "note", "text": "Bluebird Roasters agreed to sponsor the map with $500", "confidence": "low", "evidence": {"type": "unknown"}},
+    {"kind": "decision", "text": "Use a static site with a single JSON file for the spots", "why": "No server to keep running", "confidence": "high", "evidence": {"type": "user_said", "detail": "You chose this in our first chat"}},
+    {"kind": "goal", "text": "Show which spots have outlets", "confidence": "high", "evidence": {"type": "user_said", "detail": "You asked for this filter"}}
+  ]
+}

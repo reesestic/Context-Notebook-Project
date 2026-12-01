@@ -4,6 +4,11 @@
 <p class="crumb"><a href="/workflows">Workflows</a> / <a href="/w/{{ card.workflow_id }}">{{ card.name }}</a></p>
 <div class="head"><div><h1>Version {{ old }} to version {{ new }}</h1></div>
 <form class="row" action="/w/{{ card.workflow_id }}/diff"><label>From<select name="a">{% for x in card.versions %}<option {% if x.version == old %}selected{% endif %}>{{ x.version }}</option>{% endfor %}</select></label><label>To<select name="b">{% for x in card.versions %}<option {% if x.version == new %}selected{% endif %}>{{ x.version }}</option>{% endfor %}</select></label><button>Compare</button></form></div>
-<div class="panel diff">{% for l in lines %}<div class="{{ l.op }}"><span class="mark">{{ {'add': '+', 'del': '-'}.get(l.op, ' ') }}</span>{{ l.text }}</div>{% endfor %}</div>
+<div class="panel diff">
+  <div class="dr dh"><span></span><span>Version {{ old }}</span><span>Version {{ new }}</span></div>
+  {% for r in lines %}<div class="dr {{ r.op }}"><span class="lab">{{ r.label }}</span>
+    <span class="o">{{ r.old }}{% if r.old_done and r.op != 'same' %}<small>Done when: {{ r.old_done }}</small>{% endif %}</span>
+    <span class="n">{{ r.new }}{% if r.new_done and r.op != 'same' %}<small>Done when: {{ r.new_done }}</small>{% endif %}</span></div>{% endfor %}
+</div>
 <div class="actions mt">{% for n in [old, new]|unique %}{% set x = (card.versions|selectattr('version', 'equalto', n)|list)[0] %}{% if x.state == 'active' and n != card.version %}<form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ n }}"><button name="action" value="set_current">Switch to version {{ n }}</button></form>{% elif x.state == 'pending' %}<a class="btn primary" href="/w/{{ card.workflow_id }}?v={{ n }}">Decide on version {{ n }}</a>{% elif n == card.version %}<span class="muted small">Version {{ n }} is in use.</span>{% endif %}{% endfor %}</div>
 {% endblock %}

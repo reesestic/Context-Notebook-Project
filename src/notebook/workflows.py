@@ -321,22 +321,50 @@ class Workflows:
 
     # -- diff -------------------------------------------------------------
 
-    @staticmethod
-    def as_lines(card: dict) -> list[str]:
-        lines = [f"Name: {card['name']}", f"Purpose: {card['purpose']}", f"Use when: {card['when_to_use']}"]
-        for n, step in enumerate(card["steps"], 1):
-            lines.append(f"Step {n}: {step['do']}")
-            if step["done_when"]:
-                lines.append(f"  Done when: {step['done_when']}")
-        lines.append(f"Tags: {', '.join(card['tags']) or 'none'}")
-        return lines
-
     def diff(self, workflow_id: str, old: int, new: int) -> list[dict]:
-        a = self.as_lines(self.version(workflow_id, old))
-        b = self.as_lines(self.version(workflow_id, new))
-        out = []
-        for line in difflib.ndiff(a, b):
-            mark, text = line[:2], line[2:]
-            if mark != "? ":
-                out.append({"op": {"- ": "del", "+ ": "add"}.get(mark, "same"), "text": text})
-        return out
+        """Side-by-side rows. Steps are matched by wording, so a moved number is not a change."""
+        a, b = self.version(workflow_id, old), self.version(workflow_id, new)
+        rows = []
+        for label, field in (("Name", "name"), ("Purpose", "purpose"), ("Use when", "when_to_use"), ("Tags", "tags")):
+            x, y = (", ".join(v) if isinstance(v, list) else v for v in (a[field], b[field]))
+            if x != y:
+                rows.append({"label": label, "op": "change", "old": x, "new": y, "old_done": "", "new_done": ""})
+        for i, j in _align([s["do"] for s in a["steps"]], [s["do"] for s in b["steps"]]):
+            x = a["steps"][i] if i is not None else None
+            y = b["steps"][j] if j is not None else None
+            same = x and y and (x["do"], x["done_when"]) == (y["do"], y["done_when"])
+            rows.append({
+                "label": f"Step {j + 1 if j is not None else i + 1}",
+                "op": "same" if same else "change" if x and y else "add" if y else "del",
+                "old": x["do"] if x else "", "new": y["do"] if y else "",
+                "old_done": x["done_when"] if x else "", "new_done": y["done_when"] if y else ""})
+        return rows
+
+
+def _align(old: list[str], new: list[str]) -> list[tuple[int | None, int | None]]:
+    """Pair up steps in order, choosing the pairing with the most similar wording overall."""
+    def score(x: str, y: str) -> float:
+        wx, wy = set(x.lower().split()), set(y.lower().split())
+        words = len(wx & wy) / max(1, min(len(wx), len(wy)))
+        return max(difflib.SequenceMatcher(None, x.lower(), y.lower()).ratio(), words * 0.9)
+
+    n, m = len(old), len(new)
+    best = [[0.0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            sim = score(old[i], new[j])
+            pair = sim + best[i + 1][j + 1] if sim >= 0.45 else -1
+            best[i][j] = max(pair, best[i + 1][j], best[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < n and j < m:
+        sim = score(old[i], new[j])
+        if sim >= 0.45 and best[i][j] == sim + best[i + 1][j + 1]:
+            out.append((i, j))
+            i, j = i + 1, j + 1
+        elif best[i][j] == best[i + 1][j]:
+            out.append((i, None))
+            i += 1
+        else:
+            out.append((None, j))
+            j += 1
+    return out + [(k, None) for k in range(i, n)] + [(None, k) for k in range(j, m)]

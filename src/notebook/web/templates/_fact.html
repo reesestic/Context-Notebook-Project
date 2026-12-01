@@ -9,7 +9,7 @@
   <p>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</p>{% if f.why %}<p class="muted">Why: {{ f.why }}</p>{% endif %}
   {% endif %}
   <p class="evq">{{ f.confidence|capitalize }} confidence.{% if f.evidence %} Says it learned this from: {{ f.evidence.type|replace('_', ' ') }}{% if f.evidence.detail %}, "{{ f.evidence.detail }}"{% endif %}{% endif %}</p>
-  {% if f.flags %}<ul class="flags">{% for x in f.flags %}<li class="{{ '' if x|strong else 'weak' }}">{{ x|capitalize }}</li>{% endfor %}</ul>{% endif %}
+  {% if f.flags %}<ul class="flags">{% for x in f.flags %}<li class="{{ '' if x|strong else 'weak' }}">{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul>{% endif %}
   {% if f.action %}<p class="evq">You chose: {{ {'accept': 'add it', 'use_import': 'use the import', 'keep_notebook': 'keep the notebook', 'keep_both': 'keep both', 'reject': 'reject'}[f.action.action] }}.</p>
   {% elif f.needs_review %}
   <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll>

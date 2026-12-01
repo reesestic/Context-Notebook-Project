@@ -110,11 +110,18 @@ def via_note(entry: dict) -> str:
     return ""
 
 
+def origin(card: dict) -> str:
+    """A tweaked research card no longer says exactly what the paper says, so do not claim it does."""
+    if card["source_type"] == "research":
+        return "Adapted from research" if card["parent"] else "From research"
+    return {"learned": "Learned from your work", "user": "Written by you"}[card["source_type"]]
+
+
 env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(), trim_blocks=True,
                   lstrip_blocks=True)
 env.filters.update(linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
 env.globals.update(KIND_LABEL=KIND_LABEL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
-                   today=today)
+                   today=today, origin=origin)
 
 
 def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlette:

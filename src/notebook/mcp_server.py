@@ -95,7 +95,7 @@ def _card(c: dict, *, full: bool) -> dict:
         out["steps"] = c["steps"]
         out["parent"] = c["parent"]
         if c["citation_url"]:
-            out["citation"] = {"title": c["citation_title"], "url": c["citation_url"]}
+            out["adapted_from" if c["parent"] else "citation"] = {"title": c["citation_title"], "url": c["citation_url"]}
     return out
 
 

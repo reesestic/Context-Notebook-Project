@@ -117,7 +117,7 @@ def test_workflow_pages(web, nb, project):
     r = web.post("/w/one-feature-per-session/tweak", data=form)
     assert "version 2" in r.text
     d = web.get("/w/one-feature-per-session/diff?a=1&b=2").text
-    assert 'class="add"' in d and 'class="del"' in d
+    assert 'class="dr del"' in d and "Second" in d
     web.post("/w/one-feature-per-session/decide", data={"action": "set_current", "version": "1"})
     assert Workflows(nb).get("one-feature-per-session")["version"] == 1
     r = web.post("/workflows", data={**form, "name": "Mine"})

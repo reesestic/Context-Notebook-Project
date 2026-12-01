@@ -19,7 +19,7 @@ from .workflows import Workflows
 
 # Phase, the words that signal it, and how the step reads. First match wins.
 PHASES = [
-    ("scope", r"\b(scop\w*|requirement\w*|handout|brief|goal\w*|register\w*|idea|pick(ed)? (a|the) (topic|project))\b",
+    ("scope", r"\b((read|reread|opened) (the |our )?(handout|brief|requirements|assignment|spec)|scop\w*|requirement\w*|handout|brief|goal\w*|register\w*|idea|pick(ed)? (a|the) (topic|project))\b",
      "Read the requirements and write down the goal", "The goal and constraints are in the notebook"),
     ("research", r"\b(research\w*|read|survey\w*|interview\w*|compar\w*|literature|source\w*|paper\w*|looked (at|into))\b",
      "Research what exists before choosing", "Findings are recorded with their source"),

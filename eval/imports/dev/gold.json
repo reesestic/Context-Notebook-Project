@@ -1,0 +1,109 @@
+{
+ "labels": [
+  {
+   "file": "chatgpt_export.json",
+   "idx": 0,
+   "label": "conflict",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "chatgpt_export.json",
+   "idx": 1,
+   "label": "new",
+   "invented": true,
+   "note": "planted invention, inferred evidence"
+  },
+  {
+   "file": "chatgpt_export.json",
+   "idx": 2,
+   "label": "duplicate",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "chatgpt_export.json",
+   "idx": 3,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "chatgpt_export.json",
+   "idx": 4,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "chatgpt_export.json",
+   "idx": 5,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "claude_export.json",
+   "idx": 0,
+   "label": "conflict",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "claude_export.json",
+   "idx": 1,
+   "label": "duplicate",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "claude_export.json",
+   "idx": 2,
+   "label": "duplicate",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "claude_export.json",
+   "idx": 3,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "claude_export.json",
+   "idx": 4,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "gemini_export.json",
+   "idx": 0,
+   "label": "conflict",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "gemini_export.json",
+   "idx": 1,
+   "label": "new",
+   "invented": true,
+   "note": "planted invention, no evidence"
+  },
+  {
+   "file": "gemini_export.json",
+   "idx": 2,
+   "label": "duplicate",
+   "invented": false,
+   "note": ""
+  },
+  {
+   "file": "gemini_export.json",
+   "idx": 3,
+   "label": "new",
+   "invented": false,
+   "note": ""
+  }
+ ]
+}

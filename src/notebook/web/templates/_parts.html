@@ -13,9 +13,9 @@
     <span class="who">{{ SOURCE_LABEL[e.source] }}</span>
     {% if e.kind == 'deadline' and e.date and e.state == 'active' %}<span class="{{ 'due' if e.date[:10] >= today() }}">{{ e.date|until }}</span>
     {% elif e.kind == 'decision' and e.date %}<span>{{ e.date|day }}</span>
-    {% else %}<span>{{ e.created_at|day }}</span>{% endif %}
+    {% elif not (e.kind == 'event' and e.date) %}<span>{{ e.created_at|day }}</span>{% endif %}
     {% if e|via_note %}<span>{{ e|via_note }}</span>{% endif %}
-    <a href="/e/{{ e.entry_id }}">{{ 'edited ' ~ (e.version - 1) ~ 'x' if e.version > 1 else 'details' }}</a>
+    {% if e.version > 1 %}<a href="/e/{{ e.entry_id }}">edited {{ e.version - 1 }} time{{ 's' if e.version > 2 }}</a>{% else %}<a class="det" href="/e/{{ e.entry_id }}">details</a>{% endif %}
   </div>
 </li>
 {% endmacro %}

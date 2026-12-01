@@ -38,7 +38,7 @@ STOP = set(
     "your they their he she his her who which what when where there here also so than then into over per "
     "about up out if but just very more most any all each".split())
 NEGATION = {"not", "no", "never", "without", "cannot", "won't", "don't", "isn't", "aren't", "instead",
-            "no longer", "dropped", "cancelled", "canceled", "against", "rejected", "avoid"}
+            "no longer", "dropped", "cancelled", "canceled", "rejected"}
 WORD_NUM = {w: n for n, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
@@ -287,7 +287,7 @@ def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
     elif not detail:
         flags.append("evidence has no detail")
     if fact["confidence"] == "low":
-        flags.append("the AI has low confidence")
+        flags.append("low confidence")
     s = Statement(fact)
     known_numbers = set().union(*(k.numbers for k in known)) if known else set()
     known_urls = set().union(*(k.urls for k in known)) if known else set()

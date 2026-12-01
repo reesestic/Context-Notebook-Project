@@ -11,9 +11,9 @@
   {% for f in g.facts if not f.clean %}{% include "_fact.html" %}{% endfor %}
   {% if clean %}
     <div class="fact">
-      <div class="actions"><span class="label new">{{ clean|length }} new, with evidence, no conflicts</span><form method="post" action="/imports/{{ g.info.id }}/accept-clean" data-keep-scroll><button class="primary sm">Add all {{ clean|length }}</button></form></div>
+      <div class="actions"><span class="label new">{{ clean|length }} new, with evidence and no conflicts</span><form method="post" action="/imports/{{ g.info.id }}/accept-clean" data-keep-scroll><button class="primary sm">Add all {{ clean|length }}</button></form></div>
+      <details class="ev"><summary>Read or reject them one by one</summary>{% for f in clean %}{% include "_fact.html" %}{% endfor %}</details>
     </div>
-    {% for f in clean %}{% include "_fact.html" %}{% endfor %}
   {% endif %}
   </div>
 </section>
