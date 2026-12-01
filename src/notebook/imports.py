@@ -190,7 +190,11 @@ def swapped_direction(a: str, b: str) -> bool:
     if not x or not y:
         return False
     x1, x2, y1, y2 = (words_in(t) for t in (x[1], x[2], y[1], y[2]))
-    return len(x1 & y2) > len(x1 & y1) and len(x2 & y1) > len(x2 & y2)
+
+    def part(a: set, b: set) -> float:
+        return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+    return part(x1, y2) > part(x1, y1) and part(x2, y1) > part(x2, y2)
 
 
 def _both_have_extra(a: set, b: set) -> bool:
