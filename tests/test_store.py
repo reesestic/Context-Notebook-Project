@@ -104,3 +104,17 @@ def test_backup_is_a_usable_notebook(nb, project, tmp_path):
     nb.add_entry(project, "note", "in the backup")
     target = nb.backup(tmp_path / "copy" / "notebook.db")
     assert Notebook(target.parent, mirror=False).search("backup")
+
+
+def test_decision_date_is_local_not_utc(nb, project, monkeypatch):
+    import datetime as dt
+    import notebook.store as store
+
+    class Late(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):  # 9:46 PM in Boston is already tomorrow in UTC
+            t = dt.datetime(2026, 12, 1, 2, 46, tzinfo=dt.timezone.utc)
+            return t.astimezone(tz or dt.timezone(dt.timedelta(hours=-5)))
+
+    monkeypatch.setattr(store, "datetime", Late)
+    assert nb.record_decision(project, "x", "y")["date"] == "2026-11-30"

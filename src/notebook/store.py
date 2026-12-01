@@ -43,6 +43,11 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def today() -> str:
+    """The user's date, not UTC: a decision made at 9 PM in Boston is dated that day."""
+    return datetime.now().astimezone().date().isoformat()
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_hex(4)}"
 
@@ -173,7 +178,7 @@ class Notebook:
             row["open_questions"] = sum(e["kind"] == "question" for e in live)
             row["updated_at"] = max([e["created_at"] for e in live], default=row["created_at"])
             upcoming = sorted(
-                e["date"] for e in live if e["kind"] == "deadline" and e["date"] and e["date"] >= now()[:10]
+                e["date"] for e in live if e["kind"] == "deadline" and e["date"] and e["date"][:10] >= today()
             )
             row["next_deadline"] = upcoming[0] if upcoming else None
         return sorted(rows, key=lambda r: r["updated_at"], reverse=True)
@@ -262,7 +267,7 @@ class Notebook:
         clean_text(why, "why")
         return self.add_entry(
             project, "decision", decision, why=why, source=source, via=via,
-            date=date or now()[:10],
+            date=date or today(),
         )
 
     def edit_entry(

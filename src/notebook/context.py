@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import re
 
-from .store import Notebook, now
+from .store import Notebook, today
 from .workflows import Workflows
 
 TOKEN_BUDGET = 1400  # target is under 1,500; the gap absorbs tokenizer differences
@@ -49,9 +49,8 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
     def newest(kind: str) -> list[dict]:
         return sorted(by_kind.get(kind, []), key=lambda e: e["row_id"], reverse=True)
 
-    today = now()[:10]
     deadlines = sorted(by_kind.get("deadline", []), key=lambda e: e["date"] or "9999")
-    upcoming = [d for d in deadlines if not d["date"] or d["date"][:10] >= today]
+    upcoming = [d for d in deadlines if not d["date"] or d["date"][:10] >= today()]
     past = [d for d in deadlines if d not in upcoming]
     workflows = Workflows(nb).active_for(info["id"])
 

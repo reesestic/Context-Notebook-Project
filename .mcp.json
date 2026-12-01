@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "project-notebook": {
+      "command": "uv",
+      "args": ["run", "--quiet", "notebook-mcp"],
+      "env": { "PROJECT_NOTEBOOK_DIR": "${PROJECT_NOTEBOOK_DIR:-}" }
+    }
+  }
+}
