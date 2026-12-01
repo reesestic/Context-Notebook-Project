@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}Connect an AI{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Connect an AI</h1><p class="lede">Any MCP client can read and update this notebook. Accepting imports and approving workflows stays here, with you.</p></div></div>
+<div class="stack">
+<section class="panel pad stack"><h2>Claude Code</h2><p class="muted">In a terminal, for every project on this computer:</p>{{ parts.copybox('c1', 'claude mcp add --scope user project-notebook -- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
+<section class="panel pad stack"><h2>Codex CLI</h2><p class="muted">In a terminal:</p>{{ parts.copybox('c2', 'codex mcp add project-notebook -- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
+<section class="panel pad stack"><h2>Any client that speaks streamable HTTP</h2><p class="muted">While this app is running:</p>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}</section>
+<section class="panel pad stack"><h2>Check that it works</h2><p class="muted">Start a session and ask:</p>{{ parts.copybox('c4', 'Load my project notebook and tell me what I am working on.') }}</section>
+<section class="panel pad stack"><h2>Your files</h2><p>Everything is in <code>{{ data_dir }}</code>: one database, plus a folder of readable files for each project. Copy it, back it up, or delete it. By default, connected AIs use <code>~/.project-notebook</code>. Set <code>PROJECT_NOTEBOOK_DIR</code> to use another folder.</p></section>
+</div>
+{% endblock %}

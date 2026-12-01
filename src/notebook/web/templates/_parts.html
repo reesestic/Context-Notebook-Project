@@ -1,0 +1,57 @@
+{% macro entry(e, editable=True, show_kind=False) %}
+<li class="entry s-{{ e.source }} {{ 'done' if e.state == 'done' }}">
+  <div class="body">
+    {% if show_kind %}<span class="kindname">{{ KIND_LABEL[e.kind] }}</span>{% endif %}
+    {% if e.date and e.kind in ('deadline', 'event') %}<span class="when">{{ e.date|day }}</span>{% endif %}
+    <div class="t">{{ e.text|linkify }}</div>
+    {% if editable and e.kind in ('question', 'deadline', 'goal') and e.state == 'active' %}
+    <form class="mini" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="state" value="done"><input type="hidden" name="next" value="project"><button class="quiet">{{ 'Answered' if e.kind == 'question' else 'Done' }}</button></form>
+    {% endif %}
+  </div>
+  {% if e.why %}<div class="why">Why: {{ e.why|linkify }}</div>{% endif %}
+  <div class="meta">
+    <span class="who">{{ SOURCE_LABEL[e.source] }}</span>
+    {% if e.kind == 'deadline' and e.date and e.state == 'active' %}<span class="{{ 'due' if e.date[:10] >= today() }}">{{ e.date|until }}</span>
+    {% elif e.kind == 'decision' and e.date %}<span>{{ e.date|day }}</span>
+    {% else %}<span>{{ e.created_at|day }}</span>{% endif %}
+    {% if e|via_note %}<span>{{ e|via_note }}</span>{% endif %}
+    <a href="/e/{{ e.entry_id }}">{{ 'edited ' ~ (e.version - 1) ~ 'x' if e.version > 1 else 'details' }}</a>
+  </div>
+</li>
+{% endmacro %}
+
+{% macro section(kind, rows, limit=6, title=None) %}
+<section class="sec">
+  <header><h2>{{ title or SECTION_LABEL[kind] }}</h2><span class="n">{{ rows|length }}</span></header>
+  <ul class="entries">
+  {% for e in rows[:limit] %}{{ entry(e) }}{% endfor %}
+  {% if rows|length > limit %}
+  <li><details><summary class="more">Show {{ rows|length - limit }} more</summary><ul class="entries">{% for e in rows[limit:] %}{{ entry(e) }}{% endfor %}</ul></details></li>
+  {% endif %}
+  </ul>
+</section>
+{% endmacro %}
+
+{% macro tabs(p, tab) %}
+<nav class="tabs" aria-label="Project">
+  {% for id, label, url in [('overview', 'Overview', ''), ('timeline', 'Timeline', '/timeline'), ('brief', 'What an AI sees', '/brief'), ('imports', 'Imports', '/imports')] %}
+  <a href="/p/{{ p.id }}{{ url }}" {% if tab == id %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro steps(v, evidence={}) %}
+<ol class="steps panel">
+{% for s in v.steps %}
+  <li>{{ s.do|linkify }}
+    {% if s.done_when %}<div class="dw">Done when: {{ s.done_when }}</div>{% endif %}
+    {% if s.evidence %}<details class="ev"><summary>From {{ s.evidence|length }} timeline {{ 'entry' if s.evidence|length == 1 else 'entries' }}</summary>
+      <ul>{% for ref in s.evidence %}{% set e = evidence.get(ref) %}{% if e %}<li><a href="/e/{{ e.entry_id }}">{{ e.text }}</a></li>{% endif %}{% endfor %}</ul></details>{% endif %}
+  </li>
+{% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro copybox(id, text) %}
+<div class="copybox"><pre class="code" id="{{ id }}">{{ text }}</pre><button type="button" class="sm" data-copy="{{ id }}">Copy</button></div>
+{% endmacro %}

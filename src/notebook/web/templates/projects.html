@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Projects</h1><p class="lede">What you are working on, in one place that every AI can read. The files are yours: <code>{{ data_dir }}</code></p></div></div>
+{% if projects %}
+<div class="grid">
+{% for p in projects %}
+  <a class="card panel" href="/p/{{ p.id }}">
+    <h2>{{ p.name }}</h2>
+    {% if p.status %}<p class="now">{{ p.status }}</p>{% elif p.summary %}<p>{{ p.summary }}</p>{% endif %}
+    <div class="foot">
+      {% if p.next_deadline %}<span class="due">Next deadline {{ p.next_deadline|until }}</span>{% endif %}
+      {% if p.waiting %}<span class="due">{{ p.waiting }} to review</span>{% endif %}
+      <span>{{ p.entry_count }} entries</span>
+      {% if p.active %}<span>{{ p.active|length }} workflow{{ 's' if p.active|length > 1 }} on</span>{% endif %}
+      <span>Updated {{ p.updated_at|ago }}</span>
+    </div>
+  </a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty"><h2>No projects yet</h2><p>Start one below, or <a href="/connect">connect an AI</a> and ask it to create one for you.</p></div>
+{% endif %}
+<details class="add mt" {% if not projects %}open{% endif %}>
+  <summary>Start a project</summary>
+  <form class="panel pad fields" method="post" action="/projects">
+    <label>Name<input name="name" required maxlength="120"></label>
+    <label>What is it, in a paragraph<textarea name="summary" maxlength="4000"></textarea></label>
+    <div class="actions"><button class="primary">Create project</button></div>
+  </form>
+</details>
+{% endblock %}

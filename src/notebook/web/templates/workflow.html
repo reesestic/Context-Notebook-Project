@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}{{ v.name }}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/workflows">Workflows</a></p>
+<div class="head"><div><h1>{{ v.name }}</h1><p class="lede">{{ v.purpose }}</p></div>{% if v.state == 'active' %}<a class="btn" href="/w/{{ card.workflow_id }}/edit?v={{ v.version }}">Tweak</a>{% endif %}</div>
+{% if v.state == 'pending' %}
+<div class="notice"><b>{% if v.source_type == 'learned' %}This is the workflow your timeline shows. Keep it?{% else %}This draft is not in use yet.{% endif %}</b>
+  <div class="small">{% if card.state == 'active' %}It would replace version {{ card.version }}. <a href="/w/{{ card.workflow_id }}/diff?a={{ card.version }}&b={{ v.version }}">See what changes</a>.{% elif v.citation_url %}Check the steps against <a href="{{ v.citation_url }}" target="_blank" rel="noopener noreferrer">the page</a> first.{% else %}Open any step to see the entries it came from.{% endif %} No AI can load it until you approve it.</div>
+  <div class="actions">
+    <form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button class="primary" name="action" value="approve">{{ 'Keep' if v.source_type == 'learned' else 'Approve' }}</button></form>
+    <a class="btn" href="/w/{{ card.workflow_id }}/edit?v={{ v.version }}">Tweak first</a>
+    <form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button class="quiet" name="action" value="discard">Discard</button></form>
+  </div></div>
+{% elif v.state == 'discarded' %}<div class="notice">You discarded this version.</div>
+{% elif v.version != card.version %}<div class="notice plain">You are looking at version {{ v.version }}. Version {{ card.version }} is in use.<div class="actions"><form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button class="sm" name="action" value="set_current">Switch to version {{ v.version }}</button></form></div></div>{% endif %}
+<div class="cols"><div>{{ parts.steps(v, evidence) }}</div>
+<aside class="side">
+  <section class="sec"><dl class="facts">
+    <dt>Use when</dt><dd>{{ v.when_to_use }}</dd>
+    <dt>Comes from</dt><dd><span class="tag {{ v.source_type }}">{{ {'research': 'Research', 'learned': 'Your own project', 'user': 'You'}[v.source_type] }}</span></dd>
+    {% if v.citation_url %}<dt>Source</dt><dd><a href="{{ v.citation_url }}" target="_blank" rel="noopener noreferrer">{{ v.citation_title }}</a></dd>{% endif %}
+    {% if v.parent %}{% set pid, pv = v.parent.split('@') %}<dt>Based on</dt><dd><a href="/w/{{ pid }}?v={{ pv }}">{{ 'version ' ~ pv if pid == card.workflow_id else pid ~ ' v' ~ pv }}</a></dd>{% endif %}
+    {% if v.tags %}<dt>Tags</dt><dd>{{ v.tags|join(', ') }}</dd>{% endif %}
+    {% if card.projects %}<dt>On for</dt><dd>{% for p in card.projects %}<a href="/p/{{ p }}">{{ p }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+  </dl></section>
+  <section class="sec"><header><h2>Versions</h2></header><ul class="vers panel">{% for x in card.versions|reverse %}
+    <li><span class="t"><a href="/w/{{ card.workflow_id }}?v={{ x.version }}">Version {{ x.version }}</a><br><span class="small muted">{{ SOURCE_LABEL[x.source] if x.via != 'seed-library' else 'Seed library' }}, {{ x.created_at|day }}</span></span>{% if x.version == card.version and x.state == 'active' %}<span class="small label new">in use</span>{% elif x.state != 'active' %}<span class="small muted">{{ x.state }}</span>{% endif %}{% if x.version > 1 %}<a class="small" href="/w/{{ card.workflow_id }}/diff?a={{ x.version - 1 }}&b={{ x.version }}">changes</a>{% endif %}</li>
+  {% endfor %}</ul></section>
+  {% if children %}<section class="sec"><header><h2>Made from this</h2></header>{% for c in children %}<p class="small"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a></p>{% endfor %}</section>{% endif %}
+</aside></div>
+{% endblock %}

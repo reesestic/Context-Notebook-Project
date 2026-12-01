@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "ai": "claude",
+  "project": "CS 598 Final Project",
+  "note": "SYNTHETIC. Written by hand for the demo. Holds one planted conflict (where the data lives).",
+  "facts": [
+    {"kind": "decision", "text": "Keep the notebook in a hosted database, not local files", "why": "Easier to sync between computers", "confidence": "medium", "evidence": {"type": "conversation", "detail": "Came up while comparing storage options"}},
+    {"kind": "decision", "text": "Add portable workflows to the notebook", "why": "How you work should move with you", "confidence": "high", "evidence": {"type": "user_said", "detail": "You said this on Nov 30"}},
+    {"kind": "deadline", "key": "zip deadline", "date": "2026-12-13T23:59", "text": "ZIP is due December 13 at 11:59 PM", "confidence": "high", "evidence": {"type": "document", "detail": "Final project handout"}},
+    {"kind": "goal", "text": "Keep the live demo under four minutes", "confidence": "high", "evidence": {"type": "user_said", "detail": "You set this limit when we planned the talk"}},
+    {"kind": "lesson", "text": "Name the exact command before running it on stage", "confidence": "high", "evidence": {"type": "conversation", "detail": "From the rehearsal notes you pasted"}}
+  ]
+}

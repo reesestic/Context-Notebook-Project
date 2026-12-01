@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ KIND_LABEL[e.kind] }}, {{ p.name }}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/p/{{ p.id }}">{{ p.name }}</a> / {{ KIND_LABEL[e.kind] }}</p>
+<div class="cols"><div>
+  <form class="panel pad fields" method="post" action="/e/{{ e.entry_id }}/edit">
+    <label>{{ KIND_LABEL[e.kind] }}<textarea name="text" required maxlength="4000">{{ e.text }}</textarea></label>
+    {% if e.kind == 'decision' or e.why %}<label>Why<textarea name="why" maxlength="4000">{{ e.why or '' }}</textarea></label>{% endif %}
+    <div class="row">
+      {% if e.kind in ('deadline', 'event', 'decision') or e.date %}<label>Date<input name="date" value="{{ e.date or '' }}" placeholder="2026-12-03 or 2026-12-03T14:00"></label>{% endif %}
+      {% if e.kind not in ('summary', 'status') %}<label>State<select name="state">{% for s, label in [('active', 'Active'), ('done', 'Done'), ('retracted', 'Retracted (was wrong)')] %}<option value="{{ s }}" {% if e.state == s %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+    </div>
+    <div class="actions"><button class="primary">Save new version</button><span class="muted small">The current version stays in the history.</span></div>
+  </form>
+</div><aside class="side">
+  <section class="sec"><header><h2>History</h2><span class="n">{{ history|length }}</span></header>
+  <ul class="entries">{% for h in history %}<li class="entry s-{{ h.source }}"><div class="t">{% if h.date %}<b>{{ h.date|day }}</b> {% endif %}{{ h.text|linkify }}</div>{% if h.why %}<div class="why">Why: {{ h.why }}</div>{% endif %}
+  <div class="meta"><span class="who">{{ SOURCE_LABEL[h.source] }}</span><span>via {{ h.via }}</span><span>v{{ h.version }}, {{ h.created_at|day }}</span>{% if h.state != 'active' %}<span>{{ h.state }}</span>{% endif %}</div></li>{% endfor %}</ul></section>
+  {% if origin %}<section class="sec"><header><h2>Where it came from</h2></header><p class="small"><a href="/imports/{{ origin.id }}">Export from {{ SOURCE_LABEL.get(origin.ai, 'another AI') }}, {{ origin.created_at|day }}</a></p></section>{% endif %}
+  <p class="muted small">Entry id <code>{{ e.entry_id }}</code></p>
+</aside></div>
+{% endblock %}

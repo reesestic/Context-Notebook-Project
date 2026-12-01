@@ -1,0 +1,32 @@
+I keep my own project notebook and want to add what you know about one project.
+
+Project: [PUT YOUR PROJECT NAME HERE]
+
+Use your saved memories, this chat, and any earlier chats or project files you can see.
+
+Output one JSON object and nothing else, in this exact shape (schema version 1.0):
+
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "[same project name]",
+  "facts": [
+    {
+      "kind": "deadline",
+      "text": "One fact, in one plain sentence.",
+      "key": "short name of the thing, like presentation date",
+      "date": "2026-12-03",
+      "why": "only for decisions: the reason",
+      "confidence": "high",
+      "evidence": {"type": "user_said", "detail": "where you learned this"}
+    }
+  ]
+}
+
+Rules:
+1. kind is one of: summary, goal, status, decision, question, person, link, deadline, event, note, lesson.
+2. One fact per item. Leave out key, date and why when they do not apply. Dates are YYYY-MM-DD, or YYYY-MM-DDTHH:MM with a time.
+3. confidence is high, medium or low.
+4. evidence.type is user_said (I told you), document (a file or page I gave you), conversation (came up while we worked), inferred (you worked it out), or unknown.
+5. Do not guess. If you are not sure I said it, mark it inferred or unknown with low confidence. Leaving a fact out is better than making one up.
+6. No more than 60 facts. Put the most recent and important first. No passwords, keys, or private details about other people.

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "CS 598 Final Project",
+    "entries": [
+      {"kind": "summary", "source": "user", "text": "A user-owned project notebook, exposed as an MCP server, that any AI can read from and update. It is fed by verified exports from the AIs you already use, and it stores how you work as well as what the project is."},
+      {"kind": "goal", "source": "user", "text": "Cut re-explaining when switching between AI tools, and measure it against what tools do today."},
+      {"kind": "goal", "source": "user", "text": "Let any AI load the workflows the user chose, so the way of working moves with the project."},
+      {"kind": "deadline", "source": "user", "key": "presentation date", "date": "2026-12-03T14:00", "text": "Final presentation, 8 minutes plus 5 minutes of questions, with a live demo"},
+      {"kind": "deadline", "source": "user", "key": "zip deadline", "date": "2026-12-13T23:59", "text": "Submit the ZIP with source code and results"},
+      {"kind": "event", "source": "user", "date": "2026-11-01", "text": "Read the handout and registered the idea"},
+      {"kind": "event", "source": "claude", "via": "claude-code", "date": "2026-11-24", "text": "Compared built-in memory in three AI tools"},
+      {"kind": "decision", "source": "user", "date": "2026-11-28", "text": "Keep the notebook in local files the user owns", "why": "A user should be able to copy, back up or delete everything in one folder"},
+      {"kind": "event", "source": "claude", "via": "claude-code", "date": "2026-11-29", "text": "Wrote the plan as a feature list with every item failing"},
+      {"kind": "decision", "source": "user", "date": "2026-11-30", "text": "Add portable workflows to the notebook", "why": "Switching tools loses how you work, not just the facts"},
+      {"kind": "decision", "source": "claude", "via": "claude-code", "date": "2026-11-30", "text": "Nothing from an import is merged until the user accepts it", "why": "An AI can state a wrong fact with confidence, and one wrong fact then reaches every AI"},
+      {"kind": "decision", "source": "codex", "via": "codex-mcp-client", "date": "2026-11-30", "text": "Every write goes through one store with short transactions", "why": "Two AIs and the web app write to the same file at once"},
+      {"kind": "event", "source": "claude", "via": "claude-code", "date": "2026-11-30", "text": "Built the storage layer and the MCP server"},
+      {"kind": "event", "source": "codex", "via": "codex-mcp-client", "date": "2026-11-30", "text": "Tested a handoff: Codex read a decision that Claude recorded"},
+      {"kind": "event", "source": "claude", "via": "claude-code", "date": "2026-11-30", "text": "Fixed a date bug that the handoff test showed"},
+      {"kind": "lesson", "source": "claude", "via": "claude-code", "text": "Store times in UTC but show and compare the user's local date"},
+      {"kind": "event", "source": "claude", "via": "claude-code", "date": "2026-11-30", "text": "Built the web app and the review queue"},
+      {"kind": "event", "source": "user", "date": "2026-11-30", "text": "Tested the import review with a planted conflict"},
+      {"kind": "question", "source": "codex", "via": "codex-mcp-client", "text": "Which part of the live demo needs a recorded fallback if the Wi-Fi drops?"},
+      {"kind": "question", "source": "user", "text": "Who answers questions about the evaluation during Q&A?"},
+      {"kind": "person", "source": "user", "text": "Team of three: one on the app, one on the evaluation, one on the talk"},
+      {"kind": "link", "source": "user", "text": "MCP documentation https://modelcontextprotocol.io"},
+      {"kind": "note", "source": "chatgpt", "via": "import", "text": "The talk should open with the moment someone re-explains a project to a second AI"},
+      {"kind": "status", "source": "user", "text": "Planning the build"},
+      {"kind": "status", "source": "claude", "via": "claude-code", "text": "App, imports and workflows are built. Rehearsing the live demo next."}
+    ],
+    "workflows_on": ["one-feature-per-session"]
+  },
+  {
+    "name": "Campus Coffee Map",
+    "entries": [
+      {"kind": "summary", "source": "user", "text": "A small web map of coffee spots near campus, with opening hours and how loud each one is. Sample project for the demo."},
+      {"kind": "goal", "source": "user", "text": "List 20 spots before the spring semester starts"},
+      {"kind": "deadline", "source": "user", "key": "launch date", "date": "2027-01-18", "text": "Share the map with the first users"},
+      {"kind": "decision", "source": "user", "date": "2026-11-15", "text": "Use a static site with one JSON file of spots", "why": "No server to pay for or keep running"},
+      {"kind": "decision", "source": "gemini", "via": "import", "date": "2026-11-18", "text": "Rate noise from 1 to 5", "why": "Users asked whether they can take a call there"},
+      {"kind": "question", "source": "user", "text": "Should users be able to edit hours themselves?"},
+      {"kind": "event", "source": "user", "date": "2026-11-20", "text": "Visited and added the first 7 spots"},
+      {"kind": "status", "source": "codex", "via": "codex-mcp-client", "text": "7 of 20 spots are in. Map loads on phones."}
+    ],
+    "workflows_on": []
+  }
+]

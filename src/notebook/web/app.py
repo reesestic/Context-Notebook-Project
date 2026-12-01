@@ -1,0 +1,445 @@
+"""The local web app. Server-rendered pages, one stylesheet, a little JavaScript."""
+
+from __future__ import annotations
+
+import re
+from contextlib import asynccontextmanager
+from datetime import date, datetime
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup, escape
+from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware import Middleware
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
+
+from .. import context as session_context
+from .. import propose as proposals
+from .. import urlfetch
+from ..imports import Imports, is_strong
+from ..mcp_server import build_server
+from ..store import KINDS, Notebook, NotebookError, local_date, today
+from ..workflows import Workflows
+from .security import LocalOnly
+
+HERE = Path(__file__).parent
+ROOT = HERE.parents[2]
+PROMPTS = ROOT / "prompts"
+
+KIND_LABEL = {
+    "summary": "Summary", "goal": "Goal", "status": "Status", "decision": "Decision", "question": "Open question",
+    "person": "Person", "link": "Link", "deadline": "Deadline", "event": "Event", "note": "Note", "lesson": "Lesson",
+}
+SECTION_LABEL = {
+    "decision": "Decisions", "question": "Open questions", "goal": "Goals", "deadline": "Deadlines",
+    "event": "What happened", "lesson": "Lessons", "note": "Notes", "person": "People", "link": "Links",
+}
+SOURCE_LABEL = {"user": "You", "claude": "Claude", "codex": "Codex", "chatgpt": "ChatGPT", "gemini": "Gemini",
+                "import": "Import", "other": "Other"}
+
+# -- filters ------------------------------------------------------------------
+
+_URL = re.compile(r"https?://[^\s<>\"']+")
+
+
+def linkify(text: str) -> Markup:
+    out, last = Markup(""), 0
+    for m in _URL.finditer(text or ""):
+        url = m.group().rstrip(".,;:)]")
+        out += escape(text[last : m.start()])
+        shown = re.sub(r"^https?://(www\.)?", "", url)
+        shown = shown if len(shown) <= 48 else shown[:45] + "..."
+        out += Markup('<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>').format(url, shown)
+        last = m.start() + len(url)
+    return out + escape((text or "")[last:])
+
+
+def day(value: str | None) -> str:
+    if not value:
+        return ""
+    value = value if "Z" not in value else local_date(value)
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    out = f"{dt:%b} {dt.day}"
+    if dt.year != date.today().year:
+        out += f", {dt.year}"
+    if "T" in value:
+        out += f", {dt.hour % 12 or 12}:{dt.minute:02d} {'AM' if dt.hour < 12 else 'PM'}"
+    return out
+
+
+def until(value: str | None) -> str:
+    if not value:
+        return ""
+    days = (date.fromisoformat(value[:10]) - date.fromisoformat(today())).days
+    if days == 0:
+        return "today"
+    if days == 1:
+        return "tomorrow"
+    if days > 1:
+        return f"in {days} days"
+    return "yesterday" if days == -1 else f"{-days} days ago"
+
+
+def ago(value: str) -> str:
+    then = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    secs = (datetime.now(then.tzinfo) - then).total_seconds()
+    if secs < 60:
+        return "just now"
+    for size, unit in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if secs >= size:
+            n = int(secs // size)
+            return f"{n} {unit}{'s' if n > 1 else ''} ago"
+    return "just now"
+
+
+def via_note(entry: dict) -> str:
+    """Say something only when the channel does not match the claimed source."""
+    via, source = entry["via"].lower(), entry["source"]
+    if via == "import":
+        return "from an import"
+    if source == "user" and via not in ("app", "cli", "seed"):
+        return f"written by {entry['via']}, says you said it"
+    return ""
+
+
+env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(), trim_blocks=True,
+                  lstrip_blocks=True)
+env.filters.update(linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
+env.globals.update(KIND_LABEL=KIND_LABEL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
+                   today=today)
+
+
+def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlette:
+    nb = nb or Notebook()
+    wf, imp = Workflows(nb), Imports(nb)
+
+    # -- helpers --------------------------------------------------------------
+
+    def render(request: Request, template: str, status: int = 200, **data) -> HTMLResponse:
+        waiting = len(imp.queue()) + len(wf.pending())
+        flash = request.cookies.get("flash")
+        kind, _, text = unquote(flash).partition("|") if flash else ("", "", "")
+        html = env.get_template(template).render(
+            request=request, path=request.url.path, waiting=waiting, flash_kind=kind, flash=text,
+            all_projects=nb.projects(), data_dir=str(nb.dir), **data)
+        response = HTMLResponse(html, status_code=status)
+        if flash:
+            response.delete_cookie("flash")
+        return response
+
+    def go(url: str, message: str = "", kind: str = "ok") -> RedirectResponse:
+        response = RedirectResponse(url, status_code=303)
+        if message:
+            response.set_cookie("flash", quote(f"{kind}|{message[:600]}"), httponly=True, samesite="strict", max_age=30)
+        return response
+
+    def back(request: Request, fallback: str = "/") -> str:
+        """Return to the page the form was on, staying on this site."""
+        parts = urlsplit(request.headers.get("referer", ""))
+        if parts.netloc == request.headers.get("host") and parts.path.startswith("/") and not parts.path.startswith("//"):
+            return parts.path + (f"?{parts.query}" if parts.query else "")
+        return fallback
+
+    def page(handler):
+        async def endpoint(request: Request) -> Response:
+            form = await request.form() if request.method == "POST" else None
+            try:
+                return await run_in_threadpool(handler, request, form)
+            except NotebookError as exc:
+                if request.method == "POST":
+                    return go(back(request), str(exc), "error")
+                return render(request, "error.html", 404, message=str(exc))
+        return endpoint
+
+    def text(form, name: str) -> str:
+        value = form.get(name)
+        return value.strip() if isinstance(value, str) else ""
+
+    # -- projects -------------------------------------------------------------
+
+    def home(request, form):
+        projects = nb.projects()
+        for p in projects:
+            p["active"] = wf.active_for(p["id"])
+            p["waiting"] = len(imp.queue(p["id"]))
+        return render(request, "projects.html", projects=projects)
+
+    def project_create(request, form):
+        p = nb.create_project(text(form, "name"), text(form, "summary"))
+        return go(f"/p/{p['id']}", "Project created.")
+
+    def project_page(request, form):
+        p = nb.project(request.path_params["id"])
+        entries = nb.entries(p["id"], include_done=True)
+        by_kind: dict[str, list] = {}
+        for e in entries:
+            by_kind.setdefault(e["kind"], []).append(e)
+        for kind in ("decision", "lesson", "note", "event"):
+            by_kind.get(kind, []).reverse()
+        by_kind.get("event", []).sort(key=lambda e: e["date"] or local_date(e["first_at"]), reverse=True)
+        by_kind.get("deadline", []).sort(key=lambda e: e["date"] or "9999")
+        for kind in by_kind:
+            by_kind[kind].sort(key=lambda e: e["state"] == "done")
+        active = wf.active_for(p["id"])
+        on = {c["workflow_id"] for c in active}
+        sources: dict[str, int] = {}
+        for e in entries:
+            sources[e["source"]] = sources.get(e["source"], 0) + 1
+        return render(request, "project.html", p=p, by_kind=by_kind, active=active, tab="overview",
+                      inactive=[c for c in wf.list() if c["workflow_id"] not in on],
+                      waiting_here=len(imp.queue(p["id"])), sources=sorted(sources.items(), key=lambda s: -s[1]),
+                      proposals=[v for v in wf.pending() if v["origin_project"] == p["id"]])
+
+    def project_timeline(request, form):
+        p = nb.project(request.path_params["id"])
+        rows = nb.timeline(p["id"], limit=400)
+        latest: dict[str, int] = {}
+        for r in rows:
+            latest[r["entry_id"]] = max(latest.get(r["entry_id"], 0), r["version"])
+        days: list[tuple[str, list]] = []
+        for r in rows:
+            r["is_latest"] = latest[r["entry_id"]] == r["version"]
+            d = local_date(r["created_at"])
+            if not days or days[-1][0] != d:
+                days.append((d, []))
+            days[-1][1].append(r)
+        return render(request, "timeline.html", p=p, days=days, tab="timeline")
+
+    def project_brief(request, form):
+        p = nb.project(request.path_params["id"])
+        return render(request, "brief.html", p=p, brief=session_context.build(nb, p["id"]), tab="brief")
+
+    def project_imports(request, form):
+        p = nb.project(request.path_params["id"])
+        return render(request, "project_imports.html", p=p, imports=imp.imports(p["id"]), tab="imports")
+
+    def entry_add(request, form):
+        pid = nb.resolve_project(request.path_params["id"])
+        kind, body, why, when = (text(form, n) for n in ("kind", "text", "why", "date"))
+        if kind == "decision":
+            nb.record_decision(pid, body, why, date=when or None)
+        elif kind == "deadline" and not when:
+            raise NotebookError("A deadline needs a date.")
+        else:
+            nb.add_entry(pid, kind, body, why=why or None, date=when or None)
+        return go(f"/p/{pid}", f"{KIND_LABEL.get(kind, 'Entry')} added.")
+
+    def entry_page(request, form):
+        history = nb.entry_history(request.path_params["id"])
+        e = history[-1]
+        origin = imp.get(e["import_id"]) if e["import_id"] else None
+        return render(request, "entry.html", e=e, history=list(reversed(history)), p=nb.project(e["project_id"]),
+                      origin=origin)
+
+    def entry_edit(request, form):
+        eid = request.path_params["id"]
+        changes = {n: text(form, n) or None for n in ("text", "why", "date", "state")}
+        e = nb.edit_entry(eid, **changes)
+        if form.get("next") == "project":
+            return go(f"/p/{e['project_id']}", "Saved. The earlier version is in its history.")
+        return go(f"/e/{eid}", f"Saved as version {e['version']}.")
+
+    # -- imports and review -----------------------------------------------------
+
+    def import_form(request, form, error: str = "", pasted: str = "", status: int = 200):
+        prompts = {f.stem: f.read_text(encoding="utf-8") for f in sorted(PROMPTS.glob("*.txt"))}
+        chosen = (form or request.query_params).get("project", "")
+        return render(request, "import.html", status, prompts=prompts, error=error, pasted=pasted, chosen=chosen)
+
+    def import_submit(request, form):
+        pasted = form.get("json") if isinstance(form.get("json"), str) else ""
+        upload = form.get("file")
+        if upload is not None and not isinstance(upload, str) and upload.filename:
+            pasted = upload.file.read(1_100_000).decode("utf-8", errors="replace")
+        try:
+            r = imp.run(pasted, project=text(form, "project") or None)
+        except NotebookError as exc:
+            return import_form(request, form, str(exc), pasted[:20000], 400)
+        message = f"{r['facts']} facts checked. {r['waiting']} need your review, {r['duplicate']} were already known."
+        if r["name_mismatch"]:
+            message += f" Note: the export says it is about '{r['name_mismatch']}'."
+        return go(f"/imports/{r['import_id']}", message)
+
+    def import_page(request, form):
+        info = imp.get(request.path_params["id"])
+        return render(request, "import_detail.html", info=info, facts=imp.facts(info["id"]),
+                      counts=imp.counts(info["id"]), p=nb.project(info["project_id"]))
+
+    def review_page(request, form):
+        project = request.query_params.get("project")
+        groups: dict[str, dict] = {}
+        for f in imp.queue(project):
+            g = groups.setdefault(f["import_id"], {"info": imp.get(f["import_id"]), "facts": []})
+            g["facts"].append(f)
+        pending = [v for v in wf.pending() if not project or v["origin_project"] == project]
+        return render(request, "review.html", groups=list(groups.values()), pending=pending, project=project,
+                      names={p["id"]: p["name"] for p in nb.projects()})
+
+    def review_decide(request, form):
+        f = imp.resolve(request.path_params["id"], text(form, "action"), text=text(form, "text") or None)
+        done = {"accept": "Added to the notebook.", "use_import": "Updated. The old value is in its history.",
+                "keep_notebook": "Kept what the notebook had.", "keep_both": "Kept both.", "reject": "Rejected."}
+        return go(back(request, "/review"), done[f["action"]["action"]])
+
+    def review_accept_clean(request, form):
+        n = imp.accept_clean(request.path_params["id"])
+        return go(back(request, "/review"), f"{n} fact{'s' if n != 1 else ''} added to the notebook.")
+
+    # -- workflows --------------------------------------------------------------
+
+    def card_from(form) -> dict:
+        does, dones = form.getlist("step_do"), form.getlist("step_done")
+        steps = [{"do": do, "done_when": done} for do, done in zip(does, dones) if isinstance(do, str) and do.strip()]
+        card = {n: text(form, n) for n in ("name", "purpose", "when_to_use", "tags")}
+        return {**card, "steps": steps}
+
+    def workflows_page(request, form):
+        query = request.query_params.get("q", "")
+        kind = request.query_params.get("type", "")
+        cards = [c for c in wf.list(query or None) if not kind or c["source_type"] == kind]
+        return render(request, "workflows.html", cards=cards, q=query, kind=kind, pending=wf.pending(),
+                      total=len(wf.list()))
+
+    def workflow_new(request, form):
+        return render(request, "workflow_edit.html", card=None, mode="new")
+
+    def workflow_create(request, form):
+        c = wf.save_approved({**card_from(form), "source_type": "user"})
+        return go(f"/w/{c['workflow_id']}", "Workflow saved.")
+
+    def workflow_page(request, form):
+        card = wf.get(request.path_params["id"])
+        asked = request.query_params.get("v", "")
+        shown = wf.version(card["workflow_id"], int(asked)) if asked.isdigit() else \
+            wf.version(card["workflow_id"], card["version"] if card["state"] == "active" else card["latest"])
+        children = [c for c in wf.all() if c["workflow_id"] != card["workflow_id"]
+                    and (c["parent"] or "").startswith(card["workflow_id"] + "@") and c["state"] == "active"]
+        evidence = {}
+        for step in shown["steps"]:
+            for ref in step.get("evidence", []):
+                try:
+                    evidence[ref] = nb.entry(ref.split("@")[0])
+                except NotebookError:
+                    pass
+        return render(request, "workflow.html", card=card, v=shown, children=children, evidence=evidence)
+
+    def workflow_diff(request, form):
+        card = wf.get(request.path_params["id"])
+        q = request.query_params
+        new = int(q["b"]) if q.get("b", "").isdigit() else card["latest"]
+        old = int(q["a"]) if q.get("a", "").isdigit() else max(1, new - 1)
+        return render(request, "workflow_diff.html", card=card, old=old, new=new,
+                      lines=wf.diff(card["workflow_id"], old, new))
+
+    def workflow_edit(request, form):
+        card = wf.get(request.path_params["id"])
+        asked = request.query_params.get("v", "")
+        base = wf.version(card["workflow_id"], int(asked) if asked.isdigit() else card["version"])
+        return render(request, "workflow_edit.html", card=base, mode="tweak")
+
+    def workflow_tweak(request, form):
+        wid = request.path_params["id"]
+        c = wf.tweak(wid, card_from(form), from_version=int(text(form, "from_version") or 1),
+                     fork=form.get("fork") == "1")
+        return go(f"/w/{c['workflow_id']}", f"Saved as version {c['version']}. Earlier versions are still there.")
+
+    def workflow_decide(request, form):
+        wid, action = request.path_params["id"], text(form, "action")
+        version = int(text(form, "version") or 1)
+        if action == "approve":
+            c = wf.approve(wid, version)
+            where = f" It is on for {', '.join(c['projects'])}." if c["projects"] else ""
+            return go(f"/w/{c['workflow_id']}", f"Approved.{where}")
+        if action == "discard":
+            wf.discard(wid, version)
+            return go("/review", "Discarded.")
+        if action == "set_current":
+            wf.set_current(wid, version)
+            return go(f"/w/{wid}", f"Switched to version {version}.")
+        raise NotebookError("unknown action.")
+
+    def workflow_from_url(request, form):
+        final, html = urlfetch.fetch(text(form, "url"))
+        v = wf.save_pending(urlfetch.draft_card(final, html), source="user", via="url-import")
+        return go(f"/w/{v['workflow_id']}", "Draft saved. Check the steps against the page before you approve it.")
+
+    def activation(request, form):
+        pid = request.path_params["id"]
+        on = text(form, "on") == "1"
+        r = wf.activate(pid, text(form, "workflow"), on, source="user", via="app")
+        if request.headers.get("x-requested-with") == "fetch":
+            return JSONResponse(r)
+        return go(back(request, f"/p/{pid}"), f"Workflow switched {'on' if on else 'off'}.")
+
+    def propose(request, form):
+        pid = nb.resolve_project(request.path_params["id"])
+        p = proposals.save_proposal(nb, pid, source="user", via="app")
+        return go(f"/w/{p['workflow_id']}?v={p['version']}", f"Drafted from {p['used']} timeline entries.")
+
+    # -- the rest -----------------------------------------------------------------
+
+    def search_page(request, form):
+        q = request.query_params.get("q", "").strip()
+        hits = nb.search(q[:200], limit=60) if q else []
+        cards = wf.list(q[:200]) if q else []
+        return render(request, "search.html", q=q, hits=hits, cards=cards,
+                      names={p["id"]: p["name"] for p in nb.projects()})
+
+    def connect_page(request, form):
+        return render(request, "connect.html", root=str(ROOT), port=request.url.port or 8765)
+
+    def not_found(request, exc):
+        return render(request, "error.html", 404, message="There is nothing at this address.")
+
+    routes = [
+        Route("/", page(home)),
+        Route("/projects", page(project_create), methods=["POST"]),
+        Route("/p/{id}", page(project_page)),
+        Route("/p/{id}/timeline", page(project_timeline)),
+        Route("/p/{id}/brief", page(project_brief)),
+        Route("/p/{id}/imports", page(project_imports)),
+        Route("/p/{id}/entries", page(entry_add), methods=["POST"]),
+        Route("/p/{id}/activation", page(activation), methods=["POST"]),
+        Route("/p/{id}/propose", page(propose), methods=["POST"]),
+        Route("/e/{id}", page(entry_page)),
+        Route("/e/{id}/edit", page(entry_edit), methods=["POST"]),
+        Route("/import", page(import_form)),
+        Route("/import", page(import_submit), methods=["POST"]),
+        Route("/imports/{id}", page(import_page)),
+        Route("/imports/{id}/accept-clean", page(review_accept_clean), methods=["POST"]),
+        Route("/review", page(review_page)),
+        Route("/review/{id}", page(review_decide), methods=["POST"]),
+        Route("/workflows", page(workflows_page)),
+        Route("/workflows", page(workflow_create), methods=["POST"]),
+        Route("/workflows/new", page(workflow_new)),
+        Route("/workflows/from-url", page(workflow_from_url), methods=["POST"]),
+        Route("/w/{id}", page(workflow_page)),
+        Route("/w/{id}/diff", page(workflow_diff)),
+        Route("/w/{id}/edit", page(workflow_edit)),
+        Route("/w/{id}/tweak", page(workflow_tweak), methods=["POST"]),
+        Route("/w/{id}/decide", page(workflow_decide), methods=["POST"]),
+        Route("/search", page(search_page)),
+        Route("/connect", page(connect_page)),
+        Mount("/static", StaticFiles(directory=HERE / "static")),
+    ]
+
+    lifespan = None
+    if with_mcp:
+        server = build_server(nb)
+        routes += server.streamable_http_app().routes  # just /mcp, so unknown pages still get our 404
+
+        @asynccontextmanager
+        async def lifespan(app):  # the sub-app's own lifespan never runs, so enter it here
+            async with server.session_manager.run():
+                yield
+
+    return Starlette(routes=routes, lifespan=lifespan, middleware=[Middleware(LocalOnly)],
+                     exception_handlers={404: not_found})

@@ -1,0 +1,26 @@
+<div class="fact" id="{{ f.id }}">
+  <div class="meta"><span class="label {{ f.classification }}">{{ {'conflict': 'Conflict', 'new': 'New', 'duplicate': 'Already known'}[f.classification] }}</span><span>{{ KIND_LABEL[f.kind] }}</span>{% if f.classification != 'new' %}<span>{{ f.reason }}</span>{% endif %}</div>
+  {% if f.classification == 'conflict' and f.matched %}
+  <div class="pair">
+    <div class="side-a"><div class="lab">In your notebook, from {{ SOURCE_LABEL[f.matched.source] }}</div>{% if f.matched.date %}<span class="d">{{ f.matched.date|day }}</span> {% endif %}{{ f.matched.text|linkify }}{% if f.matched.why %}<div class="why muted">Why: {{ f.matched.why }}</div>{% endif %}</div>
+    <div class="side-b"><div class="lab">{{ SOURCE_LABEL.get(f.ai, 'The AI') }} says</div>{% if f.date %}<span class="d">{{ f.date|day }}</span> {% endif %}{{ f.text|linkify }}{% if f.why %}<div class="why muted">Why: {{ f.why }}</div>{% endif %}</div>
+  </div>
+  {% else %}
+  <p>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</p>{% if f.why %}<p class="muted">Why: {{ f.why }}</p>{% endif %}
+  {% endif %}
+  <p class="evq">{{ f.confidence|capitalize }} confidence.{% if f.evidence %} Says it learned this from: {{ f.evidence.type|replace('_', ' ') }}{% if f.evidence.detail %}, "{{ f.evidence.detail }}"{% endif %}{% endif %}</p>
+  {% if f.flags %}<ul class="flags">{% for x in f.flags %}<li class="{{ '' if x|strong else 'weak' }}">{{ x|capitalize }}</li>{% endfor %}</ul>{% endif %}
+  {% if f.action %}<p class="evq">You chose: {{ {'accept': 'add it', 'use_import': 'use the import', 'keep_notebook': 'keep the notebook', 'keep_both': 'keep both', 'reject': 'reject'}[f.action.action] }}.</p>
+  {% elif f.needs_review %}
+  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll>
+    {% if f.classification == 'conflict' %}
+    <button class="sm" name="action" value="keep_notebook">Keep the notebook</button>
+    <button class="sm" name="action" value="use_import">Use {{ SOURCE_LABEL.get(f.ai, 'the import') }}'s</button>
+    <button class="sm quiet" name="action" value="keep_both">Keep both</button>
+    {% else %}
+    <button class="sm" name="action" value="accept">Add it</button>
+    {% endif %}
+    <button class="sm quiet" name="action" value="reject">Reject</button>
+  </form>
+  {% endif %}
+</div>
