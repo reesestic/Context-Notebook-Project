@@ -26,6 +26,9 @@ def main(argv: list[str] | None = None) -> int:
     imp = sub.add_parser("import", help="check an export file; facts wait for review in the app")
     imp.add_argument("file")
     imp.add_argument("--project")
+    lnk = sub.add_parser("link", help="add a one-line pointer to a code folder's AGENTS.md and CLAUDE.md")
+    lnk.add_argument("project")
+    lnk.add_argument("folder")
     bak = sub.add_parser("backup", help="write a single-file copy of the database")
     bak.add_argument("target")
     reb = sub.add_parser("rebuild", help="build a new notebook from the plain files of another")
@@ -69,6 +72,11 @@ def main(argv: list[str] | None = None) -> int:
 
             raw = Path(args.file).read_text(encoding="utf-8")
             print(json.dumps(Imports(Notebook()).run(raw, project=args.project, via="cli"), indent=2))
+        elif args.cmd == "link":
+            from .link import link
+
+            for path in link(Notebook(), args.project, args.folder):
+                print(path)
         elif args.cmd == "backup":
             print(Notebook().backup(args.target))
         elif args.cmd == "rebuild":

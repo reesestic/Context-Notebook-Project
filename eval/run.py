@@ -243,7 +243,7 @@ def workflow(run):
         print(tag, {k: v for k, v in e["steps"].items()}, e["outcome"], s["seconds"], s.get("tokens"), s["tool_calls"])
 
 
-def second(run):
+def second(run, pointer=False):
     """Scenario 1b: a second AI's claims arrive between the two sessions. See the PROTOCOL amendment."""
     from handoff.grade2 import CLAIMS, QUESTIONS as Q2, TRUE, grade_code, grade_facts
     from notebook import mirror
@@ -257,7 +257,8 @@ def second(run):
     cold = (H / "cold.txt").read_text()
     result = {"run": run, "started": datetime.now().astimezone().isoformat(timespec="seconds"), "conditions": {}}
 
-    data = WORK / f"s{run}-data"
+    name = "p" if pointer else "s"
+    data = WORK / f"{name}{run}-data"
     nb = mirror.rebuild(OUT / f"h{run}-notebook-after-s1", data)
     imp = Imports(nb)
     r = imp.run(CLAIMS, project="Tidepool")
@@ -274,11 +275,20 @@ def second(run):
             imp.resolve(f["id"], action)
             clicks += 1
     result["import"] = {"first": first, "final": [{"idx": f["idx"], "action": (f["action"] or {}).get("action"), "classification": f["classification"]} for f in imp.facts(r["import_id"])], "clicks": clicks}
-    wd = WORK / f"s{run}-D"
+    wd = WORK / f"{name}{run}-D"
     shutil.copytree(WORK / f"h{run}-s1nb", wd)
-    s = codex(f"s{run}-D", cold + tail, wd, data, schema)
+    if pointer:
+        from notebook.link import link
+
+        link(nb, "tidepool", wd)
+    s = codex(f"{name}{run}-D", cold + tail, wd, data, schema)
     a = parse_json(s["final"])
     result["conditions"]["D"] = {"s2": s, "answers": a, "facts": grade_facts(a), "code": grade_code(wd)}
+    if pointer:
+        (OUT / f"pointer-{run}.json").write_text(scrub_json(result))
+        e = result["conditions"]["D"]
+        print("pointer check", e["facts"], e["code"], s["seconds"], s.get("tokens"), s["tool_calls"])
+        return
     wd = WORK / f"s{run}-E"
     shutil.copytree(WORK / f"h{run}-s1md", wd)
     paste = "\nI also asked ChatGPT what it knows about this project. Here is its export:\n\n" + json.dumps({k: v for k, v in CLAIMS.items() if k != "note"}, indent=1) + "\n"
@@ -294,6 +304,8 @@ def second(run):
 if __name__ == "__main__":
     if sys.argv[1] == "second":
         second(int(sys.argv[2]))
+    elif sys.argv[1] == "pointer":
+        second(int(sys.argv[2]), pointer=True)
     elif sys.argv[1] == "handoff":
         handoff(int(sys.argv[2]))
     elif sys.argv[1] == "workflow":

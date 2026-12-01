@@ -75,3 +75,16 @@ def test_many_workflows_do_not_crowd_out_deadlines(nb, project):
     nb.record_decision(project, "Use SQLite", "One file")
     text = context.build(nb, project)["text"]
     assert "2099-12-03: Talk" in text and "Use SQLite" in text and "Call get_workflow" in text
+
+
+def test_long_entries_are_kept_whole_when_there_is_room(nb, project):
+    long = "Next step: " + "detail " * 60 + "ending with alerts=1"
+    nb.add_entry(project, "goal", long)
+    assert "ending with alerts=1" in context.build(nb, project)["text"]
+
+
+def test_long_entries_are_shortened_before_anything_is_dropped(nb, project):
+    for i in range(9):
+        nb.add_entry(project, "decision", f"Decision {i} " + "words " * 60, why="because")
+    out = context.build(nb, project)
+    assert all(f"Decision {i} " in out["text"] for i in range(9)) and out["estimated_tokens"] <= context.TOKEN_BUDGET

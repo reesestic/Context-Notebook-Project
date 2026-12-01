@@ -99,3 +99,10 @@ def test_diff_matches_steps_by_wording_not_by_number(wf):
     wf.save_approved(card(steps=["Write the list", "Read the progress file and git log", "Test it like a user would"]))
     wf.tweak("small-steps", card(steps=["Read the notebook and git log", "Test it like a user would", "Commit"]))
     assert [r["op"] for r in wf.diff("small-steps", 1, 2)] == ["del", "change", "same", "add"]
+
+
+def test_diff_pairs_steps_with_the_same_check(wf):
+    wf.save_approved(card(steps=[{"do": "Pick the highest-priority feature that is not done", "done_when": "One item is named"}]))
+    wf.tweak("small-steps", card(steps=[{"do": "Choose one thing", "done_when": "One item is named"}, "Commit"]))
+    rows = wf.diff("small-steps", 1, 2)
+    assert [(r["op"], r["old_n"], r["new_n"]) for r in rows] == [("change", 1, 1), ("add", None, 2)]

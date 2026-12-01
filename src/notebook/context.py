@@ -29,17 +29,33 @@ def _clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
-def _line(entry: dict, limit: int = 220) -> str:
+def _line(entry: dict, limit: int, why_limit: int) -> str:
     out = "- "
     if entry["date"]:
         out += f"{entry['date']}: "
     out += _clip(entry["text"], limit)
     if entry["why"]:
-        out += f" (why: {_clip(entry['why'], 160)})"
+        out += f" (why: {_clip(entry['why'], why_limit)})"
     return f"{out} [{entry['source']}]"
 
 
 def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
+    """Use the longest entry length at which nothing has to be left out. If even short
+    entries do not fit, use short ones and say what is missing."""
+    out: dict = {}
+    for limit in (900, 450, 220):
+        out = _build(nb, project, budget, limit)
+        if not any(reason == "budget" for reason in out["why_omitted"].values()):
+            break
+    return out
+
+
+def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
+    why_limit = max(160, limit // 2)
+
+    def line(entry: dict, cap: int | None = None) -> str:
+        return _line(entry, min(limit, cap) if cap else limit, why_limit)
+
     info = nb.project(project)
     live = nb.entries(info["id"])
     by_kind: dict[str, list[dict]] = {}
@@ -55,9 +71,9 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
     workflows = Workflows(nb).active_for(info["id"])
 
     head = [f"# {info['name']}", f"Project id: {info['id']}"]
-    for kind, title, limit in (("summary", "What it is", 700), ("status", "Status", 500)):
+    for kind, title, cap in (("summary", "What it is", 700), ("status", "Status", 500)):
         if by_kind.get(kind):
-            head.append(f"{title}: {_clip(by_kind[kind][0]['text'], limit)}")
+            head.append(f"{title}: {_clip(by_kind[kind][0]['text'], cap)}")
     foot = ["", "Record what you decide or finish with record_decision and add_entry, "
                 "so the next AI does not have to ask."]
 
@@ -72,20 +88,20 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
                 lines.append(f"  {n}. {_clip(step['do'], 170)}{done}")
         sections.append(("Active workflows (follow these steps)", lines, "get_workflow", 99))
     sections += [
-        ("Deadlines", [_line(e) for e in upcoming + past], "search", 8),
-        ("Recent decisions", [_line(e) for e in newest("decision")], "search", 10),
-        ("Open questions", [_line(e) for e in newest("question")], "search", 8),
-        ("Goals", [_line(e) for e in by_kind.get("goal", [])], "search", 6),
-        ("Lessons", [_line(e) for e in newest("lesson")], "search", 5),
-        ("People", [_line(e, 140) for e in by_kind.get("person", [])], "search", 8),
-        ("Recent events", [_line(e) for e in newest("event")], "search", 6),
-        ("Links", [_line(e) for e in newest("link")], "search", 5),
-        ("Notes", [_line(e) for e in newest("note")], "search", 6),
+        ("Deadlines", [line(e) for e in upcoming + past], "search", 8),
+        ("Recent decisions", [line(e) for e in newest("decision")], "search", 10),
+        ("Open questions", [line(e) for e in newest("question")], "search", 8),
+        ("Goals", [line(e) for e in by_kind.get("goal", [])], "search", 6),
+        ("Lessons", [line(e) for e in newest("lesson")], "search", 5),
+        ("People", [line(e) for e in by_kind.get("person", [])], "search", 8),
+        ("Recent events", [line(e) for e in newest("event")], "search", 6),
+        ("Links", [line(e) for e in newest("link")], "search", 5),
+        ("Notes", [line(e) for e in newest("note")], "search", 6),
     ]
 
     # An upper bound on what the notices and footer could still cost.
     reserve = estimate_tokens("\n".join(foot)) + 24
-    out, omitted = list(head), {}
+    out, omitted, why_omitted = list(head), {}, {}
     used = estimate_tokens("\n".join(out)) + reserve
     for title, lines, tool, cap in sections:
         if not lines:
@@ -103,6 +119,8 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
             block.append(line)
             cost, kept = cost + extra, kept + 1
         left = len(lines) - kept
+        if left:
+            why_omitted[title] = "budget" if kept < min(cap, len(lines)) else "cap"
         if kept == 0:
             omitted[title] = left
             continue
@@ -121,5 +139,6 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
         "text": text,
         "estimated_tokens": estimate_tokens(text),
         "omitted": omitted,
+        "why_omitted": why_omitted,
         "active_workflows": [w["workflow_id"] for w in workflows],
     }

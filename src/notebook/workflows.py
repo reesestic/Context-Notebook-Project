@@ -329,7 +329,7 @@ class Workflows:
             x, y = (", ".join(v) if isinstance(v, list) else v for v in (a[field], b[field]))
             if x != y:
                 rows.append({"label": label, "op": "change", "old": x, "new": y, "old_done": "", "new_done": ""})
-        for i, j in _align([s["do"] for s in a["steps"]], [s["do"] for s in b["steps"]]):
+        for i, j in _align(a["steps"], b["steps"]):
             x = a["steps"][i] if i is not None else None
             y = b["steps"][j] if j is not None else None
             same = x and y and (x["do"], x["done_when"]) == (y["do"], y["done_when"])
@@ -337,16 +337,22 @@ class Workflows:
                 "label": f"Step {j + 1 if j is not None else i + 1}",
                 "op": "same" if same else "change" if x and y else "add" if y else "del",
                 "old": x["do"] if x else "", "new": y["do"] if y else "",
-                "old_done": x["done_when"] if x else "", "new_done": y["done_when"] if y else ""})
+                "old_done": x["done_when"] if x else "", "new_done": y["done_when"] if y else "",
+                "old_n": i + 1 if i is not None else None, "new_n": j + 1 if j is not None else None})
         return rows
 
 
-def _align(old: list[str], new: list[str]) -> list[tuple[int | None, int | None]]:
+def _align(old: list[dict], new: list[dict]) -> list[tuple[int | None, int | None]]:
     """Pair up steps in order, choosing the pairing with the most similar wording overall."""
-    def score(x: str, y: str) -> float:
-        wx, wy = set(x.lower().split()), set(y.lower().split())
-        words = len(wx & wy) / max(1, min(len(wx), len(wy)))
-        return max(difflib.SequenceMatcher(None, x.lower(), y.lower()).ratio(), words * 0.9)
+    def words(text: str) -> set[str]:
+        return {w.strip(".,;:()'") for w in text.lower().split()} - {"a", "an", "the", "it", "to", "and", "of", "in"}
+
+    def score(x: dict, y: dict) -> float:
+        wx, wy = words(x["do"]), words(y["do"])
+        overlap = len(wx & wy) / max(1, min(len(wx), len(wy)))
+        base = max(difflib.SequenceMatcher(None, x["do"].lower(), y["do"].lower()).ratio(), overlap * 0.9)
+        same_check = bool(x["done_when"]) and x["done_when"].lower() == y["done_when"].lower()
+        return base + (0.4 if same_check else 0.0)
 
     n, m = len(old), len(new)
     best = [[0.0] * (m + 1) for _ in range(n + 1)]

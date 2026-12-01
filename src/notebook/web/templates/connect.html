@@ -9,6 +9,7 @@
 <section class="panel pad stack"><h2>Codex CLI</h2>{{ parts.copybox('c2', 'codex mcp add project-notebook ' ~ ('--env PROJECT_NOTEBOOK_DIR="' ~ data_dir ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
 <section class="panel pad stack"><h2>Any client that speaks streamable HTTP</h2><p class="muted">While this app is running.</p>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}</section>
 <section class="panel pad stack"><h2>ChatGPT, Gemini and other apps</h2><p>They cannot connect to a notebook on your computer. <a href="/import">Import what they know</a>, or copy the brief from a project's What an AI sees tab.</p></section>
+<section class="panel pad stack"><h2>Point a code folder at its project</h2><p>An AI only uses the notebook if it looks. This adds one line to the folder's AGENTS.md and CLAUDE.md, which Codex and Claude Code read every time.</p>{{ parts.copybox('c5', ('PROJECT_NOTEBOOK_DIR="' ~ data_dir ~ '" ' if custom_dir else '') ~ 'uv run --directory "' ~ root ~ '" notebook link PROJECT "/path/to/folder"') }}</section>
 <section class="panel pad stack"><h2>Check that it works</h2><p class="muted">Start a session and ask:</p>{{ parts.copybox('c4', 'Load my project notebook and tell me what I am working on.') }}</section>
 <section class="panel pad stack"><h2>Your files</h2><p>Everything is in one folder: a database, plus readable files for each project. Copy it, back it up, or delete it.</p><pre class="code">{{ data_dir }}</pre></section>
 </div>

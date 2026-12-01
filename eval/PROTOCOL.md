@@ -59,3 +59,9 @@ Code changed while runs were going: web templates, CSS, `web/app.py`, `demo.py`,
 ## Amendment 2 (written while workflow run 1, the Claude pair, was going, before any Codex workflow run)
 
 Reading the handoff transcripts showed that Codex's `workspace-write` sandbox blocks writes to `.git`, so Codex could not commit in any handoff condition. Handoff grading does not look at commits, and A, B and C had the same limit, so those runs stand. The workflow check does read the git log, so its Codex pair gets one extra writable folder: the `.git` of that run's own throwaway repo. Checked without a model: `codex sandbox ... -- touch .git/probe` is refused by default and works with the setting. On and off get the same setting.
+
+## Amendment 3 (written after all planned runs, before the last invocation)
+
+Correction: amendment 1 says it was written after handoff run 1. Its commit (22:17:34) is after run 2 had finished (22:17:09). Only run 1's scores had been read, but the commit order is what can be checked, so read it as "after run 2".
+
+In scenario 1b run 2, Codex had the notebook connected and never called it. The logs do not show whether the server was slow to start or Codex did not look. A fix was built after seeing this: `notebook link` writes a one-line pointer into AGENTS.md and CLAUDE.md. Invocation 30 repeats condition D of run 2 once with that pointer. This is a post-hoc check with N=1, and the brief also changed in between (long entries are no longer cut when there is room). It can show the fix does not break anything. It cannot show that it works in general.
