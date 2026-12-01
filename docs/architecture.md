@@ -37,6 +37,7 @@ flowchart LR
 | `src/notebook/mirror.py` | Writes readable files; `rebuild` restores the database from them |
 | `src/notebook/context.py` | The session brief, with a hard size limit |
 | `src/notebook/imports.py` | Export schema check, classifier, review choices |
+| `src/notebook/bulk.py` | Mass import: reads a reply about many projects, or Claude's export ZIP, and hands each picked project to `imports.py` |
 | `src/notebook/workflows.py` | Workflow cards, versions, approval, activation, diff |
 | `src/notebook/propose.py` | Drafts the workflow a project followed, from its timeline |
 | `src/notebook/urlfetch.py` | Fetches a public page safely and drafts a card |
@@ -65,3 +66,12 @@ flowchart LR
 ## Future work
 
 Automatic collection of workflows with no review is left out on purpose: the handout warns that a "self-evolving agent" leaves open what it learns and how that is measured. Meaning-based comparison and a shared team notebook are the obvious next steps.
+
+## Mass import (Import, All my projects)
+
+1. The user picks their main AI and sends it one prompt (`prompts/all/`), or for Claude uploads the data export ZIP.
+2. `bulk.read` turns that into projects with claims. It is forgiving: several replies can be pasted together, a reply that was cut off keeps every whole project and names the one it lost, and a bad claim is dropped and counted. A repair only makes a claim look weaker, never stronger.
+3. The preview lives in memory only. A project the user does not pick is never written (`tests/test_bulk.py::test_the_whole_way_through` checks the files).
+4. Each picked project becomes one ordinary import, so every claim still waits for review. With more than two imports open, Review shows one line per project and one button for the claims with no conflict and no flag.
+
+Limits, all real: the ZIP reader follows third-party notes on Claude's export format (`docs/sources.md`), not an official schema, and has only been run on made-up files. ChatGPT's export is refused, because it reportedly does not say which chat belongs to which project. Chats are never read. Not reachable over MCP.

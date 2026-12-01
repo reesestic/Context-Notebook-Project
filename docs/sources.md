@@ -70,3 +70,10 @@ Checked 2026-11-30 21:53 EST with `uv run python scripts/verify_sources.py --wri
 - [x] Step 3: "until a self-verification module confirms the task completion" ('done when' from the source)
 - [x] Step 4: "stuck after 4 rounds" ('done when' from the source)
 - [x] Step 5: "commit the program to the skill" ('done when' from the source)
+
+## Export formats used by mass import (read Dec 1, 2026)
+
+- Claude export, files and fields: https://portable-ai-memory.pages.dev/providers/anthropic/ (third party, says it checked a real export from February 2026). Not confirmed on our own export.
+- Claude includes memory in exports, and project memory is separate per project: search summary of https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude and https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context
+- ChatGPT export can take up to 7 days: https://help.openai.com/articles/7260999
+- ChatGPT export has no project mapping: reported at https://medium.com/p/4f91e95866da (search summary only, not confirmed by OpenAI)

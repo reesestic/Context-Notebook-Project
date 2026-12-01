@@ -2,7 +2,7 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Projects{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Projects</h1><p class="lede">What you are working on, in one place every AI can read. It is a folder <a href="/connect">on this computer</a>, and it is yours.</p></div>{% if projects %}<a class="btn" href="#new">Start a project</a>{% endif %}</div>
+<div class="head"><div><h1>Projects</h1><p class="lede">What you are working on, in one place every AI can read. It is a folder <a href="/connect">on this computer</a>, and it is yours.</p></div>{% if projects %}<div class="actions"><a class="btn" href="/import/all">Import my projects</a><a class="btn" href="#new">Start a project</a></div>{% endif %}</div>
 {% if projects %}
 <div class="grid two">
 {% for p in projects %}
@@ -15,7 +15,7 @@
 {% endfor %}
 </div>
 {% else %}
-<p class="lede">No projects yet. Start one here, or <a href="/connect">connect an AI</a> and ask it to create one for you.</p>
+<div class="notice plain"><b>No projects yet.</b> Bring them all over from the AI you use most, or start one below.<div class="actions"><a class="btn primary" href="/import/all">Import my projects</a><a href="/connect">Connect an AI instead</a></div></div>
 {% endif %}
 <details class="add mt" id="new" {% if not projects %}open{% endif %}>
   <summary hidden>Start a project</summary>

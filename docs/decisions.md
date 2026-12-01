@@ -21,3 +21,7 @@ uv 0.12.19, Python 3.12.14 (uv-managed), git 2.50.1, gh 2.97.0, claude 2.1.323, 
 | 12 | Workflow proposals keep the user's own words unless the entry's first verb names the work | Guessing from any word was wrong on five realistic non-software projects |
 | 13 | Classifier stays word matching | Three clean held-out sets: 8, 10, 10 of 14 conflicts. More rules did not help between the last two, so the page shows near matches to the user instead |
 | 14 | Stopped model runs at 30 | The brief's cap. Later changes are covered by tests and by hand-run rehearsals, not by new eval runs |
+| 15 | Mass import is one prompt and one paste, plus Claude's ZIP | ChatGPT's export reportedly has no project names, and Gemini has none we could find. A prompt works for all of them. Claude's export names projects and their memory |
+| 16 | The mass import preview is kept in memory | The tables are append-only, so staging there would keep projects the user chose to skip |
+| 17 | In an empty project, "a number the notebook has not seen" is not flagged | It fired on almost every claim, so it warned about nothing. Weak evidence and low confidence still flag |
+| 18 | A date within 7 days of a deadline is held and shown beside it | A real reply said Dec 4 for our Dec 3 talk in different words, and word matching called it new |

@@ -30,7 +30,12 @@
 - Next: fresh-clone check, polish, robustness, morning report.
 
 ## 12:15 AM ET, Dec 1
-- Three code reviews (41 numbered findings) and two UI reviews by subagents that did not write the code. All code findings fixed with tests; UI findings fixed except the ones listed in the morning report. Notes in `docs/reviews/`.
+- Three code reviews (41 numbered findings) and two UI reviews by subagents that did not write the code. All code findings fixed with tests; UI findings fixed except: no jump to a date on a long timeline, no one-click undo after a review choice, and dark mode is not recommended on a projector (`docs/reviews/ui-review-2.md`). Notes in `docs/reviews/`.
 - 346 tests. All 14 tools called live: `docs/evidence/all-tools.md`.
 - Final CLI rehearsal on the final server code: Claude 11 s, Codex 18 s.
 - Left: final fresh clone, morning report, push.
+
+## Dec 1, morning: mass import
+- Ro asked for a way to import all projects from their main AI. Added: `src/notebook/bulk.py`, Import > All my projects, a Review page that stays short with many imports, `prompts/all/`, `tests/test_bulk.py`.
+- Real replies from Claude and Codex (made-up memory, `docs/evidence/mass-import/`; unedited except that a first name was changed to "Dana" afterwards): both parsed with 0 claims dropped. They exposed three classifier problems, fixed and tested. Held-out sets scored again: `eval/results.md`.
+- Not verified: a real claude.ai ZIP, the prompt inside real ChatGPT, Claude or Gemini web apps.

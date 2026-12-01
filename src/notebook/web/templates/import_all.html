@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}Import all projects{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Import all my projects</h1><p class="lede">Bring over every project your main AI knows about. You pick which ones, and every claim is checked before it goes in.</p></div></div>
+{{ parts.import_tabs('all') }}
+{% if error %}<div class="flash error" role="alert">{{ error }}</div><div class="mt"></div>{% endif %}
+<section class="sec"><h2 class="stepname"><span>1</span> Which AI do you use most?</h2>
+<nav class="seg" aria-label="Main AI">{% for id, label in AIS.items() %}<a href="/import/all?ai={{ id }}" {% if id == ai %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav></section>
+<section class="sec"><h2 class="stepname"><span>2</span> {{ 'Ask for the projects it did not get to' if more else 'Copy this and send it to ' ~ (AIS[ai] if ai != 'other' else 'your AI') ~ ', in a new chat' }}</h2>
+<div class="prompts"><details class="fold panel" {% if more %}open{% endif %}><summary>{{ 'The follow-up, for the same chat' if more else 'The prompt' }}</summary>{{ parts.copybox('prompt-all', 'Now these, in the same JSON shape and with the same rules: ' ~ more if more else prompt) }}</details></div>
+{% if not more %}<div class="actions mt"><button type="button" class="primary" data-copy="prompt-all">Copy the prompt</button><span class="muted small">{% if ai == 'chatgpt' %}Turn on memory first. It cannot see projects set to project-only memory. ChatGPT's data export reportedly leaves out which chat belongs to which project, so a file will not work here.{% elif ai == 'claude' %}Outside a project, Claude does not see that project's own memory. The data export below does.{% else %}It can only list what it can see from that chat.{% endif %}</span></div>{% endif %}
+</section>
+<form class="sec" method="post" action="/import/all" enctype="multipart/form-data">
+  <input type="hidden" name="ai" value="{{ ai }}">
+  <h2 class="stepname"><span>3</span> {{ 'Paste the answer, or choose your Claude export' if ai == 'claude' else 'Paste the answer' }}</h2>
+  <div class="panel pad fields">
+    <label>The AI's answer<textarea class="code" name="json" placeholder="Paste what the AI replied. Several replies in a row are fine." spellcheck="false">{{ pasted }}</textarea></label>
+    <label>{{ 'Or choose your Claude export ZIP' if ai == 'claude' else 'Or choose a file' }}<input type="file" name="file" multiple accept=".zip,.json,.txt,application/json,application/zip"></label>
+    {% if ai == 'claude' %}<p class="muted small">In Claude: Settings, Privacy, Export data. They email you a ZIP. This reads project names, descriptions, instructions, file names and project memory. It never opens your chats.</p>{% endif %}
+  </div>
+  <h2 class="stepname mt savebar"><span>4</span> <button class="primary">Find my projects</button><small class="muted small">Nothing is saved yet.</small></h2>
+</form>
+{% endblock %}

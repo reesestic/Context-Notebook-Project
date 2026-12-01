@@ -107,3 +107,28 @@ def test_save_as_separate_workflow_still_works(page):
     page.get_by_role("button", name="Save as a separate workflow").click()
     sync_api.expect(page.get_by_role("heading", name="Other flow")).to_be_visible()
     assert Workflows(page.nb).get("other-flow")["parent"] == "flow@1"
+
+
+def test_picking_projects(page):
+    import json
+
+    reply = {"ai": "chatgpt", "projects": [{"name": n, "facts": [{"kind": "note", "text": f"{n} is a thing", "confidence": "high",
+                                            "evidence": {"type": "user_said", "detail": "chat"}}]} for n in ("Alpha", "Beta", "Demo Project")]}
+    page.goto(page.base + "/import/all")
+    page.get_by_label("The AI's answer").fill(json.dumps(reply))
+    page.get_by_role("button", name="Find my projects").click()
+    go = page.locator("#pick-go")
+    assert go.inner_text() == "Import 3 projects"
+    page.get_by_label("Import Beta").uncheck()
+    assert go.inner_text() == "Import 2 projects" and page.locator("#pick-all").evaluate("e => e.indeterminate")
+    assert page.locator("[name=name_0]").is_visible() and not page.locator("[name=name_2]").is_visible()
+    page.locator("[name=target_2]").select_option("")
+    assert page.locator("[name=name_2]").is_visible()
+    page.locator("[name=target_2]").select_option("demo-project")
+    page.locator("#pick-all").check()
+    page.locator("#pick-all").uncheck()
+    assert go.is_disabled()
+    page.get_by_label("Import Alpha").check()
+    go.click()
+    page.get_by_text("1 project imported, 1 new").wait_for()
+    assert {p["id"] for p in page.nb.projects()} == {"alpha", "demo-project"}

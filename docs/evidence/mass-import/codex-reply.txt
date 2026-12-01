@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "projects": [
+    {
+      "name": "CS 598 final project",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The CS 598 final project is a notebook that any AI can read over MCP.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "The project is at the demo rehearsal stage.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "decision",
+          "text": "The project uses SQLite.",
+          "key": "database",
+          "why": "SQLite is one file to copy.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "person",
+          "text": "Dana handles the project evaluation.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "event",
+          "text": "The project talk is scheduled for December 4, 2026, at 2 PM.",
+          "key": "talk",
+          "date": "2026-12-04T14:00",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The project ZIP is due December 13, 2026.",
+          "key": "ZIP submission",
+          "date": "2026-12-13",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "question",
+          "text": "Whether to show a baseline on a slide is still undecided.",
+          "key": "baseline slide",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    },
+    {
+      "name": "Grad school applications",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The grad school applications include Illinois and Michigan.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "The second statement draft is finished.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The Illinois application is due December 15, 2026.",
+          "key": "Illinois application",
+          "date": "2026-12-15",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The Michigan application is due January 5, 2027.",
+          "key": "Michigan application",
+          "date": "2027-01-05",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "person",
+          "text": "Prof. Amara Osei is writing one recommendation letter.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "A third recommendation letter is still needed.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    },
+    {
+      "name": "Campus Coffee Map",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "Campus Coffee Map maps 20 coffee spots near campus.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "Twelve of the 20 coffee spots are done.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "decision",
+          "text": "The map uses Leaflet.",
+          "key": "map library",
+          "why": "Leaflet is free.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The planned launch date is January 18, 2027.",
+          "key": "launch",
+          "date": "2027-01-18",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "link",
+          "text": "The Campus Coffee Map site is https://coffee.example.edu.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    },
+    {
+      "name": "Low Tide",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "Low Tide is a five-song EP.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "Mixing started in October 2026.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "goal",
+          "text": "The release goal is March 2027.",
+          "key": "release",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "decision",
+          "text": "The EP will be mastered at -10 LUFS.",
+          "key": "mastering level",
+          "why": "This level was chosen after testing on earbuds.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    },
+    {
+      "name": "Half marathon training",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The training is for a half marathon on April 18, 2027.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "event",
+          "text": "The half marathon race is on April 18, 2027.",
+          "key": "race",
+          "date": "2027-04-18",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "note",
+          "text": "Long runs are on Sundays.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "lesson",
+          "text": "Increasing training by more than 10 percent in a week hurt your knee.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    },
+    {
+      "name": "Thrift resale side hustle",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The thrift resale side hustle involves selling secondhand items.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "status",
+          "text": "You have sold 31 items since June 2026.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        },
+        {
+          "kind": "note",
+          "text": "You use a spreadsheet for the resale side hustle.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory supplied in this message"}
+        }
+      ]
+    }
+  ],
+  "not_included": []
+}

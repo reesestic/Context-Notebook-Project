@@ -3,6 +3,7 @@
 {% block title %}Import{% endblock %}
 {% block main %}
 <div class="head"><div><h1>Import from an AI</h1><p class="lede">For AIs that cannot connect, like ChatGPT or Gemini. Each claim is checked against your notebook, and you decide what goes in.</p></div></div>
+{{ parts.import_tabs('one') }}
 {% if error %}<div class="flash error" role="alert">{{ error }}</div><div class="mt"></div>{% endif %}
 <section class="sec"><h2 class="stepname"><span>1</span> Copy a prompt and send it to the AI</h2>
 <div class="prompts">{% for name, body in prompts.items() %}<details class="fold panel"><summary>{{ {'chatgpt': 'Prompt for ChatGPT', 'claude': 'Prompt for Claude', 'gemini': 'Prompt for Gemini'}.get(name, name) }}</summary>{{ parts.copybox('prompt-' ~ name, body) }}</details>{% else %}<p class="muted">No prompts found.</p>{% endfor %}</div></section>

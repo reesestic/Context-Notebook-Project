@@ -10,12 +10,5 @@
   <div class="panel">{{ parts.facts(g.info.id, g.facts) }}</div>
 </section>
 {% endfor %}
-{% if pending %}
-<section class="sec"><header><h2>Workflow drafts</h2><span class="n">{{ pending|length }} waiting</span></header>
-<div class="panel">{% for v in pending %}
-  <div class="fact"><h3><a href="/w/{{ v.workflow_id }}?v={{ v.version }}">{{ v.name }}</a></h3><p class="muted">{{ v.purpose }}</p>
-  <div class="meta">{{ parts.chip(v.source) }}<span>{{ v.steps|length }} steps</span>{% if v.card_state == 'active' %}<span>a new version of a workflow you already use</span>{% elif v.source_type == 'learned' %}<span>from your timeline</span>{% elif v.citation_url %}<span>from {{ v.citation_url|linkify }}</span>{% endif %}</div>
-  <div class="actions"><a class="btn sm" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read the steps</a></div></div>
-{% endfor %}</div></section>
-{% endif %}
+{% if pending %}{{ parts.drafts(pending) }}{% endif %}
 {% endblock %}

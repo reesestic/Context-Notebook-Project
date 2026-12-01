@@ -24,6 +24,7 @@ document.addEventListener("click", async (ev) => {
   const btn = ev.target.closest("[data-copy]");
   if (!btn) return;
   const source = document.getElementById(btn.dataset.copy);
+  const label = (btn.dataset.label ||= btn.textContent);
   try {
     await navigator.clipboard.writeText(source.textContent);
     btn.textContent = "Copied";
@@ -34,7 +35,7 @@ document.addEventListener("click", async (ev) => {
     getSelection().addRange(range);
     btn.textContent = "Selected";
   }
-  setTimeout(() => (btn.textContent = "Copy"), 1600);
+  setTimeout(() => (btn.textContent = label), 1600);
 });
 
 // Only show the fields a kind of entry needs
@@ -112,3 +113,23 @@ try {
   const y = sessionStorage.getItem(key);
   if (y) { sessionStorage.removeItem(key); scrollTo(0, +y); }
 } catch (e) {}
+
+// Picking projects to import
+const picker = document.querySelector("#picker");
+if (picker) {
+  const boxes = [...picker.querySelectorAll("input[name^=pick_]")];
+  const all = picker.querySelector("#pick-all"), go = picker.querySelector("#pick-go");
+  const update = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    all.checked = n === boxes.length;
+    all.indeterminate = n > 0 && n < boxes.length;
+    go.disabled = n === 0;
+    go.textContent = n ? `Import ${n} project${n === 1 ? "" : "s"}` : "Pick at least one";
+    boxes.forEach((b) => b.closest(".pick").classList.toggle("off", !b.checked));
+  };
+  all.addEventListener("change", () => { boxes.forEach((b) => (b.checked = all.checked)); update(); });
+  boxes.forEach((b) => b.addEventListener("change", update));
+  picker.querySelectorAll("[data-target]").forEach((sel) =>
+    sel.addEventListener("change", () => (sel.closest(".where").querySelector("[data-name]").hidden = sel.value !== "")));
+  update();
+}

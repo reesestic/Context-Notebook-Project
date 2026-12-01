@@ -1,0 +1,11 @@
+(Test setup: treat the notes below as your saved memory about me. They are made up.)
+
+Saved memory and past chats:
+- CS 598 final project: a notebook any AI can read over MCP. The talk is Dec 4, 2026 at 2 PM. ZIP is due Dec 13. We chose SQLite because it is one file to copy. Dana handles the evaluation. Status: demo rehearsal. I asked whether to show a baseline on a slide, not settled.
+- Campus Coffee Map: a map of 20 coffee spots near campus. I told you 12 are done. Launch is Jan 18, 2027. Leaflet, not Google Maps, because it is free. Site: https://coffee.example.edu
+- EP "Low Tide": five songs, mixing started in October. Release goal March 2027. I decided to master at -10 LUFS after testing on earbuds. I think you suggested a music video, I never agreed.
+- Grad school applications: deadlines Dec 15, 2026 (Illinois) and Jan 5, 2027 (Michigan). Statement draft 2 is finished. Prof. Amara Osei is writing one letter. Still need a third letter.
+- Half marathon training: race on April 18, 2027. Long run on Sundays. Lesson: increasing more than 10 percent a week hurt my knee.
+- Thrift resale side hustle: sold 31 items since June. Uses a spreadsheet. Probably wants to move to a real inventory app.
+- One-off: asked how to unclog a sink. One-off: asked for a birthday poem.
+

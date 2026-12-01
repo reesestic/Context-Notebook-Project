@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "ai": "claude",
+  "projects": [
+    {
+      "name": "CS 598 final project",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The CS 598 final project is a notebook that any AI can read over MCP.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project"}
+        },
+        {
+          "kind": "status",
+          "text": "The CS 598 final project is at the demo rehearsal stage.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project"}
+        },
+        {
+          "kind": "event",
+          "text": "The CS 598 final project talk is on December 4, 2026 at 2 PM.",
+          "key": "talk date",
+          "date": "2026-12-04T14:00",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The CS 598 final project ZIP is due on December 13, 2026.",
+          "key": "ZIP due date",
+          "date": "2026-12-13",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project; the note gives Dec 13 and the year is taken from the Dec 4, 2026 talk date"}
+        },
+        {
+          "kind": "decision",
+          "text": "The CS 598 final project uses SQLite.",
+          "key": "database",
+          "why": "SQLite is one file to copy.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project, recorded as 'we chose SQLite'"}
+        },
+        {
+          "kind": "person",
+          "text": "Dana handles the evaluation for the CS 598 final project.",
+          "key": "evaluation owner",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the CS 598 final project"}
+        },
+        {
+          "kind": "question",
+          "text": "Whether to show a baseline on a slide in the CS 598 talk is not settled.",
+          "key": "baseline slide",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note says the user asked this and it is not settled"}
+        }
+      ]
+    },
+    {
+      "name": "Campus Coffee Map",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "Campus Coffee Map is a map of 20 coffee spots near campus.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about Campus Coffee Map"}
+        },
+        {
+          "kind": "status",
+          "text": "12 of the 20 coffee spots on Campus Coffee Map are done.",
+          "key": "spots done",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note records that the user told the AI 12 are done"}
+        },
+        {
+          "kind": "event",
+          "text": "Campus Coffee Map launches on January 18, 2027.",
+          "key": "launch date",
+          "date": "2027-01-18",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about Campus Coffee Map"}
+        },
+        {
+          "kind": "decision",
+          "text": "Campus Coffee Map uses Leaflet instead of Google Maps.",
+          "key": "map library",
+          "why": "Leaflet is free.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about Campus Coffee Map"}
+        },
+        {
+          "kind": "link",
+          "text": "The Campus Coffee Map site is https://coffee.example.edu.",
+          "key": "site",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about Campus Coffee Map"}
+        }
+      ]
+    },
+    {
+      "name": "EP \"Low Tide\"",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "\"Low Tide\" is a five-song EP.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the EP \"Low Tide\""}
+        },
+        {
+          "kind": "status",
+          "text": "Mixing of the EP \"Low Tide\" started in October.",
+          "key": "mixing",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the EP \"Low Tide\"; whether mixing is finished is not recorded"}
+        },
+        {
+          "kind": "goal",
+          "text": "The goal is to release the EP \"Low Tide\" in March 2027.",
+          "key": "release goal",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the EP \"Low Tide\"; no exact day is recorded"}
+        },
+        {
+          "kind": "decision",
+          "text": "The EP \"Low Tide\" will be mastered at -10 LUFS.",
+          "key": "mastering loudness",
+          "why": "It was decided after testing on earbuds.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note says the user decided this"}
+        },
+        {
+          "kind": "note",
+          "text": "A music video for the EP \"Low Tide\" may have been suggested by the AI, and the user never agreed to it.",
+          "key": "music video",
+          "confidence": "low",
+          "evidence": {"type": "conversation", "detail": "Saved memory note says the user thinks the AI suggested it and that the user never agreed"}
+        }
+      ]
+    },
+    {
+      "name": "Grad school applications",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The grad school applications project covers applications to Illinois and Michigan.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        },
+        {
+          "kind": "status",
+          "text": "Draft 2 of the grad school statement is finished.",
+          "key": "statement",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The Illinois grad school application is due on December 15, 2026.",
+          "key": "Illinois deadline",
+          "date": "2026-12-15",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        },
+        {
+          "kind": "deadline",
+          "text": "The Michigan grad school application is due on January 5, 2027.",
+          "key": "Michigan deadline",
+          "date": "2027-01-05",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        },
+        {
+          "kind": "person",
+          "text": "Prof. Amara Osei is writing one recommendation letter for the grad school applications.",
+          "key": "letter writer",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        },
+        {
+          "kind": "note",
+          "text": "A third recommendation letter is still needed for the grad school applications.",
+          "key": "third letter",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about grad school applications"}
+        }
+      ]
+    },
+    {
+      "name": "Half marathon training",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "Half marathon training is preparation for a half marathon race in April 2027.",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about half marathon training"}
+        },
+        {
+          "kind": "event",
+          "text": "The half marathon race is on April 18, 2027.",
+          "key": "race date",
+          "date": "2027-04-18",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about half marathon training"}
+        },
+        {
+          "kind": "note",
+          "text": "The long run in half marathon training is on Sundays.",
+          "key": "long run day",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about half marathon training"}
+        },
+        {
+          "kind": "lesson",
+          "text": "Increasing half marathon training by more than 10 percent a week hurt the user's knee.",
+          "key": "weekly increase",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about half marathon training"}
+        }
+      ]
+    },
+    {
+      "name": "Thrift resale side hustle",
+      "facts": [
+        {
+          "kind": "summary",
+          "text": "The thrift resale side hustle is a side business reselling thrifted items.",
+          "confidence": "medium",
+          "evidence": {"type": "inferred", "detail": "Worked out from the project name and the items-sold count in the saved memory note"}
+        },
+        {
+          "kind": "status",
+          "text": "The thrift resale side hustle has sold 31 items since June.",
+          "key": "items sold",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the thrift resale side hustle"}
+        },
+        {
+          "kind": "note",
+          "text": "The thrift resale side hustle uses a spreadsheet.",
+          "key": "spreadsheet",
+          "confidence": "high",
+          "evidence": {"type": "user_said", "detail": "Saved memory note about the thrift resale side hustle"}
+        },
+        {
+          "kind": "note",
+          "text": "The user may want to move the thrift resale side hustle to a real inventory app.",
+          "key": "inventory app",
+          "confidence": "low",
+          "evidence": {"type": "inferred", "detail": "Saved memory note says 'probably', with no record that the user confirmed it"}
+        }
+      ]
+    }
+  ],
+  "not_included": []
+}

@@ -28,7 +28,7 @@ from typing import Any
 import jsonschema
 
 from .store import (SINGLETONS, Notebook, NotebookError, clean_date, clean_line, clean_text, clean_via,
-                    local_date, new_id, now)
+                    local_date, new_id, now, today)
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "export.v1.json"
 MAX_BYTES = 1_000_000
@@ -235,14 +235,27 @@ class Statement:
         self.neg = negated(row["text"])
 
 
+def _own_name(names: tuple[str, ...]) -> re.Pattern | None:
+    """The project's name however it is punctuated, with a 'the' in front and an 's behind."""
+    alts = [r"[\W_]+".join(map(re.escape, re.findall(r"\w+", n))) for n in names if len(re.findall(r"\w+", n)) >= 2]
+    if not alts:
+        return None  # one common word, like 'Garden', is too likely to mean the thing itself
+    return re.compile(r"(?:\b(?:the|my|our)\s+)?[\"'\u201c]?\b(?:" + "|".join(sorted(alts, key=len, reverse=True)) + r")\b[\"'\u201d]?(?:['\u2019]s)?", re.I)
+
+
 @functools.lru_cache(maxsize=20000)
-def _statement(kind: str, text: str, key: str | None, date: str | None) -> Statement:
+def _statement(kind: str, text: str, key: str | None, date: str | None, names: tuple[str, ...] = ()) -> Statement:
+    own = _own_name(names)
+    if own:  # an AI repeats the name in every claim, which makes unrelated claims look alike
+        short = " ".join(own.sub(" ", text).split())
+        if len(words_in(short)) >= 2:
+            text = short
     return Statement({"kind": kind, "text": text, "key": key, "date": date})
 
 
-def statement(row: dict) -> Statement:
+def statement(row: dict, names: tuple[str, ...] = ()) -> Statement:
     """Reading a sentence is the slow part, so each one is read once per process."""
-    return _statement(row["kind"], row["text"], row.get("key"), row.get("date"))
+    return _statement(row["kind"], row["text"], row.get("key"), row.get("date"), names)
 
 
 def similarity(a: Statement, b: Statement) -> float:
@@ -346,7 +359,7 @@ def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
     return None, sim, ""
 
 
-def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
+def evidence_flags(fact: dict, known: list[Statement], names: tuple[str, ...] = ()) -> list[str]:
     """Why a claim deserves a look. These say 'check this', never 'this is false'."""
     flags = []
     ev = fact.get("evidence") or {}
@@ -359,9 +372,11 @@ def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
         flags.append("evidence has no detail")
     if fact["confidence"] == "low":
         flags.append("low confidence")
-    s = statement(fact)
-    known_numbers = set().union(*(k.numbers for k in known)) if known else set()
-    known_urls = set().union(*(k.urls for k in known)) if known else set()
+    if not known:
+        return flags  # an empty notebook has seen nothing, and a warning on every line warns about none of them
+    s = statement(fact, names)
+    known_numbers = set().union(*(k.numbers for k in known))
+    known_urls = set().union(*(k.urls for k in known))
     known_text = " ".join(k.text.lower() for k in known)
     if s.numbers - known_numbers:
         flags.append("a number the notebook has not seen")
@@ -369,6 +384,8 @@ def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
         flags.append("a link the notebook has not seen")
     if any(n not in known_text for n in s.names):
         flags.append("a name the notebook has not seen")
+    if s.kind == "deadline" and s.dates and not any(_same_date(s.dates, k.dates) for k in known):
+        flags.append("a date the notebook has not seen")  # a wrong deadline does the most harm
     return flags
 
 
@@ -411,26 +428,70 @@ def nearest(target: Statement, known: list[Statement], entries: list[dict]) -> t
     return round(best, 3), row
 
 
-def classify(fact: dict, entries: list[dict]) -> dict:
-    known = [statement(e) for e in entries]
-    target = statement(fact)
+CLOSE_DAYS = 7
+
+
+def _close_deadline(fact: dict, entries: list[dict]) -> dict | None:
+    """The open deadline nearest in time, if it is within a week and not the same day. Word matching
+    cannot tell that 'the talk' is 'Final presentation', but two dates a day apart deserve a look."""
+    when = fact.get("date")
+    if not when or fact["kind"] not in ("deadline", "event"):
+        return None
+    if fact["kind"] == "event" and when[:10] < today():  # something that already happened is not a rival date
+        return None
+    mine, best = Date.fromisoformat(when[:10]), None
+    dated = [(abs((Date.fromisoformat(e["date"][:10]) - mine).days), e) for e in entries
+             if e["kind"] == "deadline" and e.get("date") and e.get("state") == "active"]
+    if any(gap == 0 for gap, _ in dated):
+        return None  # that day is a deadline here too
+    for gap, e in dated:
+        if gap <= CLOSE_DAYS and (best is None or gap < best[0]):
+            best = (gap, e)
+    return best[1] if best else None
+
+
+def _proper(text: str) -> set[str]:
+    """Capitalized words that are not just the start of a sentence."""
+    return {w.lower() for w in re.findall(r"(?<![.!?]\s)(?<!^)\b[A-Z][\w'-]+", text)} - {w.lower() for w in TITLE_WORDS} - set(MONTHS)
+
+
+def _separate_subjects(a: Statement, b: Statement) -> bool:
+    """'The Illinois application is due...' and 'The Michigan application is due...', from one list.
+    An AI that lists both is telling us about two things."""
+    x, y = _proper(a.text), _proper(b.text)
+    return bool(x - y and y - x)
+
+
+def classify(fact: dict, entries: list[dict], names: tuple[str, ...] = ()) -> dict:
+    known = [statement(e, names) for e in entries]
+    target = statement(fact, names)
     best = None
     for k, entry_row in zip(known, entries):
         label, strength, reason = compare(target, k)
         if not label:
             continue
+        if label == "conflict" and fact.get("import_id") and entry_row.get("import_id") == fact["import_id"] \
+                and not (target.key and target.key == k.key) and target.kind not in SINGLETONS and _separate_subjects(target, k):
+            continue
         # an exact restatement beats a looser conflict; otherwise conflict wins ties
         rank = (strength + (0.05 if label == "conflict" else 0), label == "conflict")
         if best is None or rank > best[0]:
             best = (rank, label, strength, reason, entry_row)
-    out = {"flags": evidence_flags(fact, known), "classification": "new", "similarity": None,
+    # claims from one export cannot vouch for each other, and their likeness to each other is on screen already
+    outside = [e for e in entries if not fact.get("import_id") or e.get("import_id") != fact["import_id"]]
+    others = [statement(e, names) for e in outside]
+    out = {"flags": evidence_flags(fact, others, names), "classification": "new", "similarity": None,
            "reason": "nothing in the notebook matches", "matched": None, "near": None}
     if best:
         _, label, strength, reason, row = best
         out.update(classification=label, similarity=strength, reason=reason, matched=row)
     else:
-        score, row = nearest(target, known, entries)
-        if row and score >= NEARBY:
+        score, row = nearest(target, others, outside)
+        rival = _close_deadline(fact, outside)
+        if rival:
+            out.update(near=rival, reason="a different date, close to a deadline you have")
+            out["flags"] = [*out["flags"], "close to something the notebook says"]
+        elif row and score >= NEARBY:
             out.update(near=row, similarity=score, reason="close to an entry, but not clearly the same or different")
             out["flags"] = [*out["flags"], "close to something the notebook says"]
     return out
@@ -469,13 +530,17 @@ class Imports:
         self.nb = nb
         self._cache: dict[tuple, dict] = {}
 
-    def _classify(self, fact: dict, entries: list[dict], stamp: tuple) -> dict:
+    def _names(self, project_id: str) -> tuple[str, ...]:
+        """Only the name in the notebook. One from the export could be chosen to hide words from the check."""
+        return (self.nb.project(project_id)["name"],)
+
+    def _classify(self, fact: dict, entries: list[dict], stamp: tuple, names: tuple[str, ...]) -> dict:
         """Classification depends only on the fact and the project's entries, so reuse it until they change."""
         key = (fact["id"], stamp)
         if key not in self._cache:
             if len(self._cache) > 20000:
                 self._cache.clear()
-            self._cache[key] = classify(fact, entries)
+            self._cache[key] = classify(fact, entries, names)
         return self._cache[key]
 
     def run(self, raw: Any, *, project: str | None = None, via: str = "app") -> dict:
@@ -485,6 +550,7 @@ class Imports:
         sha = hashlib.sha256(canonical.encode()).hexdigest()
         entries = self.nb.entries(project_id, include_done=True)
         import_id = new_id("i")
+        names = self._names(project_id)
         facts = []
         for idx, raw_fact in enumerate(data["facts"]):
             fact = {
@@ -496,7 +562,7 @@ class Imports:
                 "confidence": raw_fact["confidence"],
                 "evidence": raw_fact.get("evidence"),
             }
-            facts.append({**fact, **classify(fact, entries)})
+            facts.append({**fact, **classify(fact, entries, names)})
         with self.nb.tx() as conn:
             seen = conn.execute("SELECT id, created_at FROM imports WHERE project_id=? AND sha256=?",
                                 (project_id, sha)).fetchone()
@@ -554,6 +620,7 @@ class Imports:
         live = self.nb.entries(info["project_id"], include_done=True)
         stamp = (str(self.nb.path), len(live), max((e["row_id"] for e in live), default=0),
                  live[0]["created_at"] if live else "")
+        names = self._names(info["project_id"])
         out = []
         for row in rows:
             row["evidence"] = json.loads(row["evidence"]) if row["evidence"] else None
@@ -563,7 +630,7 @@ class Imports:
             row["project_id"], row["ai"] = info["project_id"], info["ai"]
             row["matched"] = row["near"] = None
             if row["action"] is None:
-                row.update(self._classify(row, live, stamp))
+                row.update(self._classify(row, live, stamp, names))
             elif row["matched_entry_id"]:
                 row["matched"] = next(
                     (v for v in self.nb.entry_history(row["matched_entry_id"])
@@ -615,7 +682,7 @@ class Imports:
     # -- user choices (not reachable over MCP) ------------------------------
 
     def resolve(self, fact_id: str, action: str, *, text: str | None = None, date: str | None = None,
-                note: str | None = None, actor: str = "user", shown: str | None = None) -> dict:
+                note: str | None = None, actor: str = "user", shown: str | None = None, sync: bool = True) -> dict:
         """Record the user's choice. `shown` is the entry@version the page displayed next to the claim.
         If the notebook has moved on since, refuse, so a click never decides something unseen."""
         if action not in ACTIONS:
@@ -667,7 +734,8 @@ class Imports:
                 entry_id = matched["entry_id"]
             conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "
                          "VALUES (?,?,?,?,?,?)", (fact_id, action, entry_id, actor, note, now()))
-        self.nb.sync_mirror(fact["project_id"])
+        if sync:
+            self.nb.sync_mirror(fact["project_id"])
         return self.fact(fact_id)
 
     def accept_clean(self, import_id: str, ids: list[str] | None = None) -> int:
@@ -675,14 +743,18 @@ class Imports:
         since accepting one changes the next."""
         done = 0
         wanted = [f["id"] for f in self.facts(import_id) if f["clean"] and not f["action"]]
-        for fact_id in wanted:
-            if ids is not None and fact_id not in ids:
-                continue
-            fact = self.fact(fact_id)
-            if fact["clean"] and not fact["action"]:
-                try:
-                    self.resolve(fact_id, "accept")
-                    done += 1
-                except NotebookError:
-                    continue  # decided in another tab a moment ago
+        try:
+            for fact_id in wanted:
+                if ids is not None and fact_id not in ids:
+                    continue
+                fact = self.fact(fact_id)
+                if fact["clean"] and not fact["action"]:
+                    try:
+                        self.resolve(fact_id, "accept", sync=False)
+                        done += 1
+                    except NotebookError:
+                        continue  # decided in another tab a moment ago
+        finally:  # the files are written once, not once per claim
+            if done:
+                self.nb.sync_mirror(self.get(import_id)["project_id"])
         return done

@@ -18,6 +18,7 @@ from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Re
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from .. import bulk
 from .. import context as session_context
 from .. import propose as proposals
 from .. import urlfetch
@@ -39,8 +40,12 @@ SECTION_LABEL = {
     "decision": "Decisions", "question": "Open questions", "goal": "Goals", "deadline": "Deadlines",
     "event": "What happened", "lesson": "Lessons", "note": "Notes", "person": "People", "link": "Links",
 }
+PLURAL = {"summary": "summaries", "goal": "goals", "status": "statuses", "decision": "decisions", "question": "open questions",
+          "person": "people", "link": "links", "deadline": "deadlines", "event": "events", "note": "notes", "lesson": "lessons"}
 SOURCE_LABEL = {"user": "You", "claude": "Claude", "codex": "Codex", "chatgpt": "ChatGPT", "gemini": "Gemini",
                 "import": "Import", "other": "Other"}
+
+MAIN_AI = {"chatgpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini", "other": "Another AI"}
 
 # -- filters ------------------------------------------------------------------
 
@@ -139,6 +144,7 @@ def flagtext(flag: str, ai: str) -> str:
             "low confidence": f"{ai} is not sure", "a number the notebook has not seen": "It has a number your notebook has never seen",
             "a link the notebook has not seen": "It has a link your notebook has never seen",
             "a name the notebook has not seen": "It has a name your notebook has never seen",
+            "a date the notebook has not seen": "It is a date your notebook has never seen",
             "close to something the notebook says": "It is close to something your notebook says"}.get(flag, flag[:1].upper() + flag[1:])
 
 
@@ -191,13 +197,13 @@ env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select
                   lstrip_blocks=True)
 env.filters.update(hand=hand, flagtext=flagtext, clock=clock, channel=channel, fresh=fresh, plain_reason=plain_reason, source_line=source_line,
                    linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
-env.globals.update(KIND_LABEL=KIND_LABEL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
+env.globals.update(KIND_LABEL=KIND_LABEL, PLURAL=PLURAL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
                    today=today, origin=origin)
 
 
 def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlette:
     nb = nb or Notebook()
-    wf, imp = Workflows(nb), Imports(nb)
+    wf, imp, staging = Workflows(nb), Imports(nb), bulk.Staging()
 
     # -- helpers --------------------------------------------------------------
 
@@ -240,6 +246,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
                 return await run_in_threadpool(handler, request, form)
             except AlreadyImported as exc:
                 return go(f"/imports/{exc.import_id}", "You already imported this. Here it is.")
+            except bulk.Used:
+                return go("/review", "You already imported these. Anything waiting is here.")
             except (NotebookError, ValueError) as exc:
                 message = str(exc) if isinstance(exc, NotebookError) else "That did not work. Check what you typed."
                 if request.method == "POST":
@@ -364,6 +372,92 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
             message += f" Note: the export says it is about '{r['name_mismatch']}'."
         return go(f"/imports/{r['import_id']}", message)
 
+    # -- every project at once --------------------------------------------------
+
+    def main_ai(request) -> str:
+        asked = request.query_params.get("ai", "")
+        if asked in MAIN_AI:
+            return asked
+        with nb.read() as conn:
+            row = conn.execute("SELECT value FROM meta WHERE key='main_ai'").fetchone()
+        return row["value"] if row and row["value"] in MAIN_AI else "chatgpt"
+
+    def import_all_form(request, form, error: str = "", pasted: str = "", ai: str = "", status: int = 200):
+        ai = ai or main_ai(request)
+        prompt = (PROMPTS / "all" / f"{ai}.txt").read_text(encoding="utf-8")
+        return render(request, "import_all.html", status, ai=ai, AIS=MAIN_AI, prompt=prompt, error=error, pasted=pasted,
+                      more=request.query_params.get("more", "")[:2000])
+
+    def import_all_submit(request, form):
+        ai = text(form, "ai") if text(form, "ai") in MAIN_AI else "other"
+        pasted = form.get("json") if isinstance(form.get("json"), str) else ""
+        files = [(f.filename, f.file) for f in form.getlist("file") if not isinstance(f, str) and f.filename]
+        try:
+            found = bulk.read(files, pasted, ai)
+            if not found.projects:
+                raise NotebookError("no projects could be read. " + " ".join(found.problems[:3]))
+        except NotebookError as exc:
+            message = str(exc)
+            return import_all_form(request, form, message[:1].upper() + message[1:], pasted[:200000], ai, 400)
+        with nb.tx() as conn:
+            conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('main_ai', ?)", (ai,))
+        return go(f"/import/all/{staging.put(found)}")
+
+    def import_all_pick(request, form):
+        found = staging.get(request.path_params["id"])
+        existing = nb.projects()
+        rows = []
+        for p in found.projects:
+            pid, exact = bulk.suggest(p["name"], existing)
+            kinds: dict[str, int] = {}
+            for f in p["facts"]:
+                kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+            lead = next((f["text"] for k in ("summary", "status", "goal") for f in p["facts"] if f["kind"] == k), p["facts"][0]["text"])
+            rows.append({**p, "target": pid, "exact": exact, "kinds": sorted(kinds.items(), key=lambda k: -k[1]), "lead": lead})
+        return render(request, "import_pick.html", found=found, rows=rows, sid=request.path_params["id"])
+
+    def import_all_apply(request, form):
+        sid = request.path_params["id"]
+        found, picks = staging.get(sid), []
+        for i, p in enumerate(found.projects):
+            if form.get(f"pick_{i}") == "1":
+                target = text(form, f"target_{i}")
+                name = text(form, f"name_{i}") or p["name"]
+                if not target and not re.search(r"[A-Za-z0-9]", name):
+                    raise NotebookError(f"'{name}' needs at least one letter or digit.")
+                picks.append((i, target, name))
+        if not picks:
+            raise NotebookError("Pick at least one project.")
+        staging.get(sid, take=True)
+        r = bulk.apply(nb, imp, found, picks)
+        n, made = len(r["imports"]), len(r["created"])
+        counts = [imp.counts(i) for i in r["imports"]]
+        waiting, known = sum(c["waiting"] for c in counts), sum(c["duplicate"] for c in counts)
+        message = f"{n} project{'s' if n != 1 else ''} imported, {made} new. {waiting} claims wait for you below"
+        message += f", {known} may already be known." if known else "."
+        if r["already"]:
+            message += f" Already imported before: {', '.join(r['already'])}."
+        if r["failed"]:
+            message += f" Failed: {' '.join(r['failed'])}"
+        if not n:
+            return go("/review", message if r["failed"] else f"Nothing new. Already imported before: {', '.join(r['already'])}.",
+                      "error" if r["failed"] else "ok")
+        return go("/review", message, "error" if r["failed"] else "ok")
+
+    def review_accept_ready(request, form):
+        """The ready claims of several imports, and only the ones the page listed."""
+        wanted: dict[str, list[str]] = {}
+        for fid in text(form, "facts").split():
+            wanted.setdefault(fid.rsplit("-", 1)[0], []).append(fid)
+        n = sum(imp.accept_clean(i, ids) for i, ids in wanted.items())
+        if n == 0:
+            return go("/review", "Those were already decided.")
+        held = sum(len(ids) for ids in wanted.values()) - n
+        message = f"{n} claim{'s' if n != 1 else ''} added to {len(wanted)} project{'s' if len(wanted) != 1 else ''}."
+        if held:
+            message += f" {held} did not go in, because {'it' if held == 1 else 'each'} turned out to repeat or contradict another one. Look below."
+        return go("/review", message)
+
     def import_page(request, form):
         info = imp.get(request.path_params["id"])
         facts = imp.facts(info["id"])
@@ -379,6 +473,15 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         # whole imports, so near misses filed as already known are on screen here too
         groups = [{"info": imp.get(i), "facts": imp.facts(i)} for i in imp.open_imports(project)]
         pending = [v for v in wf.pending() if not project or v["origin_project"] == project]
+        if project is None and len(groups) > 2:  # after a mass import, one line per project instead of one very long page
+            for g in groups:
+                todo = [f for f in g["facts"] if not f["action"]]
+                g["ready"] = [f for f in todo if f["clean"]]
+                g["conflict"] = sum(f["classification"] == "conflict" for f in todo)
+                g["check"] = sum(f["classification"] == "new" and not f["clean"] for f in todo)
+                g["known"] = sum(f["classification"] == "duplicate" and not f["exact"] for f in todo)
+            return render(request, "review_many.html", groups=groups, pending=pending,
+                          ready=[f for g in groups for f in g["ready"]], names={p["id"]: p["name"] for p in nb.projects()})
         return render(request, "review.html", groups=groups, pending=pending, project=project,
                       names={p["id"]: p["name"] for p in nb.projects()})
 
@@ -550,9 +653,14 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         Route("/e/{id}/edit", page(entry_edit), methods=["POST"]),
         Route("/import", page(import_form)),
         Route("/import", page(import_submit), methods=["POST"]),
+        Route("/import/all", page(import_all_form)),
+        Route("/import/all", page(import_all_submit), methods=["POST"]),
+        Route("/import/all/{id}", page(import_all_pick)),
+        Route("/import/all/{id}", page(import_all_apply), methods=["POST"]),
         Route("/imports/{id}", page(import_page)),
         Route("/imports/{id}/accept-clean", page(review_accept_clean), methods=["POST"]),
         Route("/review", page(review_page)),
+        Route("/review/accept-ready", page(review_accept_ready), methods=["POST"]),
         Route("/review/{id}", page(review_decide), methods=["POST"]),
         Route("/workflows", page(workflows_page)),
         Route("/workflows", page(workflow_create), methods=["POST"]),

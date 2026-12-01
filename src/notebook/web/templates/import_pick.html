@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}Pick projects{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/import/all">Import all my projects</a></p>
+{% set total = namespace(n=0) %}{% for r in rows %}{% set total.n = total.n + r.facts|length %}{% endfor %}
+<div class="head"><div><h1>{{ rows|length }} project{{ 's' if rows|length != 1 }} from {{ SOURCE_LABEL.get(found.ai, 'your AI') if found.ai != 'other' else 'your AI' }}</h1><p class="lede">{{ total.n }} claims. Untick what you do not want. A project you skip is never saved, and what you keep still waits for your review.</p></div></div>
+{% if found.cut_off %}<div class="notice"><b>The reply was cut off.</b> Everything complete is below.{% if not found.left_out %} Ask for the rest in the same chat, then paste both replies.{% endif %}</div>{% endif %}
+{% if found.left_out %}<div class="notice"><b>Not in this reply:</b> {{ found.left_out|join(', ') }}. Import these first, then <a href="/import/all?ai={{ found.ai }}&amp;more={{ found.left_out|join(', ')|urlencode }}">ask for the rest</a>.</div>{% endif %}
+{% if found.problems %}<details class="fold notice plain"><summary>{{ found.problems|length }} thing{{ 's' if found.problems|length != 1 }} to know</summary><ul class="cleanlist">{% for x in found.problems %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+<form method="post" action="/import/all/{{ sid }}" id="picker">
+  <div class="panel">
+    <div class="pick headrow"><label class="tick"><input type="checkbox" id="pick-all" checked> <span>All</span></label></div>
+    {% for r in rows %}{% set i = loop.index0 %}
+    <div class="pick">
+      <label class="tick"><input type="checkbox" name="pick_{{ i }}" value="1" checked aria-label="Import {{ r.name }}"></label>
+      <div class="t">
+        <h3>{{ r.name }}</h3>
+        <p class="muted">{{ r.lead|truncate(220) }}</p>
+        <div class="meta"><span>{{ r.facts|length }} claim{{ 's' if r.facts|length != 1 }}</span>{% for k, n in r.kinds[:5] %}<span>{{ n }} {{ KIND_LABEL[k]|lower if n == 1 else PLURAL[k] }}</span>{% endfor %}</div>
+        <details class="fold"><summary class="small">Read them</summary><ul class="cleanlist">{% for f in r.facts %}<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul></details>
+      </div>
+      <div class="where">
+        <label>Put it in<select name="target_{{ i }}" data-target>
+          <option value="">A new project</option>
+          {% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == r.target %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select></label>
+        {% if r.target and not r.exact %}<p class="small due">Looks like the same project. Check it.</p>{% endif %}
+        <label data-name {% if r.target %}hidden{% endif %}>Name<input name="name_{{ i }}" value="{{ r.name }}" maxlength="120"></label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="savebar actions mt"><button class="primary" id="pick-go">Import {{ rows|length }} project{{ 's' if rows|length != 1 }}</button><a href="/import/all">Cancel</a><span class="muted small">New projects cannot be deleted later, so check the names.</span></div>
+</form>
+{% endblock %}

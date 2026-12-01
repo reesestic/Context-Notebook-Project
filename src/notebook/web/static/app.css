@@ -268,3 +268,14 @@ input[type="file"] { padding: 5px 7px; }
 .mini-steps { margin: 6px 0 2px; padding-left: 22px; color: var(--muted); }
 html { scroll-padding-top: 70px; }
 @media (max-width: 880px) { .dr.same { display: none; } .dr .o:empty, .dr .n:empty { display: none; } }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg a { padding: 9px 15px; border: 1px solid var(--edge); border-radius: 7px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 500; }
+.seg a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pick { display: grid; grid-template-columns: 30px minmax(0, 1fr) 250px; gap: 8px 16px; padding: 17px 20px; align-items: start; }
+.pick + .pick { border-top: 1px solid var(--line); }
+.pick.headrow { padding: 11px 20px; } .pick.headrow .tick { grid-column: 1 / -1; }
+.tick { display: flex; gap: 12px; align-items: center; cursor: pointer; } .tick input { width: 19px; height: 19px; margin: 3px 0 0; accent-color: var(--accent); }
+.pick .where { display: grid; gap: 9px; }
+.pick.off .t, .pick.off .where { opacity: .45; }
+@media (max-width: 880px) { .pick { grid-template-columns: 30px minmax(0, 1fr); } .pick .where { grid-column: 2; } }
+.stepname small { font: 400 14.5px/1.4 var(--sans); }

@@ -121,7 +121,7 @@ def build():
         for c, e in r["conditions"].items():
             L.append(f"- run {r['run']} {r['tool']} {c}: {'; '.join(e['steps']['_commits']) or 'none'}")
     L += ["", "## 3. Import check (no model calls)", "", "Command: `uv run python eval/imports/score.py <set>`. Sets 1, 2 and 3 were written by subagents that did not see the classifier.", ""]
-    for title, path in (("Held-out set 3, first run, classifier at tag `classifier-frozen-3` (the current classifier)", "heldout3/first_run.txt"),
+    for title, path in (("Held-out set 3, first run, classifier at tag `classifier-frozen-3` (used until mass import was added on Dec 1)", "heldout3/first_run.txt"),
                         ("Held-out set 2, first run, classifier at tag `classifier-frozen-2`", "heldout2/first_run.txt"),
                         ("Held-out set 1, first run, classifier at tag `classifier-frozen`", "heldout/first_run.txt"),
                         ("Held-out set 1 again after fixes. Contaminated: the fixes were made after reading its mistakes", "heldout/after_fixes_contaminated.txt")):
@@ -133,6 +133,7 @@ def build():
             L += [f"### {title}", "", f"Full output with every mistake: `eval/imports/{path}`", "", *table, "", *rest, ""]
     L += ["Dev set (written with the classifier, so it proves little): 15/15 labels, 3/3 conflicts, 2/2 planted inventions held. `uv run python eval/imports/score.py dev`", "",
           "\"Invented, held for review\" counts any reason to hold a fact, including a number or name the notebook has not seen. In each set, strong evidence flags alone caught only the 4 easy ones. Confident inventions were held, when they were, by the weaker reasons.",
+          "", "Mass import changed the classifier on Dec 1: the project's own name is left out of the comparison, a date within a week of a deadline is shown next to it, and claims from one export no longer vouch for or crowd each other. The three sets were scored again (`after_mass_import.txt` in each folder, run on `a1d2ae8` plus these changes before they were committed). Not a clean test, since the sets had been seen, but no rule was tuned on them. Conflicts caught stayed 12, 10 and 10 of 14 (set 1 was already 12 after its fixes). Correct labels: 31/47, 32/48, 33/48 (set 3 was 34). One more true new fact is held for review in set 2, and set 3 has one more false conflict.",
           "", "After set 3 the interface changed, not the classifier: a claim filed as already known is now shown next to the matching entry unless the two are word for word the same. With the current classifier, 5 conflicts across the three sets are filed that way (0, 2 and 3) and none of the 5 is word for word the same, so all would be on screen. Whether a person notices them was not tested.", ""]
     led = [json.loads(x) for x in (HERE / "ledger.jsonl").read_text().splitlines()]
     L += ["## Budget", "", f"Model invocations: {len(led)} of 30 (`eval/ledger.jsonl`, follow-up turns included). Smoke tests before the eval: 1 Claude, 1 Codex, plus 2 Codex calls refused before a model ran (`docs/evidence/real-clients.md`).", ""]

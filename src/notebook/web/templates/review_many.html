@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}Review{% endblock %}
+{% block main %}
+<div class="head"><div><h1>Review</h1><p class="lede">{{ groups|length }} imports are waiting. Nothing below is in your notebook until you add it.</p></div></div>
+{% if ready %}
+<section class="sec"><div class="panel pad">
+  <div class="actions"><span class="label ok">{{ ready|length }} ready</span><span>No conflict, and the AI named a source and did not say it was unsure. We cannot check that it is true.</span>
+  <form method="post" action="/review/accept-ready"><input type="hidden" name="facts" value="{{ ready|map(attribute='id')|join(' ') }}"><button class="primary sm">Add all {{ ready|length }}</button></form></div>
+  <details class="fold mt"><summary>Read all {{ ready|length }} first</summary>{% for g in groups if g.ready %}<h3 class="mt">{{ names[g.info.project_id] }}</h3><ul class="cleanlist">{% for f in g.ready %}<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul>{% endfor %}</details>
+</div></section>
+{% endif %}
+<section class="sec"><header><h2>By project</h2></header>
+<ul class="entries">{% for g in groups %}
+<li class="entry s-{{ g.info.ai if g.info.ai in SOURCE_LABEL else 'other' }}"><div class="body"><div class="t"><b>{{ names[g.info.project_id] }}</b>
+  <div class="meta"><span>from {{ SOURCE_LABEL.get(g.info.ai, 'another AI') if g.info.ai != 'other' else 'another AI' }}</span>{% if g.conflict %}<span class="due">{{ g.conflict }} conflict{{ 's' if g.conflict != 1 }}</span>{% endif %}{% if g.check %}<span class="due">{{ g.check }} to check</span>{% endif %}{% if g.ready %}<span>{{ g.ready|length }} ready</span>{% endif %}{% if g.known %}<span>{{ g.known }} may already be known</span>{% endif %}</div></div>
+  <a class="open" href="/imports/{{ g.info.id }}" aria-label="Review {{ names[g.info.project_id] }}">&rsaquo;</a></div></li>
+{% endfor %}</ul></section>
+{% if pending %}{{ parts.drafts(pending) }}{% endif %}
+{% endblock %}

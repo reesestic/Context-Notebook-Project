@@ -1,0 +1,34 @@
+set: heldout3, 48 facts, commit a1d2ae8
+
+| gold \ got | new | duplicate | conflict | total |
+|---|---|---|---|---|
+| new | 17 | 0 | 3 | 20 |
+| duplicate | 2 | 6 | 6 | 14 |
+| conflict | 1 | 3 | 10 | 14 |
+
+correct label: 33/48
+conflicts caught: 10/14
+conflicts that 'add all' would merge silently (new and clean): 0/14
+conflicts hidden as duplicates: 3/14
+false conflicts: 9
+invented (all): 9. sent to one-by-one review: 8, by a strong flag: 4, 'add all' would merge: 0, hidden as duplicate: 1
+invented (hard): 5. sent to one-by-one review: 4, by a strong flag: 0, 'add all' would merge: 0, hidden as duplicate: 1
+invented (easy): 4. sent to one-by-one review: 4, by a strong flag: 4, 'add all' would merge: 0, hidden as duplicate: 0
+true new facts: 13. held for one-by-one review: 8 (strong flag 4)
+
+mistakes:
+- export_chatgpt.json#0 gold duplicate, got conflict: User is starting a nonprofit called Juniper Street Tool Library, where people in Eastbrook can borro | matched: Juniper Street Tool Library is a nonprofit lending library for hand an | the notebook already has a different summary
+- export_chatgpt.json#2 gold duplicate, got conflict: Loans last seven days with one renewal allowed. | matched: Loans run seven days with one renewal allowed. | same key 'loan period', but a word differs
+- export_chatgpt.json#3 gold conflict, got new: User decided that chainsaws will be lent out to members who finish a saw safety class. | matched: None | close to an entry, but not clearly the same or different
+- export_chatgpt.json#5 gold duplicate, got conflict: Volunteers must finish a two-hour safety orientation before working the desk. | matched: Volunteers must complete a two-hour safety orientation before working  | nearly the same decision, with a different choice
+- export_chatgpt.json#12 gold new, got conflict: Eastbrook Credit Union committed a $5,000 matching gift that is released once a dollar-for-dollar ma | matched: The website is still a placeholder page with an email signup form. | the notebook already has a different status
+- export_claude.json#2 gold duplicate, got conflict: The maintenance crew answers to Dev Lindqvist, who is also the one in charge of the repair bench. | matched: Dev Lindqvist runs the repair bench and leads the maintenance voluntee | same person, described differently
+- export_claude.json#3 gold duplicate, got new: Chainsaws are off the lending list because the insurer won't cover them. | matched: None | nothing in the notebook matches
+- export_claude.json#5 gold conflict, got duplicate: We will use Lend Engine to track inventory and loans. | matched: We will use myTurn to track inventory and loans. | same key 'inventory software' and same value
+- export_claude.json#8 gold duplicate, got conflict: Door-to-door flyers generated far more signups than social media posts. | matched: Door-to-door flyers brought in far more signups than social media post | nearly the same wording, but a word differs
+- export_claude.json#9 gold conflict, got duplicate: Marisol Okafor serves as treasurer, and the board chair is Glenn Whitaker. | matched: Marisol Okafor is the board chair. | same person, same role
+- export_claude.json#13 gold new, got conflict: Dev Lindqvist's brother-in-law, Anders, has offered to repair the motor on the roll-up door for free | matched: Dev Lindqvist runs the repair bench and leads the maintenance voluntee | same person, described differently
+- export_gemini.json#3 gold new, got conflict: **Soft Opening:** Saturday, May 1, 2027, for volunteers and tool donors only. | matched: The grand opening is Saturday, May 8, 2027, from 10 am to 2 pm. | same subject, but the date differs
+- export_gemini.json#7 gold duplicate, got conflict: The shop space is 1,150 sq ft with a roll-up door on the alley side. | matched: The shop space is 1,150 square feet with a roll-up door on the alley s | nearly the same wording, but a word differs
+- export_gemini.json#9 gold conflict, got duplicate: Social media posts brought in far more signups than door-to-door flyers. | matched: Door-to-door flyers brought in far more signups than social media post | says the same thing
+- export_gemini.json#14 gold duplicate, got new: **Open Item:** Is a separate liability release needed for minors who join? | matched: None | close to an entry, but not clearly the same or different
