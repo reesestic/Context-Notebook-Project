@@ -15,3 +15,10 @@
 - Rule broken once: commit `Classifier: partial overlap...` went in (and was pushed) with 1 failing test, because I chained commands with `;`. Fixed in the next commit. `.git/hooks/pre-commit` now runs pytest and blocks the commit (local hook, not in the clone).
 - Passing: A1 to A6, M1 to M4, W1 to W3, I1 to I4, F1 to F6.
 - Held-out import set 1, first run on frozen classifier (tag `classifier-frozen`): 27/47 labels, 8/14 conflicts, 3 conflicts hidden as duplicates. See `eval/imports/heldout/first_run.txt`. Set 1 is now contaminated. Set 2 is being written by a separate subagent and will be run once on the next frozen tag.
+
+## 10:22 PM ET
+- Handoff eval done: 3 runs x A, B, C. Raw in `eval/runs/`. Facts right of 14: A 14 14 14, B 7 7 6, C 14 13 14. A used about 3x the input tokens of C (382k to 416k against 109k to 132k, cached tokens included).
+- Workflow pairs and second-source runs are running. Cap: 19 of 30 used before them.
+- Held-out import set 2 (headline): 32/48 labels, 10/14 conflicts, 9/9 invented facts held for review.
+- UI review by a subagent is in `docs/reviews/ui-review-1.md`. Most findings are fixed in `b83ea67`; not counted one by one.
+- Frozen until the eval is done: `context.py`, `store.py`, `workflows.py`, `imports.py`, `mcp_server.py`.

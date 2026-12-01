@@ -108,10 +108,12 @@ def claude(tag, prompt, cwd, data: Path | None):
     return r
 
 
-def codex(tag, prompt, cwd, data: Path | None, schema: Path | None = None, resume: str | None = None):
+def codex(tag, prompt, cwd, data: Path | None, schema: Path | None = None, resume: str | None = None, git_write: bool = False):
     cmd = [CODEX, "exec"] + (["resume"] if resume else [])
     cmd += ["--json", "--ignore-user-config", "--skip-git-repo-check", "-m", CODEX_MODEL, "-c", 'model_reasoning_effort="low"',
             "-c", 'sandbox_mode="workspace-write"']
+    if git_write:  # only this run's own throwaway repo; see PROTOCOL amendment 2
+        cmd += ["-c", "sandbox_workspace_write.writable_roots=" + json.dumps([str((Path(cwd) / ".git").resolve())])]
     if schema:
         cmd += ["--output-schema", str(schema)]
     if data:
@@ -232,7 +234,7 @@ def workflow(run):
         wd = new_repo(f"w{run}-{cond}")
         tag = f"w{run}-{tool}-{cond}"
         prompt = (HERE / "workflow" / "task.txt").read_text()
-        s = claude(tag, prompt, wd, data) if tool == "claude" else codex(tag, prompt, wd, data)
+        s = claude(tag, prompt, wd, data) if tool == "claude" else codex(tag, prompt, wd, data, git_write=True)
         transcript = (OUT / f"{tag}.jsonl").read_text()
         result["conditions"][cond] = {"s": s, "steps": grade_steps(wd, nb.entries("wordstat", kind="event"), transcript), "outcome": grade_outcome(wd),
                                       "events": [e["text"] for e in nb.entries("wordstat", kind="event")]}

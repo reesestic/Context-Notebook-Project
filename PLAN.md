@@ -29,11 +29,11 @@ Every item starts `failing`. It flips to `passing` only when its test passes.
 | F4 | Propose workflow from history: keep, tweak, discard | `tests/test_propose.py` | passing |
 | F5 | Per-project activation appears in session context | `tests/test_context.py::test_active_workflow_steps` | passing |
 | F6 | AI cannot approve or activate a pending card | `tests/test_mcp_stdio.py::test_pending_gate` | passing |
-| E1 | Eval protocol committed before any run | git log order | failing |
-| E2 | Handoff eval, 3 conditions x 3 runs | `eval/results.md` | failing |
+| E1 | Eval protocol committed before any run | git log order | passing |
+| E2 | Handoff eval, 3 conditions x 3 runs | `eval/results.md` | passing |
 | E3 | Workflow on/off, 3 runs each | `eval/results.md` | failing |
-| E4 | Import verification, dev and held-out | `eval/results.md` | failing |
-| D1 | Demo seed, reset in one command | `tests/test_demo_reset.py` | failing |
+| E4 | Import verification, dev and held-out | `eval/results.md` | passing |
+| D1 | Demo seed, reset in one command | `tests/test_demo_reset.py` | passing |
 | D2 | Demo script with fallbacks | rehearsed, `docs/demo-script.md` | failing |
 | D3 | architecture, positioning, decisions, TEAM_TASKS | files exist | failing |
 | Z1 | Fresh clone: sync, pytest, demo | log in `docs/evidence/` | failing |

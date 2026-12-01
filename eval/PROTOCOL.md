@@ -55,3 +55,7 @@ Measures: 5 facts (right, mixed, false, wrong, unknown) and 4 code checks. No fo
 This scenario was designed by us after seeing a tie, to show a strength. Read it that way.
 
 Code changed while runs were going: web templates, CSS, `web/app.py`, `demo.py`, and phase matching in `propose.py`. None of it is used by the eval sessions. `context.py`, `store.py`, `workflows.py`, `imports.py` and `mcp_server.py` stayed the same from the first run to the last.
+
+## Amendment 2 (written while workflow run 1, the Claude pair, was going, before any Codex workflow run)
+
+Reading the handoff transcripts showed that Codex's `workspace-write` sandbox blocks writes to `.git`, so Codex could not commit in any handoff condition. Handoff grading does not look at commits, and A, B and C had the same limit, so those runs stand. The workflow check does read the git log, so its Codex pair gets one extra writable folder: the `.git` of that run's own throwaway repo. Checked without a model: `codex sandbox ... -- touch .git/probe` is refused by default and works with the setting. On and off get the same setting.
