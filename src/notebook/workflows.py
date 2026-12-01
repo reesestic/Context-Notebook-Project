@@ -54,7 +54,7 @@ def clean_steps(steps: Any) -> list[dict]:
             raise NotebookError(f"step {n} done_when_from must be one of: {', '.join(DONE_WHEN_FROM)}.")
         item["done_when_from"] = origin
         if step.get("evidence"):
-            item["evidence"] = [str(e)[:80] for e in list(step["evidence"])[:20]]
+            item["evidence"] = [str(e)[:80] for e in list(step["evidence"])[:40]]
         out.append(item)
     return out
 
@@ -68,7 +68,11 @@ def clean_card(card: Any) -> dict:
     tags = card.get("tags") or []
     if isinstance(tags, str):
         tags = tags.split(",")
+    if not isinstance(tags, (list, tuple, set)):
+        raise NotebookError("tags must be a list of words.")
     citation = card.get("citation") or {}
+    if not isinstance(citation, dict):
+        raise NotebookError("citation must be an object with 'title' and 'url'.")
     title = card.get("citation_title") or citation.get("title")
     url = card.get("citation_url") or citation.get("url")
     out = {

@@ -22,7 +22,7 @@ Every item starts `failing`. It flips to `passing` only when its test passes.
 | I1 | Export schema v1 and prompts for 3 AIs | `tests/test_imports.py::test_schema` | passing |
 | I2 | Classify new, duplicate, conflict, unsupported | `tests/test_imports.py` | passing |
 | I3 | Nothing merges without a user choice | `tests/test_imports.py::test_nothing_merges_without_user` | passing |
-| I4 | Review queue UI | `tests/test_web_imports.py` | passing |
+| I4 | Review queue UI | `tests/test_web.py`, `scripts/rehearse.py` | passing |
 | F1 | Workflow cards, versions, parent, diff, switch back | `tests/test_workflows.py` | passing |
 | F2 | 5 to 7 seeded workflows, each source verified | `tests/test_seeds.py`, `docs/sources.md` | passing |
 | F3 | Import from URL goes to pending only | `tests/test_urlfetch.py`, `tests/test_workflows.py` | passing |

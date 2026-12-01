@@ -116,14 +116,14 @@ def _project_md(project: dict, history: list[dict]) -> str:
             continue
         out += [f"## {title}", ""]
         for e in rows:
-            bits = [e["text"].replace("\n", "\n  ")]
+            bits = [" ".join(e["text"].split())]  # one line, so a line break cannot start a fake entry
             if e["date"]:
                 bits.insert(0, f"**{e['date']}**")
             if e["state"] == "done":
                 bits.append("(done)")
             out.append("- " + " ".join(bits))
             if e["why"]:
-                out.append(f"  - Why: {e['why']}")
+                out.append(f"  - Why: {' '.join(e['why'].split())}")
             out.append(f"  - From {e['source']} via {e['via']}, {e['created_at']}, "
                        f"{e['entry_id']} v{e['version']}")
         out.append("")
@@ -162,6 +162,8 @@ def _insert(conn, table: str, row: dict) -> None:
 def rebuild(source: Path | str, target: Path | str) -> Notebook:
     """Build a fresh notebook in `target` from the plain files in `source`."""
     source, target = Path(source).expanduser(), Path(target).expanduser()
+    if not any((source / "projects").glob("*/history.jsonl")) and not any((source / "workflows").glob("*.json")):
+        raise NotebookError(f"no notebook files found in {source}.")
     if (target / "notebook.db").exists():
         raise NotebookError(f"{target} already holds a notebook. Rebuild into an empty folder.")
     nb = Notebook(target)

@@ -11,7 +11,7 @@ import math
 import re
 import unicodedata
 
-from .store import Notebook, today
+from .store import Notebook, local_date, today
 from .workflows import Workflows
 
 TOKEN_BUDGET = 1400  # target is under 1,500; the gap absorbs tokenizer differences
@@ -55,6 +55,10 @@ def _word_cost(word: str) -> float:
     if familiar >= 0.8:
         return 1.2 if len(word) <= 7 else 1.8 if len(word) <= 11 else len(word) / 5
     return max(1.0, len(word) / (2.4 if familiar >= 0.5 else 1.6))
+
+
+KIND_OF = {"Deadlines": "deadline", "Recent decisions": "decision", "Open questions": "question", "Goals": "goal",
+           "Lessons": "lesson", "People": "person", "Recent events": "event", "Links": "link", "Notes": "note"}
 
 
 def estimate_tokens(text: str) -> int:
@@ -101,7 +105,8 @@ def _line(entry: dict, limit: int, why_limit: int) -> str:
     out += _clip(entry["text"], limit)
     if entry["why"]:
         out += f" (why: {_clip(entry['why'], why_limit)})"
-    return f"{out} [{entry['source']}]"
+    tag = entry["source"] + (f" {entry['entry_id']}" if entry["kind"] in ("deadline", "question", "goal") else "")
+    return f"{out} [{tag}]"
 
 
 def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
@@ -138,9 +143,14 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
     head = [f"# {_fit(info['name'], 120, 60)}", f"Project id: {info['id']}"]
     for kind, title, cap in (("summary", "What it is", 700), ("status", "Status", 500)):
         if by_kind.get(kind):
-            head.append(f"{title}: {_fit(by_kind[kind][0]['text'], cap, 340)}")
+            when = f" ({local_date(by_kind[kind][0]['created_at'])})" if kind == "status" else ""
+            head.append(f"{title}{when}: {_fit(by_kind[kind][0]['text'], cap, 340)}")
     foot = ["", "Record what you decide or finish with record_decision and add_entry, "
                 "so the next AI does not have to ask."]
+
+    if len(workflows) > 1:
+        names = "; ".join(f"{_clip(w['name'], 60)} ({w['workflow_id']})" for w in workflows[:8])
+        head.append(f"Workflows on: {_fit(names, 500, 160)}")
 
     # Ordered by what hurts most when it is missing.
     sections: list[tuple[str, list[str], str, int]] = []
@@ -153,12 +163,12 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
                 lines.append(f"  {n}. {_clip(step['do'], 170)}{done}")
         sections.append(("Active workflows (follow these steps)", lines, "get_workflow", 99))
     sections += [
-        ("Deadlines", [line(e) for e in upcoming + past], "search", 8),
+        ("Deadlines", [line(e) for e in upcoming] + [line(e).replace("- ", "- OVERDUE ", 1) for e in reversed(past)], "search", 8),
         ("Recent decisions", [line(e) for e in newest("decision")], "search", 10),
         ("Open questions", [line(e) for e in newest("question")], "search", 8),
-        ("Goals", [line(e) for e in by_kind.get("goal", [])], "search", 6),
+        ("Goals", [line(e) for e in newest("goal")], "search", 6),
         ("Lessons", [line(e) for e in newest("lesson")], "search", 5),
-        ("People", [line(e) for e in by_kind.get("person", [])], "search", 8),
+        ("People", [line(e) for e in newest("person")], "search", 8),
         ("Recent events", [line(e) for e in newest("event")], "search", 6),
         ("Links", [line(e) for e in newest("link")], "search", 5),
         ("Notes", [line(e) for e in newest("note")], "search", 6),
@@ -191,13 +201,14 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
             continue
         if left:
             omitted[title] = left
-            block.append(f"- ({left} more lines not shown. Call {tool}.)")
+            how = "get_workflow" if tool == "get_workflow" else f"search with kind '{KIND_OF[title]}'"
+            block.append(f"- ({left} more lines not shown. Call {how}.)")
             cost += 20
         out += block
         used += cost
     skipped = [t for t in omitted if f"\n## {t}" not in out]
     if skipped:
-        out.append("\nNot shown, call search: " + ", ".join(skipped) + ".")
+        out.append("\nNot shown, call search: " + ", ".join(f"{t} ({omitted[t]})" for t in skipped) + ".")
     text = "\n".join(out + foot)
     return {
         "project": info["id"],

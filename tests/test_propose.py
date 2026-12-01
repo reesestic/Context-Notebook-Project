@@ -19,10 +19,10 @@ def worked(nb, project):
 def test_steps_follow_first_occurrence_and_mark_loops(nb, worked):
     d = propose.propose(nb, worked)
     steps = [s["do"] for s in d["card"]["steps"]]
-    assert steps[0].startswith("Read the requirements") and steps[1].startswith("Research")
+    assert steps[0].startswith("Read the requirements") and steps[1].startswith("Compare what exists")
     joined = " | ".join(steps)
-    assert joined.index("Write a plan") < joined.index("Decide") < joined.index("Build one") < joined.index("Test it")
-    assert "Build one item at a time (repeat as needed)" in joined
+    assert joined.index("Make a plan") < joined.index("Decide") < joined.index("Make one piece") < joined.index("Test it")
+    assert "Make one piece at a time (repeat as needed)" in joined
 
 
 def test_every_step_cites_real_entries(nb, worked):
@@ -64,6 +64,69 @@ def test_asking_twice_does_not_duplicate(nb, worked):
 
 def test_retracted_events_do_not_count(nb, worked):
     e = nb.add_entry(worked, "event", "Shipped it to the moon")
-    assert any("Ship" in s["do"] for s in propose.propose(nb, worked)["card"]["steps"])
+    assert any("Deliver" in s["do"] for s in propose.propose(nb, worked)["card"]["steps"])
     nb.edit_entry(e["entry_id"], state="retracted")
-    assert not any("Ship" in s["do"] for s in propose.propose(nb, worked)["card"]["steps"])
+    assert not any("Deliver" in s["do"] for s in propose.propose(nb, worked)["card"]["steps"])
+
+
+KITCHEN = ["Measured the room twice", "Got three quotes from contractors", "Picked paint at the store and bought a plane ticket home",
+           "Cabinets delivered", "Installed the light fixtures", "Filed the permit paperwork", "Did not test anything yet",
+           "Planted herbs by the window", "Talked to a broker", "Made the final payment"]
+
+
+def test_other_kinds_of_projects_keep_their_own_words(nb):
+    nb.create_project("Kitchen")
+    for text in KITCHEN:
+        nb.add_entry("kitchen", "event", text)
+    d = propose.propose(nb, "kitchen")
+    assert [s["do"] for s in d["card"]["steps"]] == KITCHEN  # nothing guessed, nothing skipped, in order
+    assert (d["named"], d["own_words"]) == (0, 10)
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("Tested it with Codex", "test"), ("We tested it with Codex", "test"), ("Claude built the store", "build"), ("Built by hand", "build"),
+    ("Wrote the plan", "plan"), ("Wrote chapter two", "build"), ("Made a budget", "plan"), ("Read the handout", "scope"),
+    ("Compared three libraries", "research"), ("Submitted the grant", "ship"), ("Presented at the meeting", "ship"),
+    ("Present at the meeting: Ana, Bo", None), ("Interviewed at two firms", None), ("Read two novels", None), ("Already done", None),
+    ("Preview went out", None), ("Did not test it", None), ("Measured the room", None), ("Invitations sent by post", None),
+])
+def test_only_the_first_verb_names_the_work(text, kind):
+    assert propose.kind_of({"kind": "event", "text": text}) == kind
+
+
+def test_long_histories_join_steps_and_drop_nothing(nb, project):
+    for i in range(40):
+        nb.add_entry(project, "event", f"Visited place number {i}")
+    d = propose.propose(nb, project)
+    assert len(d["card"]["steps"]) <= 15 and d["left_out"] == 0
+    assert len({ref for s in d["card"]["steps"] for ref in s["evidence"]}) == 40
+
+
+def test_editing_an_undated_event_does_not_move_it(nb, project):
+    first = nb.add_entry(project, "event", "Read the handout")
+    for t in ("Built it", "Tested it", "Submitted it"):
+        nb.add_entry(project, "event", t)
+    nb.edit_entry(first["entry_id"], text="Read the handout twice")
+    assert propose.propose(nb, project)["card"]["steps"][0]["do"].startswith("Read the requirements")
+
+
+def test_an_import_listed_newest_first_is_read_backwards(nb, project):
+    from notebook.imports import Imports
+    from test_imports import export, fact
+
+    imp = Imports(nb)
+    iid = imp.run(export(*[fact("event", t) for t in ("Submitted the final report", "Tested the whole thing", "Built the first half",
+                                                      "Read the brief with care")]))["import_id"]
+    for f in imp.facts(iid):
+        imp.resolve(f["id"], "accept")
+    steps = [s["do"] for s in propose.propose(nb, project)["card"]["steps"]]
+    assert steps[0].startswith("Read the requirements") and steps[-1].startswith("Deliver it")
+
+
+def test_no_second_copy_after_a_decision(nb, worked):
+    wf = Workflows(nb)
+    p = propose.save_proposal(nb, worked, source="user", via="app")
+    wf.approve(p["workflow_id"], p["version"])
+    with pytest.raises(NotebookError, match="nothing new"):
+        propose.save_proposal(nb, worked, source="user", via="app")
+    assert len([c for c in wf.all() if c["source_type"] == "learned"]) == 1

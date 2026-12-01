@@ -374,6 +374,12 @@ class Notebook:
             args.append(kind)
         with self.read() as conn:
             rows = [dict(r) for r in conn.execute(sql + " ORDER BY f.row_id", args)]
+            edited = [r for r in rows if r["version"] > 1]
+            for row in edited:  # ticking something off does not make you its author
+                wrote = conn.execute(
+                    "SELECT source, via FROM entries WHERE entry_id=? AND text=? AND COALESCE(date,'')=COALESCE(?,'') "
+                    "ORDER BY version LIMIT 1", (row["entry_id"], row["text"], row["date"])).fetchone()
+                row["author"], row["author_via"] = wrote["source"], wrote["via"]
         keep = {"active"} | ({"done"} if include_done else set())
         keep |= {"retracted"} if include_retracted else set()
         return [r for r in rows if r["state"] in keep]
@@ -389,16 +395,19 @@ class Notebook:
             ).fetchall()
         return [dict(r) for r in rows]
 
-    def search(self, query: str, *, project: str | None = None, limit: int = 20) -> list[dict]:
-        """Rank live entries by how many of the query words they contain."""
-        query = clean_text(query, "query", limit=200)
-        words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 1] or [query.lower()]
+    def search(self, query: str | None, *, project: str | None = None, kind: str | None = None,
+               limit: int = 20) -> list[dict]:
+        """Rank live entries by how many of the query words they contain. With only a kind, list them newest first."""
+        query = clean_text(query, "query", required=kind is None, limit=200) or ""
+        if kind is not None and kind not in KINDS:
+            raise NotebookError(f"kind '{kind}' must be one of: {', '.join(KINDS)}.")
+        words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 1] or ([query.lower()] if query else [])
         project_ids = [self.resolve_project(project)] if project else [p["id"] for p in self._ids()]
         hits = []
         for project_id in project_ids:
-            for entry in self.entries(project_id, include_done=True):
+            for entry in self.entries(project_id, kind=kind, include_done=True):
                 hay = " ".join(filter(None, (entry["text"], entry["why"], entry["key"]))).lower()
-                score = sum(w in hay for w in words) + (2 if query.lower() in hay else 0)
+                score = sum(w in hay for w in words) + (2 if query.lower() in hay else 0) if query else 1
                 if score:
                     hits.append({**entry, "score": score})
         hits.sort(key=lambda h: (h["score"], h["row_id"]), reverse=True)

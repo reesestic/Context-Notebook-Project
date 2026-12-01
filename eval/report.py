@@ -1,4 +1,4 @@
-"""Build results.md from the raw run files. Every number comes from a file in eval/runs or eval/imports."""
+"""Build results.md from the raw run files. The tables come from files in eval/runs and eval/imports; the summary sentences are written by hand and checked against them."""
 import json
 from pathlib import Path
 from statistics import mean
@@ -35,7 +35,7 @@ def yn(b):
 def build():
     L = ["> AI-written internal notes for the team. Not the submission README.", "",
          "# Eval results (pilot, small N)", "",
-         "Built by `uv run python eval/run.py report` from `eval/runs/` and `eval/imports/`. Method and predictions: `eval/PROTOCOL.md`, committed before the first run, with three dated amendments. Every run is listed. None was dropped or repeated. A separate reviewer's criticism is in `docs/reviews/eval-review-1.md`, and its corrections are applied here.", ""]
+         "Tables built by `uv run python eval/run.py report` from `eval/runs/` and `eval/imports/`. The summary sentences and notes are written by hand. Method and predictions: `eval/PROTOCOL.md`, committed before the first run, with three dated amendments. Every run is listed. None was dropped or repeated. A separate reviewer's criticism is in `docs/reviews/eval-review-1.md`, and its corrections are applied here.", ""]
     H = load("handoff-*.json")
     agg, S = {}, {}
     rows, rows2, sess, miss = [], [], [], []

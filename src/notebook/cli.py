@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import socket
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -46,6 +48,13 @@ def main(argv: list[str] | None = None) -> int:
 
             from .web.app import create_app
 
+            sock = socket.socket()
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:  # before touching any data, and before saying where to look
+                sock.bind(("127.0.0.1", args.port))
+            except (OSError, OverflowError):
+                raise NotebookError(f"port {args.port} is not free. Another notebook may be running. Try --port {args.port + 1 if args.port < 65000 else 8766}.")
+
             if args.cmd == "demo":
                 from .demo import DATA, reset
 
@@ -54,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 nb = Notebook(args.data) if args.data else Notebook()
             print(f"Notebook: {nb.dir}\nOpen http://127.0.0.1:{args.port}")
-            uvicorn.run(create_app(nb), host="127.0.0.1", port=args.port, log_level="warning")
+            uvicorn.Server(uvicorn.Config(create_app(nb), log_level="warning")).run(sockets=[sock])
         elif args.cmd == "demo-reset":
             from .demo import reset
 
@@ -83,7 +92,9 @@ def main(argv: list[str] | None = None) -> int:
             from .mirror import rebuild
 
             print(rebuild(args.source, args.target).dir)
-    except (NotebookError, OSError) as exc:
+    except KeyboardInterrupt:
+        return 0
+    except (NotebookError, OSError, UnicodeDecodeError, json.JSONDecodeError, sqlite3.Error) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

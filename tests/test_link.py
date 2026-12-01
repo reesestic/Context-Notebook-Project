@@ -28,4 +28,4 @@ def test_link_refuses_bad_folder_and_symlink(nb, project, tmp_path):
     (tmp_path / "AGENTS.md").symlink_to(tmp_path / "real.md")
     with pytest.raises(NotebookError, match="symbolic link"):
         link(nb, project, tmp_path)
-    assert (tmp_path / "real.md").read_text() == "x"
+    assert (tmp_path / "real.md").read_text() == "x" and not (tmp_path / "CLAUDE.md").exists()

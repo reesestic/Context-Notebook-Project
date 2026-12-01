@@ -221,7 +221,8 @@ class Statement:
         self.kind = row["kind"]
         self.text = row["text"]
         full = " ".join(filter(None, (row.get("date"), row["text"])))
-        self.key = " ".join(sorted(words_in(row["key"]))) if row.get("key") else ""
+        # digits count in a key: 'milestone 1' is not 'milestone 2'
+        self.key = " ".join(sorted(_stem(w) for w in re.findall(r"\w+", row["key"].lower()) if w not in STOP)) if row.get("key") else ""
         self.order = word_list(row["text"])
         self.words = set(self.order)
         self.dates = dates_in(full)
