@@ -1,0 +1,36 @@
+# secrets
+.env*
+*.pem
+*.key
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# notebook data (user-owned, never committed)
+.project-notebook/
+demo/data/
+demo/.pids/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# eval scratch (transcripts are copied into eval/runs/ on purpose)
+eval/work/
+
+# personal submission info (names and UIDs stay out of git)
+SUBMISSION_INFO*
+*.zip
+
+# editors, os
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
