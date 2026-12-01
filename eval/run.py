@@ -4,6 +4,8 @@
   uv run python eval/run.py workflow RUN     one on/off pair (tool by run number)
   uv run python eval/run.py report           build results.md from eval/runs
 Set EVAL_DRY=1 to use stub CLIs that cost nothing (results go to the temp folder).
+Side effect of real runs: Codex adds a trust entry for each work folder to ~/.codex/config.toml and keeps its
+session logs in ~/.codex/sessions. Remove the trust entries afterwards.
 """
 import json
 import os
