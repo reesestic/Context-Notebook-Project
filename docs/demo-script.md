@@ -65,7 +65,7 @@ Fallback: `demo/fallback/3-claude.txt`.
 codex exec -m gpt-6-sol --skip-git-repo-check "What did I just decide on my CS 598 Final Project, and why? Check my project notebook. Then set its status to: baseline slide goes in next."
 ```
 
-Say nothing about the project to Codex. Refresh: the status changed, through Codex. Both steps took about 10 s in rehearsal from an empty folder (19 s for Codex inside the repo, where it searched our files). Talk over it: "Codex has never seen this project."
+Say nothing about the project to Codex. Refresh: the status changed, through Codex. In rehearsal from an empty folder Claude took 10 to 11 s and Codex 11 to 19 s. Talk over it: "Codex has never seen this project."
 
 Fallback: `demo/fallback/4-codex.txt`.
 

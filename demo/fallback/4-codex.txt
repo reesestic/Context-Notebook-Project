@@ -1,1 +1,3 @@
-You decided to show the **AGENTS.md baseline** on a slide because people will ask about it. I set the project notebook’s status to **“Baseline slide goes in next.”**
+You decided to **show the AGENTS.md baseline on a slide** because people will ask about it during the presentation.
+
+I updated the CS 598 Final Project notebook status to **“baseline slide goes in next.”**
