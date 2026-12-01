@@ -51,7 +51,7 @@ if (list) {
   const renumber = () => list.querySelectorAll(".num").forEach((n, i) => (n.textContent = i + 1));
   document.querySelector("#add-step").addEventListener("click", () => {
     const row = list.lastElementChild.cloneNode(true);
-    row.querySelectorAll("textarea").forEach((t) => (t.value = ""));
+    row.querySelectorAll("textarea, input").forEach((t) => (t.value = ""));
     list.append(row);
     renumber();
     row.querySelector("textarea").focus();
@@ -67,6 +67,35 @@ if (list) {
   });
   renumber();
 }
+
+// One click, one submit. And if the server says no, what was typed comes back.
+document.addEventListener("submit", (ev) => {
+  const form = ev.target;
+  if (form.dataset.sent) { ev.preventDefault(); return; }
+  form.dataset.sent = "1";
+  try {
+    const fields = [...new FormData(form)].filter(([, v]) => typeof v === "string" && v.length < 20000);
+    sessionStorage.setItem("draft", JSON.stringify({ action: form.getAttribute("action"), fields }));
+  } catch (e) {}
+});
+addEventListener("pageshow", () => document.querySelectorAll("form").forEach((f) => delete f.dataset.sent));
+try {
+  const draft = JSON.parse(sessionStorage.getItem("draft") || "null");
+  sessionStorage.removeItem("draft");
+  const form = draft && document.querySelector(".flash.error") &&
+    [...document.forms].find((f) => f.getAttribute("action") === draft.action && f.querySelector("textarea, input:not([type=hidden])"));
+  if (form) {
+    const wanted = draft.fields.filter(([k]) => k === "step_do").length;
+    while (list && list.children.length < wanted) document.querySelector("#add-step").click();
+    const seen = {};
+    for (const [name, value] of draft.fields) {
+      const boxes = [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter((el) => el.type !== "file");
+      const box = boxes[(seen[name] = (seen[name] ?? -1) + 1)];
+      if (box) { box.value = value; box.dispatchEvent(new Event("change", { bubbles: true })); }
+    }
+    for (let el = form.parentElement; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
+  }
+} catch (e) {}
 
 // Keep the reader's place after a decision on the review page
 try {

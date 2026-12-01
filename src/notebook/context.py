@@ -14,14 +14,40 @@ from .store import Notebook, today
 from .workflows import Workflows
 
 TOKEN_BUDGET = 1400  # target is under 1,500; the gap absorbs tokenizer differences
-_PIECE = re.compile(r"\w+|[^\w\s]")
+_PIECE = re.compile(r"[a-z]+|[A-Z][a-z]+|[A-Z]+|[0-9]+|[^\sA-Za-z0-9]")
+_MIXED = re.compile(r"(?=\S*[0-9])(?=\S*[A-Za-z])[A-Za-z0-9+/=_-]{12,}|[A-Za-z0-9+/=_-]{25,}")
 
 
 def estimate_tokens(text: str) -> int:
-    """Deliberately high estimate, with no tokenizer download. Checked in tests/test_context.py."""
-    words = _PIECE.findall(text)
-    by_piece = sum(max(1, math.ceil(len(w.encode()) / 5)) for w in words)
-    return max(by_piece + text.count("\n"), math.ceil(len(text.encode()) / 3.6))
+    """An estimate that runs high on purpose, with no tokenizer download.
+
+    Ordinary words cost about what they should. Hashes, keys, digits, capitals and
+    other scripts cost a tokenizer far more per character, so they are charged
+    close to the worst case. tests/test_context.py checks this on hostile text."""
+    total = text.count("\n")
+    for blob in _MIXED.findall(text):
+        total += math.ceil(len(blob) * 0.85)
+    for piece in _PIECE.findall(_MIXED.sub(" ", text)):
+        first = piece[0]
+        if not piece.isascii():
+            total += len(piece.encode())
+        elif first.isdigit():
+            total += math.ceil(len(piece) / 2)
+        elif first.isupper() and len(piece) > 1 and piece.isupper():
+            total += math.ceil(len(piece) / 1.6)
+        elif first.isalpha():
+            total += math.ceil(len(piece) / 5)
+        else:
+            total += 1
+    return total
+
+
+def _fit(text: str, limit: int, max_tokens: int) -> str:
+    """Shorten until it fits. Only hostile or very unusual text needs more than the first cut."""
+    text = _clip(text, limit)
+    while len(text) > 20 and estimate_tokens(text) > max_tokens:
+        text = _clip(text, max(20, int(len(text) * 0.7)))
+    return text
 
 
 def _clip(text: str, limit: int) -> str:
@@ -70,10 +96,10 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
     past = [d for d in deadlines if d not in upcoming]
     workflows = Workflows(nb).active_for(info["id"])
 
-    head = [f"# {info['name']}", f"Project id: {info['id']}"]
+    head = [f"# {_fit(info['name'], 120, 60)}", f"Project id: {info['id']}"]
     for kind, title, cap in (("summary", "What it is", 700), ("status", "Status", 500)):
         if by_kind.get(kind):
-            head.append(f"{title}: {_clip(by_kind[kind][0]['text'], cap)}")
+            head.append(f"{title}: {_fit(by_kind[kind][0]['text'], cap, 240)}")
     foot = ["", "Record what you decide or finish with record_decision and add_entry, "
                 "so the next AI does not have to ask."]
 

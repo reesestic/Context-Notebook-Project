@@ -8,6 +8,7 @@ connected AI, plus the web app), so every connection uses WAL and a busy timeout
 from __future__ import annotations
 
 import sqlite3
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -84,6 +85,8 @@ CREATE TABLE IF NOT EXISTS review_actions (
     created_at TEXT NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS one_decision_per_fact ON review_actions(fact_id);
+
 CREATE TABLE IF NOT EXISTS workflow_versions (
     row_id INTEGER PRIMARY KEY AUTOINCREMENT,
     workflow_id TEXT NOT NULL,
@@ -125,21 +128,29 @@ CREATE TABLE IF NOT EXISTS activation_events (
 );
 """
 
-APPEND_ONLY = (
-    "projects",
-    "entries",
-    "imports",
-    "import_facts",
-    "review_actions",
-    "workflow_versions",
-    "workflow_events",
-    "activation_events",
-)
+# Table, and the columns that identify a row. INSERT OR REPLACE would otherwise delete the
+# old row without firing the DELETE trigger, so an insert that collides is refused too.
+APPEND_ONLY = {
+    "projects": [("id",)],
+    "entries": [("row_id",), ("entry_id", "version")],
+    "imports": [("id",)],
+    "import_facts": [("id",)],
+    "review_actions": [("row_id",), ("fact_id",)],
+    "workflow_versions": [("row_id",), ("workflow_id", "version")],
+    "workflow_events": [("row_id",)],
+    "activation_events": [("row_id",)],
+}
 
 
 def _triggers() -> str:
     parts = []
-    for table in APPEND_ONLY:
+    for table, keys in APPEND_ONLY.items():
+        same = " OR ".join("(" + " AND ".join(f"{c}=NEW.{c}" for c in cols) + ")" for cols in keys)
+        parts.append(
+            f"CREATE TRIGGER IF NOT EXISTS {table}_no_replace BEFORE INSERT ON {table} "
+            f"WHEN EXISTS (SELECT 1 FROM {table} WHERE {same}) BEGIN "
+            f"SELECT RAISE(ABORT, '{table} is append-only'); END;"
+        )
         for op in ("UPDATE", "DELETE"):
             parts.append(
                 f"CREATE TRIGGER IF NOT EXISTS {table}_no_{op.lower()} "
@@ -154,14 +165,27 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 15000")
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA recursive_triggers = ON")
     return conn
 
 
 def initialize(path: Path) -> None:
+    """Switching to WAL ignores the busy timeout, so several servers starting at once need a retry."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(60):
+        try:
+            return _initialize(path)
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc) or attempt == 59:
+                raise
+            time.sleep(0.05)
+
+
+def _initialize(path: Path) -> None:
     conn = connect(path)
     try:
-        conn.execute("PRAGMA journal_mode = WAL")
+        if conn.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
+            conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA + _triggers())
         conn.execute(
             "INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",

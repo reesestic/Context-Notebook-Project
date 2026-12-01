@@ -68,11 +68,11 @@
 {% set rest = rows|rejectattr('needs_review')|list %}
 {% for f in waiting|sort(attribute='classification') %}{{ fact(f) }}{% endfor %}
 {% if clean %}<div class="fact group">
-  <div class="actions"><span class="label ok">{{ clean|length }} clean</span><span>New to the notebook, with a source, no conflict.</span><form method="post" action="/imports/{{ import_id }}/accept-clean" data-keep-scroll><button class="primary sm">Add {{ 'this one' if clean|length == 1 else 'these ' ~ clean|length }}</button></form></div>
+  <div class="actions"><span class="label ok">{{ clean|length }} clean</span><span>New to the notebook, with a source, no conflict.</span><form method="post" action="/imports/{{ import_id }}/accept-clean" data-keep-scroll>{% for f in clean %}<input type="hidden" name="fact" value="{{ f.id }}">{% endfor %}<button class="primary sm">Add {{ 'this one' if clean|length == 1 else 'these ' ~ clean|length }}</button></form></div>
   <ul class="cleanlist">{% for f in clean %}<li>{{ f.text|linkify }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul>
   <details class="fold"><summary>Decide one by one</summary>{% for f in clean %}{{ fact(f) }}{% endfor %}</details>
 </div>{% endif %}
-{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known or already decided</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
+{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known or already decided. Check for near misses</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
 {% endmacro %}
 
 {% macro fact(f) %}
@@ -92,12 +92,15 @@
   <p class="evq">{{ f|source_line(ai) }}</p>
   {% if f.flags and f.classification != 'duplicate' %}<ul class="flags">{% for x in f.flags %}<li>{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul>{% endif %}
   {% if f.action %}<p class="evq">You chose: {{ {'accept': 'add it', 'use_import': 'use the import', 'keep_notebook': 'keep the notebook', 'keep_both': 'keep both', 'reject': 'reject'}[f.action.action] }}.</p>
-  {% elif f.needs_review %}
-  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll>
+  {% else %}
+  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}">
     {% if f.classification == 'conflict' %}{% set dated = f.matched.date and f.date and f.matched.date[:10] != f.date[:10] %}
     <button class="sm" name="action" value="keep_notebook">{{ 'Keep ' ~ f.matched.date[:10]|day if dated else 'Keep the notebook' }}</button>
     <button class="sm" name="action" value="use_import">{{ 'Use ' ~ f.date[:10]|day if dated else 'Use ' ~ ai ~ "'s" }}</button>
-    <button class="sm quiet" name="action" value="keep_both">Keep both</button>
+    {% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Keep both</button>{% endif %}
+    {% elif f.classification == 'duplicate' %}
+    <button class="sm" name="action" value="use_import">Not the same, use {{ ai }}'s</button>
+    {% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Not the same, keep both</button>{% endif %}
     {% else %}
     <button class="sm" name="action" value="accept">Add it</button>
     <button class="sm" name="action" value="reject">Reject</button>

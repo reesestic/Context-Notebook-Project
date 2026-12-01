@@ -16,7 +16,7 @@ import json
 from typing import Any
 from urllib.parse import urlsplit
 
-from .store import Notebook, NotebookError, clean_source, clean_text, now, slugify
+from .store import Notebook, NotebookError, clean_line, clean_source, clean_text, clean_via, now, slugify
 
 SOURCE_TYPES = ("research", "learned", "user")
 DONE_WHEN_FROM = ("source", "team")
@@ -25,7 +25,10 @@ MAX_STEPS = 15
 
 def clean_url(url: Any) -> str:
     url = clean_text(url, "citation url", limit=2000)
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError as exc:
+        raise NotebookError(f"'{url[:100]}' is not a valid URL.") from exc
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise NotebookError(f"'{url}' is not an http(s) URL.")
     return url
@@ -69,13 +72,13 @@ def clean_card(card: Any) -> dict:
     title = card.get("citation_title") or citation.get("title")
     url = card.get("citation_url") or citation.get("url")
     out = {
-        "name": clean_text(card.get("name"), "name", limit=120),
-        "purpose": clean_text(card.get("purpose"), "purpose", limit=300),
-        "when_to_use": clean_text(card.get("when_to_use"), "when_to_use", limit=500),
+        "name": clean_line(card.get("name"), "name", limit=120),
+        "purpose": clean_line(card.get("purpose"), "purpose", limit=300),
+        "when_to_use": clean_line(card.get("when_to_use"), "when_to_use", limit=500),
         "steps": clean_steps(card.get("steps")),
         "source_type": source_type,
         "tags": sorted({slugify(str(t)) for t in tags if slugify(str(t))})[:12],
-        "citation_title": clean_text(title, "citation title", required=False, limit=300),
+        "citation_title": clean_line(title, "citation title", required=False, limit=300),
         "citation_url": clean_url(url) if url else None,
     }
     if source_type == "research" and not (out["citation_title"] and out["citation_url"]):
@@ -183,7 +186,7 @@ class Workflows:
     def _add_version(self, card: dict, *, workflow_id: str | None, parent: str | None, source: str,
                      via: str, origin_project: str | None, evidence: list | None,
                      events: tuple[str, ...], actor: str) -> tuple[str, int]:
-        source = clean_source(source)
+        source, via = clean_source(source), clean_via(via)
         with self.nb.tx() as conn:
             if workflow_id is None:
                 base = slugify(card["name"])[:50] or "workflow"
@@ -240,11 +243,19 @@ class Workflows:
             origin_project=None, evidence=None, events=("approve",), actor="user")
         return self.get(wid)
 
+    @staticmethod
+    def _claim(conn, target: dict) -> None:
+        """A draft is decided once, even when two tabs decide at the same moment."""
+        row = conn.execute("SELECT action FROM workflow_events WHERE workflow_id=? AND version=? AND action IN "
+                           "('approve','discard') LIMIT 1", (target["workflow_id"], target["version"])).fetchone()
+        if row:
+            raise NotebookError(f"version {target['version']} is already "
+                                f"{'active' if row['action'] == 'approve' else 'discarded'}.")
+
     def approve(self, workflow_id: str, version: int, *, actor: str = "user") -> dict:
         target = self.version(workflow_id, version)
-        if target["state"] != "pending":
-            raise NotebookError(f"version {version} is already {target['state']}.")
         with self.nb.tx() as conn:
+            self._claim(conn, target)
             self._event(conn, target["workflow_id"], target["version"], "approve", actor)
         self.nb.sync_mirror(workflow_id=target["workflow_id"])
         if target["source_type"] == "learned" and target["origin_project"]:
@@ -253,9 +264,8 @@ class Workflows:
 
     def discard(self, workflow_id: str, version: int, *, actor: str = "user") -> None:
         target = self.version(workflow_id, version)
-        if target["state"] != "pending":
-            raise NotebookError(f"version {version} is already {target['state']}.")
         with self.nb.tx() as conn:
+            self._claim(conn, target)
             self._event(conn, target["workflow_id"], target["version"], "discard", actor)
         self.nb.sync_mirror(workflow_id=target["workflow_id"])
 
@@ -309,7 +319,7 @@ class Workflows:
             conn.execute(
                 "INSERT INTO activation_events(project_id,workflow_id,is_on,source,via,created_at) "
                 "VALUES (?,?,?,?,?,?)",
-                (project_id, card["workflow_id"], int(bool(on)), clean_source(source), via, now()))
+                (project_id, card["workflow_id"], int(bool(on)), clean_source(source), clean_via(via), now()))
         self.nb.sync_mirror(project_id)
         return {"project": project_id, "workflow": card["workflow_id"], "on": bool(on)}
 

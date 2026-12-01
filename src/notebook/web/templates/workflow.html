@@ -5,8 +5,8 @@
 <p class="crumb"><a href="/workflows">Workflows</a></p>
 <div class="head"><div><h1>{{ v.name }}</h1><p class="lede">{{ v.purpose }}</p></div>{% if v.state == 'active' %}<a class="btn" href="/w/{{ card.workflow_id }}/edit?v={{ v.version }}">Tweak</a>{% endif %}</div>
 {% if v.state == 'pending' %}
-<div class="notice"><b>{% if v.source_type == 'learned' %}This is the workflow your timeline shows. Keep it?{% else %}This draft is not in use yet.{% endif %}</b>
-  <div>{% if card.state == 'active' %}It would replace version {{ card.version }}. <a href="/w/{{ card.workflow_id }}/diff?a={{ card.version }}&b={{ v.version }}">See what changes</a>.{% elif v.citation_url %}Check the steps against <a href="{{ v.citation_url }}" target="_blank" rel="noopener noreferrer">the page</a> first.{% else %}Each step shows the entries it came from.{% endif %} No AI gets it until you decide.</div>
+<div class="notice"><b>{% if from_timeline %}This is the workflow your timeline shows. Keep it?{% else %}This draft is not in use yet. {{ origin(v) }}.{% endif %}</b>
+  <div>{% if card.state == 'active' %}It would replace version {{ card.version }}. <a href="/w/{{ card.workflow_id }}/diff?a={{ card.version }}&b={{ v.version }}">See what changes</a>.{% elif v.citation_url %}Check the steps against <a href="{{ v.citation_url }}" target="_blank" rel="noopener noreferrer">the page</a> first.{% elif from_timeline %}Each step shows the entries it came from.{% else %}Read every step: once approved, every AI follows it.{% endif %} No AI gets it until you decide.</div>
   <div class="actions">
     <form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button class="primary" name="action" value="approve">{{ 'Keep and switch on' if v.source_type == 'learned' and v.origin_project else 'Approve' }}</button></form>
     <a class="btn" href="/w/{{ card.workflow_id }}/edit?v={{ v.version }}">Tweak it</a>

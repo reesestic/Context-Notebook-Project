@@ -22,7 +22,7 @@ def test_steps_follow_first_occurrence_and_mark_loops(nb, worked):
     assert steps[0].startswith("Read the requirements") and steps[1].startswith("Research")
     joined = " | ".join(steps)
     assert joined.index("Write a plan") < joined.index("Decide") < joined.index("Build one") < joined.index("Test it")
-    assert "Build one item at a time (you came back to this 2 times)" in joined
+    assert "Build one item at a time (repeat as needed)" in joined
 
 
 def test_every_step_cites_real_entries(nb, worked):

@@ -15,6 +15,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import shutil
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -74,6 +75,14 @@ def sync_all(nb: Notebook) -> None:
             _sync_project(nb, pid)
         for wid in wids:
             _sync_workflow(nb, wid)
+
+
+def replace_all(nb: Notebook) -> None:
+    """Rewrite every file from the database, dropping files for things that no longer exist."""
+    with _lock(nb):
+        for name in ("projects", "workflows"):
+            shutil.rmtree(nb.dir / name, ignore_errors=True)
+    sync_all(nb)
 
 
 def _sync_project(nb: Notebook, project_id: str) -> None:
@@ -156,10 +165,21 @@ def rebuild(source: Path | str, target: Path | str) -> Notebook:
     if (target / "notebook.db").exists():
         raise NotebookError(f"{target} already holds a notebook. Rebuild into an empty folder.")
     nb = Notebook(target)
+    try:
+        _load(nb, source)
+    except BaseException:  # a half-built notebook must not look like a real one
+        for leftover in target.glob("notebook.db*"):
+            leftover.unlink()
+        raise
+    sync_all(nb)
+    return nb
+
+
+def _load(nb: Notebook, source: Path) -> None:
     with db.transaction(nb.path) as conn:
         entries, actions, activation = [], [], []
-        for base in sorted((source / "projects").glob("*")):
-            lines = (base / "history.jsonl").read_text(encoding="utf-8").splitlines()
+        for base in sorted(p for p in (source / "projects").glob("*") if (p / "history.jsonl").is_file()):
+            lines = (base / "history.jsonl").read_text(encoding="utf-8").split("\n")
             rows = [json.loads(line) for line in lines if line.strip()]
             _insert(conn, "projects", rows[0]["project"])
             entries += rows[1:]
@@ -180,5 +200,3 @@ def rebuild(source: Path | str, target: Path | str) -> Notebook:
                             ("workflow_events", events)):
             for row in sorted(rows, key=lambda r: r["row_id"]):
                 _insert(conn, table, row)
-    sync_all(nb)
-    return nb

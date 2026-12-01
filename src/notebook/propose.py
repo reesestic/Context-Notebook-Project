@@ -103,7 +103,7 @@ def propose(nb: Notebook, project: str) -> dict:
     for phase in order:
         do, done = {"decide": DECIDE, "learn": LEARN}.get(phase) or PHASE_TEXT[phase]
         if runs[phase] > 1:
-            do += f" (you came back to this {runs[phase]} times)"
+            do += " (repeat as needed)"
         steps.append({"do": do, "done_when": done, "done_when_from": "team",
                       "evidence": [f"{e['entry_id']}@{e['version']}" for e in evidence[phase]]})
     return {

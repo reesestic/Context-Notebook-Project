@@ -74,7 +74,9 @@ def clean_text(value: Any, field: str, *, required: bool = True, limit: int = MA
         return None
     if not isinstance(value, str):
         raise NotebookError(f"{field} must be text.")
-    value = "".join(ch for ch in value if ch in "\n\t" or unicodedata.category(ch) != "Cc").strip()
+    # no control characters, no half characters, and only one kind of line break
+    value = re.sub("\r\n?|[\u2028\u2029\u0085\x0b\x0c]", "\n", value)
+    value = "".join(ch for ch in value if ch in "\n\t" or unicodedata.category(ch) not in ("Cc", "Cs")).strip()
     if not value:
         if required:
             raise NotebookError(f"{field} is empty.")
@@ -82,6 +84,21 @@ def clean_text(value: Any, field: str, *, required: bool = True, limit: int = MA
     if len(value) > limit:
         raise NotebookError(f"{field} is {len(value)} characters. The limit is {limit}.")
     return value
+
+
+def clean_line(value: Any, field: str, *, required: bool = True, limit: int = 200) -> str | None:
+    """A name or label: one line, and nothing that could pass for markup in a file we write."""
+    text = clean_text(value, field, required=required, limit=limit)
+    if text is None:
+        return None
+    text = " ".join(text.replace("<!--", "").replace("-->", "").split()).lstrip("#").strip()
+    if not text and required:
+        raise NotebookError(f"{field} is empty.")
+    return text or None
+
+
+def clean_via(value: Any) -> str:
+    return clean_line(value, "via", required=False, limit=200) and clean_line(value, "via")[:60] or "unknown"
 
 
 def clean_date(value: Any) -> str | None:
@@ -133,8 +150,8 @@ class Notebook:
     def create_project(
         self, name: str, summary: str | None = None, *, source: str = "user", via: str = "app"
     ) -> dict:
-        name = clean_text(name, "name", limit=120)
-        source = clean_source(source)
+        name = clean_line(name, "name", limit=120)
+        source, via = clean_source(source), clean_via(via)
         project_id = slugify(name)
         if not project_id:
             raise NotebookError("name needs at least one letter or digit.")
@@ -247,10 +264,10 @@ class Notebook:
             raise NotebookError(f"kind '{kind}' must be one of: {', '.join(KINDS)}.")
         fields = dict(
             why=clean_text(why, "why", required=False),
-            key=clean_text(key, "key", required=False, limit=80),
+            key=clean_line(key, "key", required=False, limit=80),
             date=clean_date(date),
             source=clean_source(source),
-            via=via,
+            via=clean_via(via),
             import_id=import_id,
         )
         text = clean_text(text, "text")
@@ -284,8 +301,8 @@ class Notebook:
         import_id: str | None = None,
         **changes: Any,
     ) -> dict:
-        """Add a version. Only the fields named in `changes` differ from the last one."""
-        source = clean_source(source)
+        """Add a version. Fields not named in `changes` stay. why, date or key set to None are cleared."""
+        source, via = clean_source(source), clean_via(via)
         editable = ("text", "why", "key", "date", "state")
         for name in changes:
             if name not in editable:
@@ -298,7 +315,7 @@ class Notebook:
                 raise NotebookError(f"no entry '{entry_id}'.")
             current = dict(row)
             merged = {k: current[k] for k in editable}
-            merged.update({k: v for k, v in changes.items() if v is not None})
+            merged.update({k: v for k, v in changes.items() if v is not None or k in ("why", "date", "key")})
             merged["text"] = clean_text(merged["text"], "text")
             merged["why"] = clean_text(merged["why"], "why", required=False)
             merged["date"] = clean_date(merged["date"])

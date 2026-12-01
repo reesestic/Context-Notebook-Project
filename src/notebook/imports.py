@@ -27,7 +27,8 @@ from typing import Any
 
 import jsonschema
 
-from .store import SINGLETONS, Notebook, NotebookError, clean_date, clean_text, new_id, now
+from .store import (SINGLETONS, Notebook, NotebookError, clean_date, clean_line, clean_text, clean_via,
+                    local_date, new_id, now)
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "export.v1.json"
 MAX_BYTES = 1_000_000
@@ -157,10 +158,15 @@ def numbers_in(text: str) -> set[float]:
     return out
 
 
-def words_in(text: str) -> set[str]:
+def word_list(text: str) -> list[str]:
     text = _strip_dates(URL_RE.sub(" ", text)).lower().replace("’", "'")
     words = re.findall(r"[a-z][a-z'+#-]*", text)
-    return {_stem(w.strip("'-")) for w in words if w not in STOP and w not in WORD_NUM and len(w) > 1} - {""}
+    stems = [_stem(w.strip("'-")) for w in words if w not in STOP and w not in WORD_NUM and len(w) > 1]
+    return [w for w in stems if w]
+
+
+def words_in(text: str) -> set[str]:
+    return set(word_list(text))
 
 
 def negated(text: str) -> bool:
@@ -216,7 +222,8 @@ class Statement:
         self.text = row["text"]
         full = " ".join(filter(None, (row.get("date"), row["text"])))
         self.key = " ".join(sorted(words_in(row["key"]))) if row.get("key") else ""
-        self.words = words_in(row["text"])
+        self.order = word_list(row["text"])
+        self.words = set(self.order)
         self.dates = dates_in(full)
         self.times = times_in(full)
         self.numbers = numbers_in(row["text"])
@@ -227,6 +234,16 @@ class Statement:
         self.neg = negated(row["text"])
 
 
+@functools.lru_cache(maxsize=20000)
+def _statement(kind: str, text: str, key: str | None, date: str | None) -> Statement:
+    return Statement({"kind": kind, "text": text, "key": key, "date": date})
+
+
+def statement(row: dict) -> Statement:
+    """Reading a sentence is the slow part, so each one is read once per process."""
+    return _statement(row["kind"], row["text"], row.get("key"), row.get("date"))
+
+
 def similarity(a: Statement, b: Statement) -> float:
     if not a.words or not b.words:
         return 1.0 if a.text.strip().lower() == b.text.strip().lower() else 0.0
@@ -235,7 +252,11 @@ def similarity(a: Statement, b: Statement) -> float:
     contain = shared / min(len(a.words), len(b.words))
     if min(len(a.words), len(b.words)) < 3:
         contain = jaccard  # a two-word entry is contained in almost anything
-    order = SequenceMatcher(None, a.text.lower(), b.text.lower()).ratio()
+    order = 0.0
+    if jaccard >= 0.3:  # letter-by-letter comparison is slow, and pointless without shared words
+        match = SequenceMatcher(None, a.text.lower(), b.text.lower())
+        if match.real_quick_ratio() > 0.8 and match.quick_ratio() > 0.8:
+            order = match.ratio()
     return round(max(0.5 * jaccard + 0.5 * contain, order if order > 0.8 else 0.0), 3)
 
 
@@ -259,18 +280,35 @@ def disagreements(a: Statement, b: Statement) -> list[str]:
     return out
 
 
+def _one_word_swap(a: Statement, b: Statement) -> bool:
+    """'before the eval' against 'after the eval', 'random effect' against 'fixed effect': one or
+    two words traded for others in an otherwise shared sentence. Could be a synonym. The user decides."""
+    shared = len(a.words & b.words)
+    if shared < 2 or not (a.words - b.words and b.words - a.words):
+        return False
+    swaps = [(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in
+             SequenceMatcher(None, a.order, b.order, autojunk=False).get_opcodes() if op == "replace"]
+    # traded in place, not added in one spot and dropped in another
+    return bool(swaps) and all(x == y and x <= 2 for x, y in swaps) and sum(x for x, _ in swaps) <= shared / 2
+
+
 def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
     """(classification or None, strength, reason) for one fact against one entry."""
-    sim = similarity(fact, entry)
-    diffs = disagreements(fact, entry)
     same_kind = fact.kind == entry.kind
     same_key = bool(fact.key) and fact.key == entry.key
+    same_url = bool(fact.urls & entry.urls)
+    if not (fact.words & entry.words or same_key or same_url or (same_kind and fact.kind in SINGLETONS)):
+        return None, 0.0, ""
+    sim = similarity(fact, entry)
+    diffs = disagreements(fact, entry)
 
-    if fact.urls and fact.urls & entry.urls:
+    if same_url and same_kind and fact.kind == "link":
         return "duplicate", max(sim, 0.9), "same link"
     if same_key:
         if diffs:
             return "conflict", 0.95, f"same key '{fact.row['key']}', but {' and '.join(diffs)}"
+        if _one_word_swap(fact, entry):
+            return "conflict", 0.93, f"same key '{fact.row['key']}', but a word differs"
         if sim >= 0.45 or (fact.dates and _same_date(fact.dates, entry.dates)):
             return "duplicate", 0.95, f"same key '{fact.row['key']}' and same value"
         return "conflict", 0.9, f"same key '{fact.row['key']}', but the wording does not match"
@@ -293,8 +331,10 @@ def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
 
     if sim >= 0.7 and not diffs:
         only_a, only_b = fact.words - entry.words, entry.words - fact.words
-        if fact.kind == entry.kind == "decision" and only_a and only_b and sim < 0.85:
+        if fact.kind == entry.kind == "decision" and only_a and only_b:
             return "conflict", sim, "nearly the same decision, with a different choice"
+        if _one_word_swap(fact, entry):
+            return "conflict", sim, "nearly the same wording, but a word differs"
         return "duplicate", sim, "says the same thing"
     if diffs and sim >= (0.45 if same_kind else 0.6):
         return "conflict", sim, "same subject, but " + " and ".join(diffs)
@@ -318,7 +358,7 @@ def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
         flags.append("evidence has no detail")
     if fact["confidence"] == "low":
         flags.append("low confidence")
-    s = Statement(fact)
+    s = statement(fact)
     known_numbers = set().union(*(k.numbers for k in known)) if known else set()
     known_urls = set().union(*(k.urls for k in known)) if known else set()
     known_text = " ".join(k.text.lower() for k in known)
@@ -346,7 +386,7 @@ def _features(s: Statement) -> set:
 NEARBY = 0.3
 
 
-def nearest(target: Statement, known: list[Statement]) -> tuple[float, dict | None]:
+def nearest(target: Statement, known: list[Statement], entries: list[dict]) -> tuple[float, dict | None]:
     """The closest entry even when we cannot say how it relates. Rare words count for more.
 
     This is a safety net. Word matching misses heavy paraphrase, so anything with a close
@@ -359,36 +399,36 @@ def nearest(target: Statement, known: list[Statement]) -> tuple[float, dict | No
             df[x] = df.get(x, 0) + 1
     weight = {x: math.log(1 + (len(known) + 1) / n) for x, n in df.items()}
     best, row = 0.0, None
-    for k, f in zip(known, feats):
+    for entry_row, f in zip(entries, feats):
         shared = mine & f
         if not shared:
             continue
         total = min(sum(weight[x] for x in mine), sum(weight[x] for x in f))
         score = sum(weight[x] for x in shared) / total if total else 0.0
         if len(shared) >= 2 and score > best:
-            best, row = score, k.row
+            best, row = score, entry_row
     return round(best, 3), row
 
 
 def classify(fact: dict, entries: list[dict]) -> dict:
-    known = [Statement(e) for e in entries]
-    target = Statement(fact)
+    known = [statement(e) for e in entries]
+    target = statement(fact)
     best = None
-    for k in known:
+    for k, entry_row in zip(known, entries):
         label, strength, reason = compare(target, k)
         if not label:
             continue
         # an exact restatement beats a looser conflict; otherwise conflict wins ties
         rank = (strength + (0.05 if label == "conflict" else 0), label == "conflict")
         if best is None or rank > best[0]:
-            best = (rank, label, strength, reason, k.row)
+            best = (rank, label, strength, reason, entry_row)
     out = {"flags": evidence_flags(fact, known), "classification": "new", "similarity": None,
            "reason": "nothing in the notebook matches", "matched": None, "near": None}
     if best:
         _, label, strength, reason, row = best
         out.update(classification=label, similarity=strength, reason=reason, matched=row)
     else:
-        score, row = nearest(target, known)
+        score, row = nearest(target, known, entries)
         if row and score >= NEARBY:
             out.update(near=row, similarity=score, reason="close to an entry, but not clearly the same or different")
             out["flags"] = [*out["flags"], "close to something the notebook says"]
@@ -398,12 +438,39 @@ def classify(fact: dict, entries: list[dict]) -> dict:
 # -- the import itself --------------------------------------------------------
 
 
+class AlreadyImported(NotebookError):
+    def __init__(self, import_id: str, message: str):
+        super().__init__(message)
+        self.import_id = import_id
+
+
+def _whole_characters(value: Any) -> Any:
+    """JSON can carry half of a surrogate pair, which no file or database can store."""
+    if isinstance(value, str):
+        return "".join(ch for ch in value if not 0xD800 <= ord(ch) <= 0xDFFF)
+    if isinstance(value, list):
+        return [_whole_characters(v) for v in value]
+    if isinstance(value, dict):
+        return {_whole_characters(k): _whole_characters(v) for k, v in value.items()}
+    return value
+
+
 class Imports:
     def __init__(self, nb: Notebook):
         self.nb = nb
+        self._cache: dict[tuple, dict] = {}
+
+    def _classify(self, fact: dict, entries: list[dict], stamp: tuple) -> dict:
+        """Classification depends only on the fact and the project's entries, so reuse it until they change."""
+        key = (fact["id"], stamp)
+        if key not in self._cache:
+            if len(self._cache) > 20000:
+                self._cache.clear()
+            self._cache[key] = classify(fact, entries)
+        return self._cache[key]
 
     def run(self, raw: Any, *, project: str | None = None, via: str = "app") -> dict:
-        data = parse(raw)
+        data = _whole_characters(parse(raw))
         project_id = self.nb.resolve_project(project or data["project"])
         canonical = json.dumps(data, sort_keys=True, ensure_ascii=False)
         sha = hashlib.sha256(canonical.encode()).hexdigest()
@@ -415,7 +482,7 @@ class Imports:
                 "kind": raw_fact["kind"],
                 "text": clean_text(raw_fact["text"], f"fact {idx} text"),
                 "why": clean_text(raw_fact.get("why"), "why", required=False),
-                "key": clean_text(raw_fact.get("key"), "key", required=False, limit=80),
+                "key": clean_line(raw_fact.get("key"), "key", required=False, limit=80),
                 "date": clean_date(raw_fact.get("date")),
                 "confidence": raw_fact["confidence"],
                 "evidence": raw_fact.get("evidence"),
@@ -425,11 +492,11 @@ class Imports:
             seen = conn.execute("SELECT id, created_at FROM imports WHERE project_id=? AND sha256=?",
                                 (project_id, sha)).fetchone()
             if seen:
-                raise NotebookError(f"this exact export was already imported as {seen['id']} "
-                                    f"on {seen['created_at'][:10]}.")
+                raise AlreadyImported(seen["id"], f"this exact export was already imported as {seen['id']} "
+                                                  f"on {local_date(seen['created_at'])}.")
             conn.execute("INSERT INTO imports VALUES (?,?,?,?,?,?,?,?)",
                          (import_id, project_id, data["ai"], data["schema_version"],
-                          json.dumps(data, ensure_ascii=False), sha, via, now()))
+                          json.dumps(data, ensure_ascii=False), sha, clean_via(via), now()))
             for idx, f in enumerate(facts):
                 m = f["matched"] or {}
                 conn.execute(
@@ -475,6 +542,8 @@ class Imports:
                 "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
                 "WHERE f.import_id=? ORDER BY a.row_id", (import_id,))}
         live = self.nb.entries(info["project_id"], include_done=True)
+        stamp = (str(self.nb.path), len(live), max((e["row_id"] for e in live), default=0),
+                 live[0]["created_at"] if live else "")
         out = []
         for row in rows:
             row["evidence"] = json.loads(row["evidence"]) if row["evidence"] else None
@@ -484,11 +553,12 @@ class Imports:
             row["project_id"], row["ai"] = info["project_id"], info["ai"]
             row["matched"] = row["near"] = None
             if row["action"] is None:
-                row.update(classify(row, live))
+                row.update(self._classify(row, live, stamp))
             elif row["matched_entry_id"]:
                 row["matched"] = next(
                     (v for v in self.nb.entry_history(row["matched_entry_id"])
                      if v["version"] == row["matched_version"]), None)
+            row["shown"] = f"{row['matched']['entry_id']}@{row['matched']['version']}" if row["matched"] else ""
             row["clean"] = row["classification"] == "new" and not row["flags"]
             row["needs_review"] = row["action"] is None and row["classification"] != "duplicate"
             out.append(row)
@@ -528,7 +598,9 @@ class Imports:
     # -- user choices (not reachable over MCP) ------------------------------
 
     def resolve(self, fact_id: str, action: str, *, text: str | None = None, date: str | None = None,
-                note: str | None = None, actor: str = "user") -> dict:
+                note: str | None = None, actor: str = "user", shown: str | None = None) -> dict:
+        """Record the user's choice. `shown` is the entry@version the page displayed next to the claim.
+        If the notebook has moved on since, refuse, so a click never decides something unseen."""
         if action not in ACTIONS:
             raise NotebookError(f"action must be one of: {', '.join(ACTIONS)}.")
         fact = self.fact(fact_id)
@@ -538,32 +610,50 @@ class Imports:
             raise NotebookError(f"'{action}' needs a matching notebook entry. Use accept or reject.")
         if action == "accept" and fact["classification"] == "conflict":
             raise NotebookError("this conflicts with the notebook. Choose use_import, keep_notebook or keep_both.")
+        if shown is not None and shown != fact["shown"]:
+            raise NotebookError("the notebook changed after this page was loaded. Look at the claim again.")
+        if action == "keep_both" and fact["kind"] in SINGLETONS:
+            raise NotebookError(f"a project has one {fact['kind']}. Keep yours or use the imported one.")
         source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
         new_text = text if text and text.strip() else fact["text"]
         new_date = date if date else fact["date"]
-        entry_id = None
-        if action in ("accept", "keep_both"):
-            entry_id = self.nb.add_entry(
-                fact["project_id"], fact["kind"], new_text, source=source, via="import",
-                why=fact["why"], key=fact["key"], date=new_date, import_id=fact["import_id"])["entry_id"]
-        elif action == "use_import":
-            entry_id = self.nb.edit_entry(
-                fact["matched"]["entry_id"], text=new_text, date=new_date, why=fact["why"], source=source,
-                via="import", import_id=fact["import_id"])["entry_id"]
-        elif action == "keep_notebook":
-            entry_id = fact["matched"]["entry_id"]
-        with self.nb.tx() as conn:
+        fields = dict(why=fact["why"], date=clean_date(new_date), source=source, via="import",
+                      import_id=fact["import_id"])
+        new_text = clean_text(new_text, "text")
+        matched, entry_id = fact["matched"], None
+        with self.nb.tx() as conn:  # the choice and its effect are one transaction, so a double click cannot act twice
+            if conn.execute("SELECT 1 FROM review_actions WHERE fact_id=?", (fact_id,)).fetchone():
+                raise NotebookError("already decided.")
+            if matched:
+                row = conn.execute("SELECT MAX(version) AS v FROM entries WHERE entry_id=?",
+                                   (matched["entry_id"],)).fetchone()
+                if row["v"] != matched["version"]:
+                    raise NotebookError("the notebook changed while you were deciding. Look at the claim again.")
+            if action in ("accept", "keep_both"):
+                entry_id = self.nb._insert(conn, fact["project_id"], fact["kind"], new_text, key=fact["key"], **fields)
+            elif action == "use_import":
+                entry_id = self.nb._insert(conn, fact["project_id"], matched["kind"], new_text,
+                                           key=fact["key"] or matched["key"], entry_id=matched["entry_id"], **fields)
+            elif action == "keep_notebook":
+                entry_id = matched["entry_id"]
             conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "
                          "VALUES (?,?,?,?,?,?)", (fact_id, action, entry_id, actor, note, now()))
         self.nb.sync_mirror(fact["project_id"])
         return self.fact(fact_id)
 
-    def accept_clean(self, import_id: str) -> int:
-        """Accept every new, unflagged fact. Re-checks each one, since accepting one changes the next."""
+    def accept_clean(self, import_id: str, ids: list[str] | None = None) -> int:
+        """Accept new, unflagged facts. With `ids`, only the ones the page listed. Each is checked again,
+        since accepting one changes the next."""
         done = 0
-        for fact_id in [f["id"] for f in self.facts(import_id) if f["clean"] and not f["action"]]:
+        wanted = [f["id"] for f in self.facts(import_id) if f["clean"] and not f["action"]]
+        for fact_id in wanted:
+            if ids is not None and fact_id not in ids:
+                continue
             fact = self.fact(fact_id)
             if fact["clean"] and not fact["action"]:
-                self.resolve(fact_id, "accept")
-                done += 1
+                try:
+                    self.resolve(fact_id, "accept")
+                    done += 1
+                except NotebookError:
+                    continue  # decided in another tab a moment ago
         return done

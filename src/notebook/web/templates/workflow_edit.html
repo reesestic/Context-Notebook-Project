@@ -10,7 +10,7 @@
   <div class="panel pad">
     <div class="editstep heads"><span></span><b>What to do</b><b>Done when</b><span></span></div>
     <div id="steps">{% for s in (card.steps if card else [{}, {}, {}]) %}
-      <div class="editstep"><span class="num">{{ loop.index }}</span><textarea name="step_do" aria-label="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="sm" data-act="remove">Remove</button></span></div>
+      <div class="editstep"><span class="num">{{ loop.index }}</span><input type="hidden" name="step_ev" value="{{ (s.evidence or [])|join(' ') }}"><input type="hidden" name="step_from" value="{{ s.done_when_from or '' }}"><textarea name="step_do" aria-label="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="sm" data-act="remove">Remove</button></span></div>
     {% endfor %}</div>
     <button type="button" class="sm" id="add-step">Add a step</button>
   </div>

@@ -75,3 +75,9 @@ def test_draft_falls_back_to_headings_and_refuses_empty_pages():
     assert [s["do"] for s in card["steps"]] == ["Plan first", "Build small"]
     with pytest.raises(NotebookError, match="by hand"):
         urlfetch.draft_card("https://e.com", "<p>hello</p>")
+
+
+def test_reference_lists_are_not_steps_and_spans_do_not_run_together():
+    html = ('<main><h1>T</h1><h2><span>01</span><span>Why plan</span></h2><h2>Why plan</h2><h2>Build small</h2>'
+            '<ol class="mw-references"><li>Smith, a long reference</li><li>Jones, another one</li><li>Third source here</li></ol></main>')
+    assert [s["do"] for s in urlfetch.draft_card("https://e.com", html)["steps"]] == ["Why plan", "Build small"]

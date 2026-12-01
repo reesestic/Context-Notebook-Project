@@ -46,7 +46,7 @@ flowchart LR
 ## Choices worth defending in Q&A
 
 1. **The user is the only one who can approve.** No MCP tool accepts an imported fact, approves a workflow, or deletes anything. Tested in `tests/test_mcp_stdio.py::test_pending_gate`.
-2. **Append-only by trigger.** An AI that writes something wrong can be corrected but cannot hide it.
+2. **Append-only by trigger.** The database refuses UPDATE, DELETE and INSERT OR REPLACE on history. An AI that writes something wrong through MCP can be corrected but cannot hide it. It is still your file: a program that drops the triggers, as our own demo reset does, can change anything.
 3. **`source` and `via`.** `source` is what the writer claims. `via` is the client name from the MCP handshake, which the model does not choose. The app points out a mismatch.
 4. **No model inside.** The classifier and the proposal are fixed code. The connected AI can improve a draft, and that draft waits for the user too.
 5. **The proposal** takes Agent Workflow Memory (Wang et al., 2024, https://arxiv.org/abs/2409.07429), which induces reusable routines from an agent's past tasks, and applies it to a person's project history. Our input is the notebook timeline, each step cites entries, and nothing is kept until the user says so.
@@ -56,7 +56,9 @@ flowchart LR
 - The review gate covers the MCP channel. An AI that also has shell access on the same machine could edit the files or call the local web app. That is true of any local file and we do not claim otherwise.
 - `via` is the name a client gives at connection. A dishonest client program could lie. A model inside an honest client cannot.
 - The classifier compares words, not meaning. On the second held-out set it caught 10 of 14 conflicts, 2 were hidden as duplicates and 1 would have gone in with "add all" (`eval/imports/heldout2/first_run.txt`).
-- The size estimate is ours. `tests/test_context.py` checks it against the o200k_base tokenizer. Claude's own count is unverified.
+- The size estimate is ours. `tests/test_context.py` and `tests/test_review_1.py` check it against the o200k_base tokenizer, including on hashes, digits, CJK and emoji. Claude's own count is unverified.
+- An AI only uses the notebook if it looks. In our eval Codex skipped it once in five planned runs (`eval/results.md`). `notebook link` adds a one-line pointer to AGENTS.md and CLAUDE.md.
+- `import_workflow_from_url` sends a request, so it accepts only short addresses with no query over MCP. A path can still carry a little data out.
 - The proposal uses word patterns to name phases, so its wording is general.
 - One user, one computer. No sync, no sharing.
 

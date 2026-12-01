@@ -11,7 +11,6 @@ dependencies = [
     "python-multipart>=0.0.9",
     "httpx>=0.28",
     "jsonschema>=4.20",
-    "beautifulsoup4>=4.12",
 ]
 
 [project.scripts]
@@ -20,6 +19,7 @@ notebook-mcp = "notebook.mcp_server:main"
 
 [dependency-groups]
 dev = [
+    "beautifulsoup4>=4.12",
     "pytest>=8",
     "pytest-asyncio>=0.24",
     "playwright>=1.49",

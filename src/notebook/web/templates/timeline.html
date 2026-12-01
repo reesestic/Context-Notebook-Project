@@ -4,7 +4,7 @@
 {% block main %}
 <div class="head"><div><h1>{{ p.name }}</h1></div></div>
 {{ parts.tabs(p, tab) }}
-<p class="muted">Everything written to this project, in the order it was written, newest first. An edit keeps the old version.</p>
+<p class="muted">{% if truncated %}The latest {{ shown }} changes to this project, newest first. Older ones are in history.jsonl in the project folder.{% else %}Everything written to this project, in the order it was written, newest first.{% endif %} An edit keeps the old version.</p>
 {% for d, rows in days %}
 <section class="tl-day mt"><h2>Written {{ d|day }}</h2>
 <ul class="entries">{% for e in rows %}

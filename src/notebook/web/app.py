@@ -21,7 +21,7 @@ from starlette.staticfiles import StaticFiles
 from .. import context as session_context
 from .. import propose as proposals
 from .. import urlfetch
-from ..imports import Imports, is_strong
+from ..imports import AlreadyImported, Imports, is_strong
 from ..mcp_server import build_server
 from ..store import KINDS, Notebook, NotebookError, local_date, today
 from ..workflows import Workflows
@@ -154,8 +154,15 @@ def via_note(entry: dict) -> str:
     return ""
 
 
+def has_evidence(card: dict) -> bool:
+    return any(s.get("evidence") for s in card["steps"])
+
+
 def origin(card: dict) -> str:
     """A tweaked research card no longer says exactly what the paper says, so do not claim it does."""
+    if card["source"] != "user" and card["via"] not in ("seed-library", "app", "seed") and not has_evidence(card):
+        by = SOURCE_LABEL.get(card["source"], "an AI")
+        return f"Drafted by {by}" + (", citing a source" if card["citation_url"] else "")
     if card["source_type"] == "research":
         return "Adapted from research" if card["parent"] else "From research"
     return {"learned": "Learned from your work", "user": "Written by you"}[card["source_type"]]
@@ -211,10 +218,13 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
             form = await request.form() if request.method == "POST" else None
             try:
                 return await run_in_threadpool(handler, request, form)
-            except NotebookError as exc:
+            except AlreadyImported as exc:
+                return go(f"/imports/{exc.import_id}", "You already imported this. Here it is.")
+            except (NotebookError, ValueError) as exc:
+                message = str(exc) if isinstance(exc, NotebookError) else "That did not work. Check what you typed."
                 if request.method == "POST":
-                    return go(back(request), str(exc), "error")
-                return render(request, "error.html", 404, message=str(exc))
+                    return go(back(request), message, "error")
+                return render(request, "error.html", 404, message=message)
         return endpoint
 
     def text(form, name: str) -> str:
@@ -260,7 +270,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
 
     def project_timeline(request, form):
         p = nb.project(request.path_params["id"])
-        rows = nb.timeline(p["id"], limit=400)
+        rows = nb.timeline(p["id"], limit=401)
+        truncated, rows = len(rows) > 400, rows[:400]
         latest: dict[str, int] = {}
         for r in rows:
             latest[r["entry_id"]] = max(latest.get(r["entry_id"], 0), r["version"])
@@ -271,7 +282,7 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
             if not days or days[-1][0] != d:
                 days.append((d, []))
             days[-1][1].append(r)
-        return render(request, "timeline.html", p=p, days=days, tab="timeline")
+        return render(request, "timeline.html", p=p, days=days, tab="timeline", truncated=truncated, shown=len(rows))
 
     def project_brief(request, form):
         p = nb.project(request.path_params["id"])
@@ -301,7 +312,7 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
 
     def entry_edit(request, form):
         eid = request.path_params["id"]
-        changes = {n: text(form, n) or None for n in ("text", "why", "date", "state")}
+        changes = {n: text(form, n) or None for n in ("text", "why", "date", "state") if n in form}
         e = nb.edit_entry(eid, **changes)
         if form.get("next") == "project":
             return go(f"/p/{e['project_id']}", "Saved. The earlier version is in its history.")
@@ -321,6 +332,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
             pasted = upload.file.read(1_100_000).decode("utf-8", errors="replace")
         try:
             r = imp.run(pasted, project=text(form, "project") or None)
+        except AlreadyImported:
+            raise
         except NotebookError as exc:
             return import_form(request, form, str(exc), pasted[:20000], 400)
         message = f"{r['facts']} claims checked. {r['waiting']} need your decision, {r['duplicate']} already known."
@@ -349,20 +362,33 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
                       names={p["id"]: p["name"] for p in nb.projects()})
 
     def review_decide(request, form):
-        f = imp.resolve(request.path_params["id"], text(form, "action"), text=text(form, "text") or None)
+        f = imp.resolve(request.path_params["id"], text(form, "action"), text=text(form, "text") or None,
+                        shown=text(form, "shown") if "shown" in form else None)
         done = {"accept": "Added to the notebook.", "use_import": "Updated. The old value is in its history.",
                 "keep_notebook": "Kept what the notebook had.", "keep_both": "Kept both.", "reject": "Rejected."}
         return go(back(request, "/review"), done[f["action"]["action"]])
 
     def review_accept_clean(request, form):
-        n = imp.accept_clean(request.path_params["id"])
+        ids = [v for v in form.getlist("fact") if isinstance(v, str)] if "fact" in form else None
+        n = imp.accept_clean(request.path_params["id"], ids)
+        if n == 0:
+            return go(back(request, "/review"), "Those were already decided.")
         return go(back(request, "/review"), f"{n} fact{'s' if n != 1 else ''} added to the notebook.")
 
     # -- workflows --------------------------------------------------------------
 
     def card_from(form) -> dict:
         does, dones = form.getlist("step_do"), form.getlist("step_done")
-        steps = [{"do": do, "done_when": done} for do, done in zip(does, dones) if isinstance(do, str) and do.strip()]
+        evs, froms = form.getlist("step_ev"), form.getlist("step_from")
+        steps = []
+        for n, (do, done) in enumerate(zip(does, dones)):
+            if isinstance(do, str) and do.strip():
+                step = {"do": do, "done_when": done}
+                if n < len(evs) and evs[n]:
+                    step["evidence"] = evs[n].split()
+                if n < len(froms) and froms[n] in ("source", "team"):
+                    step["done_when_from"] = froms[n]
+                steps.append(step)
         card = {n: text(form, n) for n in ("name", "purpose", "when_to_use", "tags")}
         return {**card, "steps": steps}
 
@@ -383,7 +409,7 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
     def workflow_page(request, form):
         card = wf.get(request.path_params["id"])
         asked = request.query_params.get("v", "")
-        shown = wf.version(card["workflow_id"], int(asked)) if asked.isdigit() else \
+        shown = wf.version(card["workflow_id"], int(asked)) if asked.isdecimal() else \
             wf.version(card["workflow_id"], card["version"] if card["state"] == "active" else card["latest"])
         children = [c for c in wf.all() if c["workflow_id"] != card["workflow_id"]
                     and (c["parent"] or "").startswith(card["workflow_id"] + "@") and c["state"] == "active"]
@@ -394,20 +420,21 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
                     evidence[ref] = nb.entry(ref.split("@")[0])
                 except NotebookError:
                     pass
-        return render(request, "workflow.html", card=card, v=shown, children=children, evidence=evidence)
+        return render(request, "workflow.html", card=card, v=shown, children=children, evidence=evidence,
+                      from_timeline=shown["source_type"] == "learned" and has_evidence(shown))
 
     def workflow_diff(request, form):
         card = wf.get(request.path_params["id"])
         q = request.query_params
-        new = int(q["b"]) if q.get("b", "").isdigit() else card["latest"]
-        old = int(q["a"]) if q.get("a", "").isdigit() else max(1, new - 1)
+        new = int(q["b"]) if q.get("b", "").isdecimal() else card["latest"]
+        old = int(q["a"]) if q.get("a", "").isdecimal() else max(1, new - 1)
         return render(request, "workflow_diff.html", card=card, old=old, new=new,
                       lines=wf.diff(card["workflow_id"], old, new))
 
     def workflow_edit(request, form):
         card = wf.get(request.path_params["id"])
         asked = request.query_params.get("v", "")
-        base = wf.version(card["workflow_id"], int(asked) if asked.isdigit() else card["version"])
+        base = wf.version(card["workflow_id"], int(asked) if asked.isdecimal() else card["version"])
         return render(request, "workflow_edit.html", card=base, mode="tweak")
 
     def workflow_tweak(request, form):
