@@ -10,7 +10,7 @@
 | 4 | Record a screen video of the full demo | A file that plays offline is on two laptops |
 | 5 | Run a real export from your own ChatGPT or Gemini with `prompts/`, on a made-up or harmless project | The import page accepted it, or the schema error is written up with the raw reply |
 | 6 | Read `eval/results.md` and the raw files in `eval/runs/`. Find one thing we are overclaiming | A note in `docs/reviews/` |
-| 7 | Teach the classifier weekdays and "fixed vs random" style one-word swaps (the two conflicts hidden as duplicates in held-out set 2), then write a third held-out set and score it once | `uv run pytest` passes and `eval/imports/heldout3/first_run.txt` is committed unedited |
+| 7 | Show the review page to someone who has not seen it, with the 3 conflicts from held-out set 3 that were filed as already known. Do they notice them in the side-by-side list? | Notes on how many of the 3 they caught |
 | 8 | Ask two people outside the team to do the review step with no help | Notes on where they hesitated |
 | 9 | Build the slides around one claim, with the numbers copied from `eval/results.md` | Every number on a slide matches the file |
 | 10 | Write answers to the three likely questions: why not AGENTS.md, why not built-in memory, what if the notebook is wrong | Each teammate can answer all three without notes |

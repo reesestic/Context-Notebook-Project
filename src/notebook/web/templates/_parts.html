@@ -65,14 +65,20 @@
 {% macro facts(import_id, rows) %}
 {% set clean = rows|selectattr('clean')|rejectattr('action')|list %}
 {% set waiting = rows|selectattr('needs_review')|rejectattr('clean')|list %}
-{% set rest = rows|rejectattr('needs_review')|list %}
+{% set glance = rows|selectattr('classification', 'equalto', 'duplicate')|rejectattr('action')|rejectattr('exact')|list %}
+{% set rest = rows|rejectattr('needs_review')|reject('in', glance)|list %}
 {% for f in waiting|sort(attribute='classification') %}{{ fact(f) }}{% endfor %}
 {% if clean %}<div class="fact group">
   <div class="actions"><span class="label ok">{{ clean|length }} clean</span><span>New to the notebook, with a source, no conflict.</span><form method="post" action="/imports/{{ import_id }}/accept-clean" data-keep-scroll>{% for f in clean %}<input type="hidden" name="fact" value="{{ f.id }}">{% endfor %}<button class="primary sm">Add {{ 'this one' if clean|length == 1 else 'these ' ~ clean|length }}</button></form></div>
   <ul class="cleanlist">{% for f in clean %}<li>{{ f.text|linkify }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul>
   <details class="fold"><summary>Decide one by one</summary>{% for f in clean %}{{ fact(f) }}{% endfor %}</details>
 </div>{% endif %}
-{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known or already decided. Check for near misses</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
+{% if glance %}<div class="fact group">
+  <div class="actions"><span class="label dim">{{ glance|length }} looks already known</span><span>The words match, but not exactly. Glance for a difference that matters.</span></div>
+  {% for f in glance %}<div class="glance"><div><span class="lab">Notebook</span>{% if f.matched.date %}<b>{{ f.matched.date|day }}</b> {% endif %}{{ f.matched.text|linkify }}</div><div><span class="lab">{{ SOURCE_LABEL.get(f.ai, 'The AI') }}</span>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</div>
+  <form method="post" action="/review/{{ f.id }}" data-keep-scroll class="actions"><input type="hidden" name="shown" value="{{ f.shown }}"><button class="sm quiet" name="action" value="use_import">Use {{ SOURCE_LABEL.get(f.ai, 'the AI') }}'s</button>{% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Keep both</button>{% endif %}</form></div>{% endfor %}
+</div>{% endif %}
+{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known or already decided</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
 {% endmacro %}
 
 {% macro fact(f) %}

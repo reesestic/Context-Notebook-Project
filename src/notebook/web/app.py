@@ -355,8 +355,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         project = request.query_params.get("project")
         groups: dict[str, dict] = {}
         for f in imp.queue(project):
-            g = groups.setdefault(f["import_id"], {"info": imp.get(f["import_id"]), "facts": []})
-            g["facts"].append(f)
+            if f["import_id"] not in groups:  # the whole import, so near misses are visible here too
+                groups[f["import_id"]] = {"info": imp.get(f["import_id"]), "facts": imp.facts(f["import_id"])}
         pending = [v for v in wf.pending() if not project or v["origin_project"] == project]
         return render(request, "review.html", groups=list(groups.values()), pending=pending, project=project,
                       names={p["id"]: p["name"] for p in nb.projects()})

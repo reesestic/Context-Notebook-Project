@@ -40,7 +40,7 @@ The last one puts you in an empty folder, so neither AI can read our repo. Every
 
 1. Click **Import**. Under The AI's answer, paste `demo/imports/chatgpt_export.json` (have it on the clipboard: `pbcopy < demo/imports/chatgpt_export.json`).
 2. Click **Check it**.
-3. Read the line at the top: "6 claims: 1 conflict, 1 to check, 3 clean, 1 already known."
+3. Read the line at the top: "6 claims: 1 conflict, 1 to check, 3 clean, 1 already known." If asked: the already-known one is shown next to your entry because the wording is not identical.
 4. Point at the conflict: the notebook says Dec 3, ChatGPT says Dec 4. Click **Keep Dec 3**.
 5. Point at the user study: ChatGPT worked it out itself. "We never ran that study." Click **Reject**.
 6. Click **Add these 3**.

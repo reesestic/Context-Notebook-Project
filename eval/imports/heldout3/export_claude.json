@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "ai": "claude",
+  "project": "Juniper Street Tool Library",
+  "exported_at": "2026-11-26",
+  "note": "Synthetic export written for testing, not real data. Drawn from our conversations about the project. I have marked the items I am less sure of.",
+  "facts": [
+    {
+      "kind": "decision",
+      "text": "Loans run fourteen days with one renewal allowed.",
+      "key": "loan period",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "You gave this when we worked through the borrowing rules."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "You want a painted outline on the pegboard for every tool, so that a missing item is obvious at a glance.",
+      "why": "Desk volunteers can check the wall at closing without opening the inventory system.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "You described this when we sketched the shop layout."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "The maintenance crew answers to Dev Lindqvist, who is also the one in charge of the repair bench.",
+      "key": "repair lead",
+      "confidence": "medium"
+    },
+    {
+      "kind": "decision",
+      "text": "Chainsaws are off the lending list because the insurer won't cover them.",
+      "why": "Excluded by the insurance carrier.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "You mentioned this when we drafted the prohibited items section."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "If the grant comes through, the Halvorsen Foundation expects a final report within 90 days of the grant period ending.",
+      "key": "Halvorsen reporting",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "From the grant guidelines you pasted in."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "We will use Lend Engine to track inventory and loans.",
+      "key": "inventory software",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "This was where we had landed after comparing the two systems, though you may have revisited it since."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Hollis Property Group agreed to two months of free rent in exchange for the library repainting the interior.",
+      "key": "rent concession",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Section 4 of the lease text you shared."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The alley behind the shop may be too narrow for box trucks, so bulky donated tools would need to come in through the front.",
+      "confidence": "low",
+      "evidence": {
+        "type": "conversation",
+        "detail": "You said a delivery driver refused to back in. I don't know whether anyone has measured it."
+      }
+    },
+    {
+      "kind": "lesson",
+      "text": "Door-to-door flyers generated far more signups than social media posts.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "From your recap of the pilot."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Marisol Okafor serves as treasurer, and the board chair is Glenn Whitaker.",
+      "key": "board officers",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Officer list at the top of the October board minutes you pasted."
+      }
+    },
+    {
+      "kind": "goal",
+      "text": "Cover all operating costs from dues and workshop fees by the end of year three.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Stated as a goal in the draft grant narrative."
+      }
+    },
+    {
+      "kind": "question",
+      "text": "Which of the two rubber flooring quotes should you accept?",
+      "key": "flooring quote",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "We compared the quotes but you hadn't chosen by the end of our last discussion."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "The site is still a placeholder page with an email signup form.",
+      "key": "website",
+      "confidence": "low",
+      "evidence": {
+        "type": "inferred",
+        "detail": "You hadn't mentioned any changes to it since we wrote the signup copy."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Dev Lindqvist's brother-in-law, Anders, has offered to repair the motor on the roll-up door for free.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Mentioned in passing while we were listing repairs."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "The lease for 418 Juniper Street has not been signed yet, and the landlord still has the keys.",
+      "key": "lease",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "This was the situation the last time it came up, so it may be out of date."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Volunteer turnover will likely run around 30 percent in the first six months.",
+      "key": "volunteer turnover",
+      "confidence": "low",
+      "evidence": {
+        "type": "inferred",
+        "detail": "My own estimate based on similar volunteer programs."
+      }
+    }
+  ]
+}

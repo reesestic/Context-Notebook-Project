@@ -55,7 +55,7 @@ flowchart LR
 
 - The review gate covers the MCP channel. An AI that also has shell access on the same machine could edit the files or call the local web app. That is true of any local file and we do not claim otherwise.
 - `via` is the name a client gives at connection. A dishonest client program could lie. A model inside an honest client cannot.
-- The classifier compares words, not meaning. On the second held-out set it caught 10 of 14 conflicts, 2 were hidden as duplicates and 1 would have gone in with "add all" (`eval/imports/heldout2/first_run.txt`).
+- The classifier compares words, not meaning. On three held-out sets it caught 8, 10 and 10 of 14 conflicts (`eval/results.md`). Claims filed as already known are shown next to the matching entry unless they are word for word the same, so a person can catch what it missed. That last part was not tested with people.
 - The size estimate is ours. `tests/test_context.py` and `tests/test_review_1.py` check it against the o200k_base tokenizer, including on hashes, digits, CJK and emoji. Claude's own count is unverified.
 - An AI only uses the notebook if it looks. In our eval Codex skipped it once in five planned runs (`eval/results.md`). `notebook link` adds a one-line pointer to AGENTS.md and CLAUDE.md.
 - `import_workflow_from_url` sends a request, so it accepts only short addresses with no query over MCP. A path can still carry a little data out.

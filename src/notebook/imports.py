@@ -455,6 +455,13 @@ def _whole_characters(value: Any) -> Any:
     return value
 
 
+def _identical(fact: dict, entry: dict) -> bool:
+    """The same words in the same order, with the same values. Only these are safe to fold away."""
+    a, b = statement(fact), statement(entry)
+    return (a.order, a.numbers, a.times, a.neg) == (b.order, b.numbers, b.times, b.neg) and (
+        not a.dates or not b.dates or _same_date(a.dates, b.dates))
+
+
 class Imports:
     def __init__(self, nb: Notebook):
         self.nb = nb
@@ -559,6 +566,7 @@ class Imports:
                     (v for v in self.nb.entry_history(row["matched_entry_id"])
                      if v["version"] == row["matched_version"]), None)
             row["shown"] = f"{row['matched']['entry_id']}@{row['matched']['version']}" if row["matched"] else ""
+            row["exact"] = row["classification"] == "duplicate" and bool(row["matched"]) and _identical(row, row["matched"])
             row["clean"] = row["classification"] == "new" and not row["flags"]
             row["needs_review"] = row["action"] is None and row["classification"] != "duplicate"
             out.append(row)

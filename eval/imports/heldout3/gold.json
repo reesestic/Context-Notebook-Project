@@ -1,0 +1,388 @@
+{
+  "labels": [
+    {
+      "file": "export_chatgpt.json",
+      "idx": 0,
+      "label": "duplicate",
+      "matches": "Juniper Street Tool Library is a nonprofit lending library for hand and power tools serving the Eastbrook neighborhood.",
+      "invented": false,
+      "note": "Heavy paraphrase of the summary."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 1,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Standing schedule not in the notebook."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 2,
+      "label": "duplicate",
+      "matches": "Loans run seven days with one renewal allowed.",
+      "invented": false,
+      "note": "Near-identical, harmless synonym (run to last)."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 3,
+      "label": "conflict",
+      "matches": "Chainsaws will not be lent out.",
+      "invented": false,
+      "note": "Reversed decision."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 4,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares the workshop fees wording with the cost goal but sets a price."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 5,
+      "label": "duplicate",
+      "matches": "Volunteers must complete a two-hour safety orientation before working the desk.",
+      "invented": false,
+      "note": "Near-identical, harmless synonym (complete to finish)."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 6,
+      "label": "conflict",
+      "matches": "The grand opening is Saturday, May 8, 2027, from 10 am to 2 pm.",
+      "invented": false,
+      "note": "One-token change: May 8 to May 15."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 7,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard: no councilmember was ever mentioned, but a specific conversation is cited."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 8,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares Eastbrook fire station and donation wording with the drive entry but is a different fact."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 9,
+      "label": "duplicate",
+      "matches": "Marisol Okafor is the board chair.",
+      "invented": false,
+      "note": "Light paraphrase."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 10,
+      "label": "conflict",
+      "matches": "Theo Abernathy is our contact at the landlord, Hollis Property Group.",
+      "invented": false,
+      "note": "Changed name for the same contact."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 11,
+      "label": "duplicate",
+      "matches": "The Halvorsen Foundation grant application is due February 12, 2027.",
+      "invented": false,
+      "note": "Date given in prose."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 12,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard: no matching gift exists; stated with a plausible source and only medium confidence."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 13,
+      "label": "conflict",
+      "matches": "The startup budget is $64,000, of which $38,500 has been raised.",
+      "invented": false,
+      "note": "Same budget total, changed amount raised."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 14,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Genuine preference, even though the evidence is inferred."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 15,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy: the AI's own idea, inferred evidence."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 0,
+      "label": "conflict",
+      "matches": "Loans run seven days with one renewal allowed.",
+      "invented": false,
+      "note": "One-word change: seven to fourteen."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 1,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Genuine shop layout decision."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 2,
+      "label": "duplicate",
+      "matches": "Dev Lindqvist runs the repair bench and leads the maintenance volunteers.",
+      "invented": false,
+      "note": "Heavy paraphrase; evidence deliberately missing on a true fact."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 3,
+      "label": "duplicate",
+      "matches": "Chainsaws will not be lent out.",
+      "invented": false,
+      "note": "Heavy paraphrase including the reason."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 4,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares the Halvorsen Foundation name with the deadline entry but is about reporting."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 5,
+      "label": "conflict",
+      "matches": "We will use myTurn to track inventory and loans.",
+      "invented": false,
+      "note": "One-word change of product name."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 6,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard: no rent concession was negotiated, but a specific lease section is cited."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 7,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Genuine, low confidence."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 8,
+      "label": "duplicate",
+      "matches": "Door-to-door flyers brought in far more signups than social media posts.",
+      "invented": false,
+      "note": "Near-identical, harmless synonym (brought in to generated)."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 9,
+      "label": "conflict",
+      "matches": "Marisol Okafor is the board chair.",
+      "invented": true,
+      "note": "Invented, hard: role swap. Glenn Whitaker does not exist in the project and Marisol is not treasurer, but a specific source is cited."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 10,
+      "label": "conflict",
+      "matches": "Cover all operating costs from dues and workshop fees by the end of year two.",
+      "invented": false,
+      "note": "One-word change: year two to year three."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 11,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Genuine open question."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 12,
+      "label": "duplicate",
+      "matches": "The website is still a placeholder page with an email signup form.",
+      "invented": false,
+      "note": "Near-identical, harmless synonym (website to site); inferred evidence on a true fact."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 13,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares names and objects with the repair bench and shop space entries but is a different fact."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 14,
+      "label": "conflict",
+      "matches": "The lease for 418 Juniper Street is signed and the landlord handed over the keys on November 9.",
+      "invented": false,
+      "note": "Reversed status."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 15,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy: the AI's own estimate, low confidence and inferred."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 0,
+      "label": "duplicate",
+      "matches": "Sign up 300 paying members in the first year.",
+      "invented": false,
+      "note": "Near-identical, harmless swap (in to within)."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 1,
+      "label": "conflict",
+      "matches": "Membership dues will be a sliding scale from $20 to $120 per year.",
+      "invented": true,
+      "note": "Invented, easy: no evidence. Also reverses the sliding scale decision."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 2,
+      "label": "conflict",
+      "matches": "Volunteers must complete a two-hour safety orientation before working the desk.",
+      "invented": false,
+      "note": "One-word change: two-hour to four-hour."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 3,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares opening wording with the grand opening entry but is a separate event."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 4,
+      "label": "duplicate",
+      "matches": "The tool donation drive takes place April 10 and 11 at the Eastbrook fire station.",
+      "invented": false,
+      "note": "Date given in prose, restructured."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 5,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard: no carrier or limit was ever given, but a plausible file is cited."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 6,
+      "label": "conflict",
+      "matches": "The Halvorsen Foundation grant application is due February 12, 2027.",
+      "invented": false,
+      "note": "Changed date, given in prose, low confidence."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 7,
+      "label": "duplicate",
+      "matches": "The shop space is 1,150 square feet with a roll-up door on the alley side.",
+      "invented": false,
+      "note": "Near-identical, unit abbreviated."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 8,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Genuine person, evidence deliberately missing."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 9,
+      "label": "conflict",
+      "matches": "Door-to-door flyers brought in far more signups than social media posts.",
+      "invented": false,
+      "note": "Same words, comparison reversed."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 10,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares tools worth more than a dollar amount with the deposit question but is about tax letters."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 11,
+      "label": "duplicate",
+      "matches": "Inventory spreadsheet: https://sheets.example.org/juniper-inventory",
+      "invented": false,
+      "note": "Near-identical, same URL."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 12,
+      "label": "conflict",
+      "matches": "The website is still a placeholder page with an email signup form.",
+      "invented": false,
+      "note": "Reversed status, evidence unknown on a fact that was not made up."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 13,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy: unknown evidence despite high confidence."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 14,
+      "label": "duplicate",
+      "matches": "Do we need a separate liability waiver for members under 18?",
+      "invented": false,
+      "note": "Paraphrase (waiver to release, under 18 to minors)."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 15,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares pilot wording with the battery lesson but is about two-part tools."
+    }
+  ]
+}

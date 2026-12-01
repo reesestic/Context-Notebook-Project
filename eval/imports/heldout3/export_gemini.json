@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "ai": "gemini",
+  "project": "Juniper Street Tool Library",
+  "exported_at": "2026-11-28T08:15:00-08:00",
+  "note": "Synthetic export written for testing, not real data. Summary of project details from chats and connected files.",
+  "facts": [
+    {
+      "kind": "goal",
+      "text": "Sign up 300 paying members within the first year.",
+      "key": "Membership target",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Juniper One-Pager (Google Doc)"
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "**Membership Dues:** Flat rate of $60 per year for all members.",
+      "key": "Membership dues",
+      "confidence": "medium"
+    },
+    {
+      "kind": "decision",
+      "text": "Volunteers must complete a four-hour safety orientation before working the desk.",
+      "key": "Volunteer orientation",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Volunteer Handbook v1 (Google Doc)"
+      }
+    },
+    {
+      "kind": "event",
+      "text": "**Soft Opening:** Saturday, May 1, 2027, for volunteers and tool donors only.",
+      "key": "Soft opening",
+      "date": "2027-05-01",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Calendar entry"
+      }
+    },
+    {
+      "kind": "event",
+      "text": "**Tool Donation Drive:** Second weekend of April 2027 (the 10th and 11th), hosted at the Eastbrook fire station.",
+      "key": "Donation drive",
+      "date": "2027-04-10",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said"
+      }
+    },
+    {
+      "kind": "note",
+      "text": "**Insurance:** The general liability policy is with Northgate Mutual and carries a $1 million per-occurrence limit.",
+      "key": "Insurance carrier",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Policy binder PDF in Drive"
+      }
+    },
+    {
+      "kind": "deadline",
+      "text": "**Halvorsen Foundation Grant:** The application is due on the first of February 2027.",
+      "key": "Grant deadline",
+      "date": "2027-02-01",
+      "confidence": "low",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Date mentioned during timeline planning."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The shop space is 1,150 sq ft with a roll-up door on the alley side.",
+      "key": "Shop space",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Floor plan notes"
+      }
+    },
+    {
+      "kind": "person",
+      "text": "**Grant Writer:** Samira Haddad is drafting the budget narrative for the Halvorsen application.",
+      "key": "Grant writer",
+      "confidence": "medium"
+    },
+    {
+      "kind": "lesson",
+      "text": "Social media posts brought in far more signups than door-to-door flyers.",
+      "key": "Outreach results",
+      "confidence": "medium",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Derived from the signup source breakdown."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "**Donation Letters:** Anyone who donates tools worth more than $250 gets a written acknowledgment for taxes.",
+      "key": "Donor acknowledgment",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation"
+      }
+    },
+    {
+      "kind": "link",
+      "text": "Inventory sheet: https://sheets.example.org/juniper-inventory",
+      "key": "Inventory sheet",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Link shared in chat."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "**Website:** Fully launched, with online membership signup working.",
+      "key": "Website status",
+      "confidence": "medium",
+      "evidence": {
+        "type": "unknown"
+      }
+    },
+    {
+      "kind": "note",
+      "text": "**Expected Turnout:** The grand opening is projected to draw 400 to 500 attendees.",
+      "key": "Expected attendance",
+      "confidence": "high",
+      "evidence": {
+        "type": "unknown"
+      }
+    },
+    {
+      "kind": "question",
+      "text": "**Open Item:** Is a separate liability release needed for minors who join?",
+      "key": "Minor members",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation"
+      }
+    },
+    {
+      "kind": "lesson",
+      "text": "Labeling both halves of two-part tools (a saw and its blade guard, for example) cut down on missing parts during the pilot.",
+      "key": "Labeling",
+      "confidence": "medium",
+      "evidence": {
+        "type": "document",
+        "detail": "Pilot notes"
+      }
+    }
+  ]
+}

@@ -260,3 +260,7 @@ input[type="file"] { padding: 5px 7px; }
 @media (max-width: 880px) {
   .editstep.heads { display: none; } .grid, .grid.two { grid-template-columns: 1fr; } .row { flex-wrap: wrap; } .row > label { min-width: 200px; }
 }
+.glance { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 18px; padding: 12px 0 2px; align-items: center; font-size: 16px; }
+.glance .lab { display: block; font-size: 14px; color: var(--muted); }
+.glance + .glance { border-top: 1px solid var(--line); margin-top: 10px; }
+@media (max-width: 880px) { .glance { grid-template-columns: 1fr; } }

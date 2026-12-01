@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "Juniper Street Tool Library",
+  "exported_at": "2026-11-24T19:42:00Z",
+  "note": "Synthetic export written for testing, not real data. Everything I have saved or can recall about this project.",
+  "facts": [
+    {
+      "kind": "summary",
+      "text": "User is starting a nonprofit called Juniper Street Tool Library, where people in Eastbrook can borrow hand tools and power tools.",
+      "key": "project summary",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Described by the user at the start of several chats."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The board meets on the first Tuesday of every month at 6:30 pm.",
+      "key": "board meetings",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for a recurring agenda template."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "Loans last seven days with one renewal allowed.",
+      "key": "loan period",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User stated the loan policy when drafting the member handbook."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "User decided that chainsaws will be lent out to members who finish a saw safety class.",
+      "key": "chainsaws",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Discussed while drafting the list of restricted tools."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "Workshop fees will be $15 per person, and volunteers attend free.",
+      "key": "workshop price",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User set this while pricing the spring class schedule."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "Volunteers must finish a two-hour safety orientation before working the desk.",
+      "key": "volunteer training",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation"
+      }
+    },
+    {
+      "kind": "event",
+      "text": "The grand opening is Saturday, May 15, 2027, from 10 am to 2 pm.",
+      "key": "grand opening",
+      "date": "2027-05-15",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User gave the date for the press release draft."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Raymond Tull, the city councilmember for Eastbrook, has agreed to speak at the grand opening.",
+      "key": "opening speaker",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User said Councilmember Tull confirmed by email."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The Eastbrook fire station donated a fire extinguisher and two first aid kits for the shop.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for help writing a thank-you note."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Marisol Okafor chairs the board.",
+      "key": "board chair",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said"
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Our contact at the landlord, Hollis Property Group, is Renata Voss.",
+      "key": "landlord contact",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Name used in the draft email about the insurance certificate."
+      }
+    },
+    {
+      "kind": "deadline",
+      "text": "The Halvorsen Foundation application has to be submitted by the twelfth of February 2027.",
+      "key": "Halvorsen application",
+      "date": "2027-02-12",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for a work-back schedule."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "Eastbrook Credit Union committed a $5,000 matching gift that is released once a dollar-for-dollar match is documented.",
+      "key": "matching gift",
+      "confidence": "medium",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User pasted a short summary of the credit union's offer."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The startup budget is $64,000, and $46,000 of it has been raised so far.",
+      "key": "startup budget",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Figure from the most recent fundraising update."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "User prefers a plain, friendly tone in member emails and dislikes nonprofit jargon.",
+      "key": "writing style",
+      "confidence": "medium",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Based on repeated edits the user requested."
+      }
+    },
+    {
+      "kind": "goal",
+      "text": "The library plans to add a mobile tool van in year two to reach apartment residents.",
+      "key": "mobile van",
+      "confidence": "medium",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Seems consistent with the user's interest in reaching renters."
+      }
+    }
+  ]
+}

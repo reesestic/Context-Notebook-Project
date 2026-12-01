@@ -1,0 +1,119 @@
+{
+  "project": "Juniper Street Tool Library",
+  "entries": [
+    {
+      "kind": "summary",
+      "text": "Juniper Street Tool Library is a nonprofit lending library for hand and power tools serving the Eastbrook neighborhood."
+    },
+    {
+      "kind": "goal",
+      "text": "Sign up 300 paying members in the first year.",
+      "key": "first-year member goal"
+    },
+    {
+      "kind": "goal",
+      "text": "Cover all operating costs from dues and workshop fees by the end of year two."
+    },
+    {
+      "kind": "status",
+      "text": "The lease for 418 Juniper Street is signed and the landlord handed over the keys on November 9.",
+      "date": "2026-11-09"
+    },
+    {
+      "kind": "status",
+      "text": "The website is still a placeholder page with an email signup form."
+    },
+    {
+      "kind": "decision",
+      "text": "Membership dues will be a sliding scale from $20 to $120 per year.",
+      "key": "membership dues",
+      "why": "A flat fee would shut out the renters we most want to reach."
+    },
+    {
+      "kind": "decision",
+      "text": "We will use myTurn to track inventory and loans.",
+      "key": "inventory software",
+      "why": "It handles reservations and the nonprofit rate fits the budget."
+    },
+    {
+      "kind": "decision",
+      "text": "Chainsaws will not be lent out.",
+      "why": "Our insurance carrier excludes them."
+    },
+    {
+      "kind": "decision",
+      "text": "Loans run seven days with one renewal allowed.",
+      "key": "loan period"
+    },
+    {
+      "kind": "decision",
+      "text": "Volunteers must complete a two-hour safety orientation before working the desk."
+    },
+    {
+      "kind": "question",
+      "text": "Do we need a separate liability waiver for members under 18?"
+    },
+    {
+      "kind": "question",
+      "text": "Should we charge a refundable deposit on tools worth more than $200?"
+    },
+    {
+      "kind": "person",
+      "text": "Marisol Okafor is the board chair.",
+      "key": "board chair"
+    },
+    {
+      "kind": "person",
+      "text": "Dev Lindqvist runs the repair bench and leads the maintenance volunteers."
+    },
+    {
+      "kind": "person",
+      "text": "Theo Abernathy is our contact at the landlord, Hollis Property Group."
+    },
+    {
+      "kind": "deadline",
+      "text": "The Halvorsen Foundation grant application is due February 12, 2027.",
+      "key": "Halvorsen grant deadline",
+      "date": "2027-02-12"
+    },
+    {
+      "kind": "deadline",
+      "text": "Proof of general liability insurance has to reach the landlord by December 18, 2026.",
+      "date": "2026-12-18"
+    },
+    {
+      "kind": "event",
+      "text": "The grand opening is Saturday, May 8, 2027, from 10 am to 2 pm.",
+      "key": "grand opening",
+      "date": "2027-05-08"
+    },
+    {
+      "kind": "event",
+      "text": "The tool donation drive takes place April 10 and 11 at the Eastbrook fire station.",
+      "date": "2027-04-10"
+    },
+    {
+      "kind": "note",
+      "text": "The shop space is 1,150 square feet with a roll-up door on the alley side.",
+      "key": "shop size"
+    },
+    {
+      "kind": "note",
+      "text": "The startup budget is $64,000, of which $38,500 has been raised.",
+      "key": "startup budget"
+    },
+    {
+      "kind": "link",
+      "text": "Inventory spreadsheet: https://sheets.example.org/juniper-inventory",
+      "key": "inventory spreadsheet"
+    },
+    {
+      "kind": "lesson",
+      "text": "Cordless tools came back with dead batteries during the pilot, so every battery needs its own barcode and charger slot."
+    },
+    {
+      "kind": "lesson",
+      "text": "Door-to-door flyers brought in far more signups than social media posts."
+    }
+  ]
+}

@@ -68,7 +68,7 @@ def build():
         L += [f"1. **Handoff.** Codex answered {', '.join(str(x[1]) for x in a)} of 14 facts with the notebook, {', '.join(str(x[1]) for x in c)} with AGENTS.md (hand-corrected; {', '.join(str(x[0]) for x in c)} as graded) and {', '.join(str(x[1]) for x in b)} with neither. The notebook and AGENTS.md both removed the need to re-explain. **The notebook was not better than AGENTS.md here**, and it used more time and tokens.",
               "2. **Second source.** Two runs. With a reviewed import, the notebook gave 5/5 facts and 4/4 code checks once, and once Codex never called it and got 2/5 and 1/4. Pasting the raw export gave a held-back answer once and a full one once. Neither false claim got into the code in any run.",
               "3. **Workflows.** On: 5 of 5 steps followed in 3 of 3 runs, in both tools. Off: 1 of 5 in 3 of 3. Hidden tests passed either way, so this shows the workflow reaches the AI, not that it makes better code.",
-              "4. **Import check, clean held-out set.** 32/48 labels right, 10/14 conflicts caught, 2 conflicts hidden as duplicates, 1 conflict that \"add all\" would have merged, 9/9 invented facts held for one-by-one review.", ""]
+              "4. **Import check.** Three held-out sets, each written by a subagent that never saw the classifier, each scored once on a frozen version. Conflicts caught: 8, 10 and 10 of 14. Labels right: 27/47, 32/48, 34/48. Conflicts filed as already known: 3, 2, 3. Conflicts \"add all\" would have merged: 1, 1, 0. Invented facts held for review: 8, 9, 8 of 9. Word matching misses about 3 in 10 conflicts, and fixes after each set did not change that.", ""]
     L += ["## 1. Handoff, Claude Code to Codex CLI", "", "Command: `EVAL_WORK=<temp> uv run python eval/run.py handoff <run>`", "",
           "Facts: 14 questions. 7 can be read from the code session 1 left, 7 were only ever said out loud (a dropped option and its reason, why no packages, the approver, the demo date, an open question, the next step). Code: 4 checks that need session 2's work. Blocks: how many of 4 fixed explanations hold something missed, graded (hand-corrected). In practice they were sent as one message. Fresh input is total minus cached.", "",
           "| Run | Condition | Right, graded | Right, hand-corrected | Wrong | Unknown | Code | Blocks | Scripted words to resend | Seconds | Input tokens | Fresh input | Output | Notebook calls |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|", *rows]
@@ -120,8 +120,9 @@ def build():
     for r in W:
         for c, e in r["conditions"].items():
             L.append(f"- run {r['run']} {r['tool']} {c}: {'; '.join(e['steps']['_commits']) or 'none'}")
-    L += ["", "## 3. Import check (no model calls)", "", "Command: `uv run python eval/imports/score.py <set>`. Sets 1 and 2 were written by subagents that did not see the classifier.", ""]
-    for title, path in (("Held-out set 2, first run, classifier at tag `classifier-frozen-2` (headline)", "heldout2/first_run.txt"),
+    L += ["", "## 3. Import check (no model calls)", "", "Command: `uv run python eval/imports/score.py <set>`. Sets 1, 2 and 3 were written by subagents that did not see the classifier.", ""]
+    for title, path in (("Held-out set 3, first run, classifier at tag `classifier-frozen-3` (the current classifier)", "heldout3/first_run.txt"),
+                        ("Held-out set 2, first run, classifier at tag `classifier-frozen-2`", "heldout2/first_run.txt"),
                         ("Held-out set 1, first run, classifier at tag `classifier-frozen`", "heldout/first_run.txt"),
                         ("Held-out set 1 again after fixes. Contaminated: the fixes were made after reading its mistakes", "heldout/after_fixes_contaminated.txt")):
         p = HERE / "imports" / path
@@ -131,7 +132,8 @@ def build():
             rest = [f"- {x}" for x in head if x and not x.startswith("|")]
             L += [f"### {title}", "", f"Full output with every mistake: `eval/imports/{path}`", "", *table, "", *rest, ""]
     L += ["Dev set (written with the classifier, so it proves little): 15/15 labels, 3/3 conflicts, 2/2 planted inventions held. `uv run python eval/imports/score.py dev`", "",
-          "\"Invented, held for review\" counts any reason to hold a fact, including a number or name the notebook has not seen. Strong evidence flags alone caught 4 of 9. All 5 confident inventions were held only by the weaker reasons.", ""]
+          "\"Invented, held for review\" counts any reason to hold a fact, including a number or name the notebook has not seen. In each set, strong evidence flags alone caught only the 4 easy ones. Confident inventions were held, when they were, by the weaker reasons.",
+          "", "After set 3 the interface changed, not the classifier: a claim filed as already known is now shown next to the matching entry unless the two are word for word the same. With the current classifier, 5 conflicts across the three sets are filed that way (0, 2 and 3) and none of the 5 is word for word the same, so all would be on screen. Whether a person notices them was not tested.", ""]
     led = [json.loads(x) for x in (HERE / "ledger.jsonl").read_text().splitlines()]
     L += ["## Budget", "", f"Model invocations: {len(led)} of 30 (`eval/ledger.jsonl`, follow-up turns included). Smoke tests before the eval: 1 Claude, 1 Codex, plus 2 Codex calls refused before a model ran (`docs/evidence/real-clients.md`).", ""]
     (HERE / "results.md").write_text("\n".join(L) + "\n")

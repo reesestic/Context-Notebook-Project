@@ -53,7 +53,7 @@ def test_already_known_can_be_overruled(web, nb, project):
     imp = Imports(nb)
     iid = imp.run(export(fact("note", "The survey had forty responses")))["import_id"]
     page = web.get(f"/imports/{iid}").text
-    assert "Not the same, keep both" in page
+    assert "Not the same, keep both" in page  # identical, so folded, but it can be opened and overruled
     web.post(f"/review/{iid}-0", data={"action": "keep_both"})
     assert len(nb.entries(project, kind="note")) == 2
 
@@ -367,3 +367,17 @@ def test_timeline_says_when_it_is_cut(web, nb, project):
     for i in range(410):
         nb.add_entry(project, "note", f"n{i}")
     assert "The latest 400 changes" in web.get(f"/p/{project}/timeline").text
+
+
+def test_near_misses_are_shown_side_by_side_not_folded(web, nb, project):
+    """Both were filed as duplicates on held-out set 3, and both are real conflicts."""
+    nb.add_entry(project, "note", "Door-to-door flyers brought in far more signups than social media posts")
+    nb.add_entry(project, "decision", "We will use myTurn to track inventory and loans", key="inventory software", why="x")
+    imp = Imports(nb)
+    iid = imp.run(export(fact("note", "Social media posts brought in far more signups than door-to-door flyers"),
+                         fact("decision", "We will use Lend Engine to track inventory and loans", key="inventory software")))["import_id"]
+    assert not any(f["exact"] for f in imp.facts(iid))
+    page = web.get(f"/imports/{iid}").text
+    for f in imp.facts(iid):
+        if f["classification"] == "duplicate":
+            assert "looks already known" in page and f["text"] in page.split("already known or already decided")[0]

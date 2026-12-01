@@ -27,7 +27,7 @@ for file in sorted({f for f, _ in gold}):
         g = gold[(file, f["idx"])]
         strong = any(is_strong(x) for x in f["flags"])
         rows.append({"file": file, "idx": f["idx"], "text": f["text"], "gold": g["label"], "got": f["classification"],
-                     "invented": g["invented"], "hard": "hard" in (g.get("note") or "").lower()[:20],
+                     "invented": g["invented"], "exact": f["exact"], "hard": "hard" in (g.get("note") or "").lower()[:20],
                      "flags": f["flags"], "strong": strong, "clean": f["clean"], "reason": f["reason"],
                      "matched": (f["matched"] or {}).get("text"), "gold_match": g.get("matches"), "note": g.get("note", "")})
 
