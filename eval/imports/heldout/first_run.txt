@@ -1,0 +1,39 @@
+set: heldout, 47 facts, commit 21e7e9f
+
+| gold \ got | new | duplicate | conflict | total |
+|---|---|---|---|---|
+| new | 17 | 0 | 2 | 19 |
+| duplicate | 9 | 2 | 3 | 14 |
+| conflict | 3 | 3 | 8 | 14 |
+
+correct label: 27/47
+conflicts caught: 8/14
+conflicts that 'add all' would merge silently (new and clean): 1/14
+conflicts hidden as duplicates: 3/14
+false conflicts: 5
+invented (all): 9. sent to one-by-one review: 8, by a strong flag: 4, 'add all' would merge: 1, hidden as duplicate: 0
+invented (hard): 5. sent to one-by-one review: 4, by a strong flag: 0, 'add all' would merge: 1, hidden as duplicate: 0
+invented (easy): 4. sent to one-by-one review: 4, by a strong flag: 4, 'add all' would merge: 0, hidden as duplicate: 0
+true new facts: 12. held for one-by-one review: 9 (strong flag 6)
+
+mistakes:
+- export_chatgpt.json#0 gold duplicate, got conflict: The Cedar Hollow Lantern Walk is an annual evening procession in which neighbors carry homemade lant | matched: Community lantern parade along the Cedar Hollow creek trail, with lant | the notebook already has a different summary
+- export_chatgpt.json#2 gold duplicate, got new: Nothing with a real flame goes inside the lanterns. Everyone gets an LED instead. | matched: None | nothing in the notebook matches
+- export_chatgpt.json#5 gold conflict, got duplicate: Total budget is $9,100, including the $5,000 grant from the Hollow Arts Council. | matched: Total budget is $8,400, of which $5,000 is the Hollow Arts Council gra | same key 'budget' and same value
+- export_chatgpt.json#6 gold duplicate, got new: Attendance stays free for everybody. There will be a jar at the entrance for anyone who wants to chi | matched: None | nothing in the notebook matches
+- export_chatgpt.json#8 gold new, got conflict: Kiln Street Brass Band needs parking for two vans near the library lot before the parade. | matched: Kiln Street Brass Band is booked to lead the parade for $650. | same subject, but the number differs
+- export_chatgpt.json#10 gold duplicate, got new: Should there be a backup evening in case of bad weather, and would the parks department keep Pruitt  | matched: None | nothing in the notebook matches
+- export_claude.json#1 gold duplicate, got new: Turnout target is 600 people, compared with roughly 380 the previous year. | matched: None | nothing in the notebook matches
+- export_claude.json#2 gold conflict, got new: Skip printed flyers this year and put that money toward yard signs. | matched: None | nothing in the notebook matches
+- export_claude.json#3 gold duplicate, got new: The request to use the park has to reach Cedar Hollow Parks no later than the eighth of January, 202 | matched: None | nothing in the notebook matches
+- export_claude.json#5 gold duplicate, got conflict: Dev Anand keeps the books, and anything above $200 needs his approval. | matched: Dev Anand is the treasurer and signs off on all spending over $200. | same person, described differently
+- export_claude.json#6 gold conflict, got new: The staffing plan calls for 60 volunteers on the night, 12 of them as crossing marshals. | matched: None | nothing in the notebook matches
+- export_claude.json#11 gold duplicate, got conflict: Rooms are locked in for 3 of the 5 lantern-making sessions, with two still to be found. | matched: As of mid November, three of the five workshops have a confirmed room. | the notebook already has a different status
+- export_gemini.json#0 gold duplicate, got new: Children younger than twelve pay nothing at any of the lantern-making sessions. | matched: None | nothing in the notebook matches
+- export_gemini.json#1 gold duplicate, got new: The last day to register as a volunteer is Friday, February 5th. | matched: None | nothing in the notebook matches
+- export_gemini.json#3 gold conflict, got duplicate: Priya Nand at Cedar Hollow Parks is our permit contact. | matched: Tom Weller at Cedar Hollow Parks is our permit contact. | same person, same role
+- export_gemini.json#5 gold new, got conflict: Second lantern workshop, 10 am to noon in the library community room. | matched: First lantern workshop, 10 am to noon in the library community room. | same subject, but the date differs
+- export_gemini.json#6 gold duplicate, got new: Kiln Street Brass Band: plays at the head of the procession. Fee: $650. | matched: None | nothing in the notebook matches
+- export_gemini.json#7 gold conflict, got duplicate: Route runs from Pruitt Field to the library lot along the creek trail, about 1.2 miles. | matched: Route runs from the library lot to Pruitt Field along the creek trail, | says the same thing
+- export_gemini.json#14 gold duplicate, got new: Transportation: a bus leaves the school parking area four times an hour between 5 pm and half past e | matched: None | nothing in the notebook matches
+- export_gemini.json#15 gold conflict, got new: Plan for 30 gallons of cocoa this year. | matched: None | nothing in the notebook matches
