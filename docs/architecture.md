@@ -1,0 +1,65 @@
+> AI-written internal notes for the team. Not the submission README.
+
+# Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients["AIs the user already has"]
+    CC["Claude Code"]
+    CX["Codex CLI"]
+    OT["any MCP client"]
+  end
+  subgraph Exports["AIs with no MCP"]
+    CG["ChatGPT / Gemini / Claude app"]
+  end
+  CC -- stdio --> MCP
+  CX -- stdio --> MCP
+  OT -- "HTTP /mcp" --> MCP
+  MCP["MCP server, 14 tools"] --> Store
+  CG -- "paste JSON, schema 1.0" --> Check["classifier: new, duplicate, conflict, flags"]
+  Web["web page URL"] --> Draft["workflow draft"]
+  MCP -- "import_export, save_workflow" --> Check
+  Check --> Review
+  Draft --> Review
+  Review{{"Review: the user decides"}} --> Store
+  Store["store: append-only, versioned"] --> DB[("SQLite")]
+  Store --> Files["readable files per project"]
+  DB --> App["web app on localhost"]
+  App --- Review
+```
+
+## Parts
+
+| File | Job |
+|---|---|
+| `src/notebook/db.py` | Schema. Triggers reject UPDATE and DELETE on every history table |
+| `src/notebook/store.py` | Projects and versioned entries. All reads and writes go through here |
+| `src/notebook/mirror.py` | Writes readable files; `rebuild` restores the database from them |
+| `src/notebook/context.py` | The session brief, with a hard size limit |
+| `src/notebook/imports.py` | Export schema check, classifier, review choices |
+| `src/notebook/workflows.py` | Workflow cards, versions, approval, activation, diff |
+| `src/notebook/propose.py` | Drafts the workflow a project followed, from its timeline |
+| `src/notebook/urlfetch.py` | Fetches a public page safely and drafts a card |
+| `src/notebook/mcp_server.py` | The 14 MCP tools |
+| `src/notebook/web/` | The local web app |
+
+## Choices worth defending in Q&A
+
+1. **The user is the only one who can approve.** No MCP tool accepts an imported fact, approves a workflow, or deletes anything. Tested in `tests/test_mcp_stdio.py::test_pending_gate`.
+2. **Append-only by trigger.** An AI that writes something wrong can be corrected but cannot hide it.
+3. **`source` and `via`.** `source` is what the writer claims. `via` is the client name from the MCP handshake, which the model does not choose. The app points out a mismatch.
+4. **No model inside.** The classifier and the proposal are fixed code. The connected AI can improve a draft, and that draft waits for the user too.
+5. **The proposal** takes Agent Workflow Memory (Wang et al., 2024, https://arxiv.org/abs/2409.07429), which induces reusable routines from an agent's past tasks, and applies it to a person's project history. Our input is the notebook timeline, each step cites entries, and nothing is kept until the user says so.
+
+## Known limits
+
+- The review gate covers the MCP channel. An AI that also has shell access on the same machine could edit the files or call the local web app. That is true of any local file and we do not claim otherwise.
+- `via` is the name a client gives at connection. A dishonest client program could lie. A model inside an honest client cannot.
+- The classifier compares words, not meaning. On the second held-out set it caught 10 of 14 conflicts, 2 were hidden as duplicates and 1 would have gone in with "add all" (`eval/imports/heldout2/first_run.txt`).
+- The size estimate is ours. `tests/test_context.py` checks it against the o200k_base tokenizer. Claude's own count is unverified.
+- The proposal uses word patterns to name phases, so its wording is general.
+- One user, one computer. No sync, no sharing.
+
+## Future work
+
+Automatic collection of workflows with no review is left out on purpose: the handout warns that a "self-evolving agent" leaves open what it learns and how that is measured. Meaning-based comparison and a shared team notebook are the obvious next steps.
