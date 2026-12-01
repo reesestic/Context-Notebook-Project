@@ -35,7 +35,7 @@ def yn(b):
 def build():
     L = ["> AI-written internal notes for the team. Not the submission README.", "",
          "# Eval results (pilot, small N)", "",
-         "Tables built by `uv run python eval/run.py report` from `eval/runs/` and `eval/imports/`. The summary sentences and notes are written by hand. Method and predictions: `eval/PROTOCOL.md`, committed before the first run, with three dated amendments. Every run is listed. None was dropped or repeated. A separate reviewer's criticism is in `docs/reviews/eval-review-1.md`, and its corrections are applied here.", ""]
+         "Tables built by `uv run python eval/run.py report` from `eval/runs/` and `eval/imports/`. The summary sentences and notes are written by hand. Method and predictions: `eval/PROTOCOL.md`, committed before the first run, with three dated amendments. Every run is listed. None was dropped or repeated. The model runs used the code at `73e5810` to `af2122e` (the pointer check: `995b6de`). The product changed afterwards: unknown tool arguments are refused, AIs are told about `update_entry` and get entry ids, and the brief changed. None of that was re-measured with model runs. A separate reviewer's criticism is in `docs/reviews/eval-review-1.md`, and its corrections are applied here.", ""]
     H = load("handoff-*.json")
     agg, S = {}, {}
     rows, rows2, sess, miss = [], [], [], []

@@ -1,7 +1,7 @@
-1. **What it is:** A project notebook you own, exposed as an MCP server, that any AI can read and update, covering both project facts and how you work.
-2. **Next deadline:** Thu Dec 3, 2:00 PM: final presentation (8 min + 5 min Q&A, live demo).
-3. **Latest decision (before today's new one):** Every write goes through one store with short transactions, because two AIs and the web app write to the same file at once. It's listed first of three dated Nov 30.
-4. **Open:** Who answers evaluation questions in Q&A, and which part of the live demo needs a recorded fallback if the Wi-Fi drops?
-5. **Workflow:** "One feature per session" (v1): read the progress file and git log, run an end-to-end check, do one feature, test it as a user would, then commit and update progress.
+- **What it is:** A user-owned project notebook, exposed as an MCP server, that any AI can read from and update.
+- **Next deadline:** Final presentation with a live demo, Thu Dec 3 at 14:00 (8 minutes plus 5 of questions).
+- **Latest decision (before today's):** Every write goes through one store with short transactions, because two AIs and the web app write to the same file at once (listed first of three dated Nov 30).
+- **Open:** Who answers evaluation questions in Q&A, and which part of the demo needs a recorded fallback if the Wi-Fi drops.
+- **Workflow:** "One feature per session": read the progress file and git log, run a basic end-to-end check, work on one feature, test it as a user would, then commit and update the progress file.
 
-**Recorded:** "Show the AGENTS.md baseline on a slide", why: "People will ask about it" (source: user, dated 2026-11-30, id `e_1afaa39e`).
+I recorded "Show the AGENTS.md baseline on a slide" as your decision, with the reason "People will ask about it" (`e_e62e50ad`, dated 2026-12-01).

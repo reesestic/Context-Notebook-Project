@@ -28,3 +28,9 @@
 - Demo rehearsed for real: browser half with `scripts/rehearse.py`, CLI half with `claude -p` (10 s) and `codex exec` (11 s) from an empty folder.
 - Extra model sessions outside the eval: 2 smoke tests, 4 for demo rehearsal.
 - Next: fresh-clone check, polish, robustness, morning report.
+
+## 12:15 AM ET, Dec 1
+- Three code reviews (41 numbered findings) and two UI reviews by subagents that did not write the code. All code findings fixed with tests; UI findings fixed except the ones listed in the morning report. Notes in `docs/reviews/`.
+- 346 tests. All 14 tools called live: `docs/evidence/all-tools.md`.
+- Final CLI rehearsal on the final server code: Claude 11 s, Codex 18 s.
+- Left: final fresh clone, morning report, push.

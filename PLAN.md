@@ -36,5 +36,5 @@ Every item starts `failing`. It flips to `passing` only when its test passes.
 | D1 | Demo seed, reset in one command | `tests/test_demo_reset.py` | passing |
 | D2 | Demo script with fallbacks | rehearsed, `docs/demo-script.md` | passing |
 | D3 | architecture, positioning, decisions, TEAM_TASKS | files exist | passing |
-| Z1 | Fresh clone: sync, pytest, demo | log in `docs/evidence/` | failing |
+| Z1 | Fresh clone: sync, pytest, demo | log in `docs/evidence/` | passing |
 | Z2 | Skeptical review of UI and eval method | notes in `docs/reviews/` | passing |

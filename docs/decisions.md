@@ -16,3 +16,8 @@ uv 0.12.19, Python 3.12.14 (uv-managed), git 2.50.1, gh 2.97.0, claude 2.1.323, 
 | 7 | AI-saved workflows stay pending | Active steps load into every AI's context, so this is the injection surface |
 | 8 | Installed Chrome for Playwright | No separate browser download |
 | 9 | Commits on `main` | New repo, one writer tonight |
+| 10 | Demo reset runs in one database transaction | Swapping folders under an open SQLite file crashed Python once in six test runs |
+| 11 | Unknown MCP arguments are errors | Dropping `active=false` switched a workflow on |
+| 12 | Workflow proposals keep the user's own words unless the entry's first verb names the work | Guessing from any word was wrong on five realistic non-software projects |
+| 13 | Classifier stays word matching | Three clean held-out sets: 8, 10, 10 of 14 conflicts. More rules did not help between the last two, so the page shows near matches to the user instead |
+| 14 | Stopped model runs at 30 | The brief's cap. Later changes are covered by tests and by hand-run rehearsals, not by new eval runs |
