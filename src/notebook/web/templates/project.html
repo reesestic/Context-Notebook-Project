@@ -4,20 +4,31 @@
 {% block main %}
 {% set summary = (by_kind.get('summary') or [none])[0] %}
 {% set status = (by_kind.get('status') or [none])[0] %}
-<div class="head"><div><h1>{{ p.name }}</h1>{% if summary %}<p class="lede">{{ summary.text|linkify }} <a class="small muted" href="/e/{{ summary.entry_id }}">Edit</a></p>{% endif %}</div></div>
+<div class="head"><div><h1>{{ p.name }}</h1></div><a class="btn" href="#add" data-open="add">Add an entry</a></div>
 {{ parts.tabs(p, tab) }}
-{% if waiting_here %}<div class="notice"><b>{{ waiting_here }} imported fact{{ 's' if waiting_here > 1 }} waiting for you.</b> Nothing from an import is in the notebook until you say so. <a href="/review?project={{ p.id }}">Review now</a></div>{% endif %}
-{% for v in proposals %}<div class="notice plain">A workflow draft for this project is waiting: <a href="/w/{{ v.workflow_id }}?v={{ v.version }}">{{ v.name }}</a></div>{% endfor %}
+{% if waiting_here or proposals %}<div class="notice slim">{% if waiting_here %}<span><b>{{ waiting_here }} imported fact{{ 's' if waiting_here > 1 }} waiting.</b> <a href="/review?project={{ p.id }}">Review</a></span>{% endif %}{% for v in proposals %}<span><b>A workflow draft is waiting.</b> <a href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read it</a></span>{% endfor %}</div>{% endif %}
 <div class="cols">
 <div>
-  {% if status %}<div class="status panel s-{{ status.source }}"><div class="t">{{ status.text|linkify }}</div><div class="meta"><span class="who">{{ SOURCE_LABEL[status.source] }}</span><span>{{ status.created_at|ago }}</span>{% if status|via_note %}<span>{{ status|via_note }}</span>{% endif %}<a href="/e/{{ status.entry_id }}">{{ status.version }} status update{{ 's' if status.version > 1 }}</a></div></div>{% endif %}
-  {% for kind in ['deadline', 'decision', 'question', 'goal', 'event', 'lesson', 'note'] %}
+  {% if status %}<div class="status panel s-{{ status.source }}"><div class="t">{{ status.text|linkify }}</div><div class="meta">{{ parts.chip(status.source) }}{% if status|fresh(fresh_after) %}<span class="new">new, {{ status.created_at|ago }}</span>{% else %}<span>{{ status.created_at|ago }}</span>{% endif %}{% if status|via_note %}<span>{{ status|via_note }}</span>{% endif %}<a href="/e/{{ status.entry_id }}">{{ status.version }} status update{{ 's' if status.version > 1 }}</a></div></div>{% endif %}
+  <section class="panel flow">
+    <header><h2>How to work on this</h2><span class="muted small">Every AI that loads this project gets these steps.</span></header>
+    {% for c in active %}
+    <form class="wf" method="post" action="/p/{{ p.id }}/activation"><button class="switch" role="switch" aria-checked="true" aria-label="Switch off {{ c.name }}"></button><div class="t"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a> <span class="small muted">{{ c.steps|length }} steps, version {{ c.version }}</span></div><input type="hidden" name="workflow" value="{{ c.workflow_id }}"><input type="hidden" name="on" value="0"></form>
+    {% else %}<p class="muted small none">No workflow is on.</p>{% endfor %}
+    <div class="actions">
+      <form method="post" action="/p/{{ p.id }}/propose"><button class="sm">Find the workflow you used</button></form>
+      {% if inactive %}<details class="fold"><summary>Switch on another</summary><div class="inner">{% for c in inactive %}
+      <form class="wf" method="post" action="/p/{{ p.id }}/activation"><button class="switch" role="switch" aria-checked="false" aria-label="Switch on {{ c.name }}"></button><div class="t"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a><div class="small muted">{{ c.purpose }}</div></div><input type="hidden" name="workflow" value="{{ c.workflow_id }}"><input type="hidden" name="on" value="1"></form>
+      {% endfor %}</div></details>{% endif %}
+    </div>
+  </section>
+  {% for kind in ['decision', 'deadline', 'question', 'goal', 'event', 'lesson', 'note'] %}
     {% if by_kind.get(kind) %}{{ parts.section(kind, by_kind[kind]) }}{% endif %}
   {% endfor %}
-  {% if not by_kind or by_kind.keys()|list == ['summary'] %}<div class="empty"><h2>Nothing here yet</h2><p>Add an entry below, <a href="/import?project={{ p.id }}">import what another AI knows</a>, or connect an AI and let it write as it works.</p></div>{% endif %}
+  {% if not by_kind or by_kind.keys()|list == ['summary'] %}<div class="empty"><h2>Nothing here yet</h2><p>Add an entry, <a href="/import?project={{ p.id }}">import what another AI knows</a>, or connect an AI and let it write as it works.</p></div>{% endif %}
   <details class="add" id="add">
-    <summary>Add an entry</summary>
-    <form class="panel pad fields" method="post" action="/p/{{ p.id }}/entries">
+    <summary hidden>Add an entry</summary>
+    <form class="panel pad fields mt" method="post" action="/p/{{ p.id }}/entries">
       <div class="row">
         <label>Kind<select name="kind" id="entry-kind">{% for k in ['decision', 'status', 'question', 'deadline', 'event', 'goal', 'lesson', 'note', 'person', 'link', 'summary'] %}<option value="{{ k }}">{{ KIND_LABEL[k] }}</option>{% endfor %}</select></label>
         <label data-for="decision deadline event">Date<input name="date" type="text" placeholder="2026-12-03 or 2026-12-03T14:00"></label>
@@ -29,18 +40,9 @@
   </details>
 </div>
 <aside class="side">
-  <section class="sec">
-    <header><h2>Workflows</h2></header>
-    {% if active %}<div class="panel">{% for c in active %}
-      <form class="wf" method="post" action="/p/{{ p.id }}/activation"><div class="t"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a><div class="small muted">{{ c.steps|length }} steps, v{{ c.version }}</div></div><input type="hidden" name="workflow" value="{{ c.workflow_id }}"><input type="hidden" name="on" value="0"><button class="switch" role="switch" aria-checked="true" aria-label="Switch off {{ c.name }}"></button></form>
-    {% endfor %}</div>{% else %}<p class="muted small">None on. Switch one on and every connected AI gets its steps when it loads this project.</p>{% endif %}
-    {% if inactive %}<details class="add"><summary>Switch one on</summary><div class="panel">{% for c in inactive %}
-      <form class="wf" method="post" action="/p/{{ p.id }}/activation"><div class="t"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a><div class="small muted">{{ c.purpose }}</div></div><input type="hidden" name="workflow" value="{{ c.workflow_id }}"><input type="hidden" name="on" value="1"><button class="switch" role="switch" aria-checked="false" aria-label="Switch on {{ c.name }}"></button></form>
-    {% endfor %}</div></details>{% endif %}
-    <form method="post" action="/p/{{ p.id }}/propose" class="mt"><button class="sm">Find the workflow you used</button></form>
-  </section>
+  {% if summary %}<section class="sec"><header><h2>What it is</h2></header><p>{{ summary.text|linkify }} <a class="small" href="/e/{{ summary.entry_id }}">Edit</a></p></section>{% endif %}
+  {% if sources %}<section class="sec"><header><h2>Who wrote this</h2></header><div class="legend">{% for s, n in sources %}<span>{{ parts.chip(s) }} {{ n }}</span>{% endfor %}</div></section>{% endif %}
   {% for kind in ['person', 'link'] %}{% if by_kind.get(kind) %}{{ parts.section(kind, by_kind[kind]) }}{% endif %}{% endfor %}
-  {% if sources %}<section class="sec"><header><h2>Who wrote this</h2></header><div class="legend">{% for s, n in sources %}<span class="s-{{ s }}">{{ SOURCE_LABEL[s] }} {{ n }}</span>{% endfor %}</div></section>{% endif %}
 </aside>
 </div>
 {% endblock %}

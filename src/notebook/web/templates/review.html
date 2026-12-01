@@ -2,28 +2,20 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Review{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Review</h1><p class="lede">Everything an AI or a web page wants to put in your notebook stops here first.{% if project %} Showing {{ names.get(project, project) }} only. <a href="/review">Show all</a>{% endif %}</p></div></div>
+<div class="head"><div><h1>Review</h1><p class="lede">Imports and workflow drafts stop here until you decide. Connected AIs write entries directly, and each one shows who wrote it.{% if project %} Showing {{ names.get(project, project) }} only. <a href="/review">Show all</a>{% endif %}</p></div></div>
 {% if not groups and not pending %}<div class="empty"><h2>Nothing is waiting</h2><p>Imported facts and workflow drafts show up here. <a href="/import">Import from an AI</a></p></div>{% endif %}
-{% for g in groups %}{% set clean = g.facts|selectattr('clean')|list %}
+{% for g in groups %}
 <section class="sec">
   <header><h2>From {{ SOURCE_LABEL.get(g.info.ai, 'another AI') }}, for {{ names[g.info.project_id] }}</h2><span class="n">{{ g.facts|length }} waiting</span></header>
-  <div class="panel">
-  {% for f in g.facts if not f.clean %}{% include "_fact.html" %}{% endfor %}
-  {% if clean %}
-    <div class="fact">
-      <div class="actions"><span class="label new">{{ clean|length }} new, with evidence and no conflicts</span><form method="post" action="/imports/{{ g.info.id }}/accept-clean" data-keep-scroll><button class="primary sm">Add all {{ clean|length }}</button></form></div>
-      <details class="ev"><summary>Read or reject them one by one</summary>{% for f in clean %}{% include "_fact.html" %}{% endfor %}</details>
-    </div>
-  {% endif %}
-  </div>
+  <div class="panel">{{ parts.facts(g.info.id, g.facts) }}</div>
 </section>
 {% endfor %}
 {% if pending %}
 <section class="sec"><header><h2>Workflow drafts</h2><span class="n">{{ pending|length }} waiting</span></header>
 <div class="panel">{% for v in pending %}
   <div class="fact"><h3><a href="/w/{{ v.workflow_id }}?v={{ v.version }}">{{ v.name }}</a></h3><p class="muted">{{ v.purpose }}</p>
-  <div class="meta"><span class="who s-{{ v.source }}">{{ SOURCE_LABEL[v.source] }}</span><span>via {{ v.via }}</span><span>{{ v.steps|length }} steps</span>{% if v.card_state == 'active' %}<span>a new version of a workflow you already use</span>{% elif v.source_type == 'learned' %}<span>from your timeline</span>{% elif v.citation_url %}<span>from {{ v.citation_url|linkify }}</span>{% endif %}</div>
-  <div class="actions"><a class="btn sm primary" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read the steps</a></div></div>
+  <div class="meta">{{ parts.chip(v.source) }}<span>{{ v.steps|length }} steps</span>{% if v.card_state == 'active' %}<span>a new version of a workflow you already use</span>{% elif v.source_type == 'learned' %}<span>from your timeline</span>{% elif v.citation_url %}<span>from {{ v.citation_url|linkify }}</span>{% endif %}</div>
+  <div class="actions"><a class="btn sm" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read the steps</a></div></div>
 {% endfor %}</div></section>
 {% endif %}
 {% endblock %}

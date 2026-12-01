@@ -15,7 +15,7 @@ def web(nb):
 
 def test_empty_states(web):
     for path, text in [("/", "No projects yet"), ("/review", "Nothing is waiting"), ("/workflows", "No workflows match"),
-                       ("/search", "Type something"), ("/import", "The AI&#39;s answer"), ("/connect", "Claude Code")]:
+                       ("/search", "Type something"), ("/import", "Paste the answer"), ("/connect", "Claude Code")]:
         r = web.get(path)
         assert r.status_code == 200 and (text in r.text or text.replace("&#39;", "'") in r.text), path
 
@@ -84,12 +84,12 @@ def test_import_review_flow(web, nb, project):
               '{"kind":"goal","text":"Be clear","confidence":"high","evidence":{"type":"user_said","detail":"chat"}},'
               '{"kind":"note","text":"Invented","confidence":"low"}]}')
     r = web.post("/import", data={"json": export})
-    assert "3 facts checked" in r.text and "Conflict" in r.text
+    assert "3 claims checked" in r.text and "Conflict" in r.text
     iid = Imports(nb).imports()[0]["id"]
     r = web.post(f"/imports/{iid}/accept-clean")
     assert "1 fact added" in r.text
     r = web.get("/review")
-    assert "Keep the notebook" in r.text and "Use ChatGPT" in r.text
+    assert "Keep Dec 3, 2099" in r.text and "Use Dec 4, 2099" in r.text
     web.post(f"/review/{iid}-0", data={"action": "use_import"})
     web.post(f"/review/{iid}-2", data={"action": "reject"})
     assert "Nothing is waiting" in web.get("/review").text
@@ -104,7 +104,7 @@ def test_bad_import_keeps_what_was_pasted(web, project):
 def test_import_by_file(web, project):
     body = '{"schema_version":"1.0","ai":"gemini","project":"Demo Project","facts":[{"kind":"goal","text":"g","confidence":"high"}]}'
     r = web.post("/import", files={"file": ("x.json", body, "application/json")}, data={"json": ""})
-    assert "1 facts checked" in r.text or "1 fact" in r.text
+    assert "1 claims checked" in r.text
 
 
 def test_workflow_pages(web, nb, project):
@@ -142,7 +142,7 @@ def test_propose_from_the_project_page(web, nb, project):
     for t in ("Read the handout", "Wrote the plan", "Built it", "Tested it", "Fixed a bug"):
         nb.add_entry(project, "event", t)
     r = web.post(f"/p/{project}/propose")
-    assert "Keep it?" in r.text and "From 1 timeline entry" in r.text
+    assert "Keep it?" in r.text and "From your timeline" in r.text
 
 
 def test_big_project_renders(web, nb, project):

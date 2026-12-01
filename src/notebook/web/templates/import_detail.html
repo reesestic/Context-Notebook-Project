@@ -2,8 +2,9 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Import, {{ p.name }}{% endblock %}
 {% block main %}
-<p class="crumb"><a href="/p/{{ p.id }}">{{ p.name }}</a> / <a href="/p/{{ p.id }}/imports">Imports</a> / {{ info.id }}</p>
-<div class="head"><div><h1>Export from {{ SOURCE_LABEL.get(info.ai, 'another AI') }}</h1><p class="lede">Checked {{ info.created_at|ago }} against what the notebook says.</p></div>{% if counts.clean %}<form method="post" action="/imports/{{ info.id }}/accept-clean"><button class="primary">Add the {{ counts.clean }} clean fact{{ 's' if counts.clean > 1 }}</button></form>{% endif %}</div>
-<div class="sum sec"><span><b>{{ counts.facts }}</b>facts</span><span><b>{{ counts.new }}</b>new</span><span><b>{{ counts.duplicate }}</b>already known</span><span><b>{{ counts.conflict }}</b>conflict</span><span><b>{{ counts.flagged }}</b>flagged to check</span><span><b>{{ counts.waiting }}</b>waiting for you</span></div>
-<div class="panel">{% for f in facts|sort(attribute='needs_review', reverse=True) %}{% include "_fact.html" %}{% endfor %}</div>
+<p class="crumb"><a href="/p/{{ p.id }}">{{ p.name }}</a> / <a href="/p/{{ p.id }}/imports">Imports</a></p>
+<div class="head"><div><h1>Import from {{ SOURCE_LABEL.get(info.ai, 'another AI') }}</h1>
+{% set parts_list = [] %}{% for n, word in [(tally.conflict, 'conflict'), (tally.check, 'to check'), (tally.clean, 'clean'), (tally.known, 'already known'), (tally.decided, 'decided')] %}{% if n %}{% set _ = parts_list.append(n ~ ' ' ~ word ~ ('s' if word == 'conflict' and n > 1 else '')) %}{% endif %}{% endfor %}
+<p class="lede big">{{ facts|length }} claims: {{ parts_list|join(', ') }}.</p></div></div>
+<div class="panel">{{ parts.facts(info.id, facts) }}</div>
 {% endblock %}

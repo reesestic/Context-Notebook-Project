@@ -4,13 +4,14 @@
 {% block main %}
 <div class="head"><div><h1>{{ p.name }}</h1></div></div>
 {{ parts.tabs(p, tab) }}
-<p class="muted small">Every version of every entry, newest first. Nothing is ever deleted.</p>
+<p class="muted">Everything written to this project, in the order it was written, newest first. An edit keeps the old version.</p>
 {% for d, rows in days %}
-<section class="tl-day mt"><h2>{{ d|day }}</h2>
+<section class="tl-day mt"><h2>Written {{ d|day }}</h2>
 <ul class="entries">{% for e in rows %}
   <li class="entry s-{{ e.source }} {{ 'done' if not e.is_latest or e.state == 'retracted' }}">
-    <div class="body"><span class="kindname">{{ KIND_LABEL[e.kind] }}</span>{% if e.date and e.kind in ('deadline', 'event') %}<span class="when">{{ e.date|day }}</span>{% endif %}<div class="t">{{ e.text|linkify }}</div></div>
-    <div class="meta"><span class="who">{{ SOURCE_LABEL[e.source] }}</span><span>via {{ e.via }}</span>{% if e.version > 1 %}<span>version {{ e.version }}</span>{% endif %}{% if e.state != 'active' %}<span>{{ e.state }}</span>{% endif %}{% if not e.is_latest %}<span>replaced later</span>{% endif %}<a href="/e/{{ e.entry_id }}">history</a></div>
+    <div class="body"><span class="kindname">{{ KIND_LABEL[e.kind] }}</span><div class="t"><div class="tx">{{ e.text|linkify }}</div>
+    <div class="meta">{{ parts.chip(e.source) }}<span>{{ e.created_at|clock }}</span>{% if e|channel %}<span>{{ e|channel }}</span>{% endif %}{% if e.date %}<span>dated {{ e.date|day }}</span>{% endif %}{% if e.version > 1 %}<span>version {{ e.version }}</span>{% endif %}{% if e.state != 'active' %}<span>{{ e.state }}</span>{% endif %}{% if not e.is_latest %}<span>replaced later</span>{% endif %}</div></div>
+    <a class="open" href="/e/{{ e.entry_id }}" aria-label="Open history">&rsaquo;</a></div>
   </li>{% endfor %}</ul></section>
 {% else %}<div class="empty"><h2>No history yet</h2></div>{% endfor %}
 {% endblock %}

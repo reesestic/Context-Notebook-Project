@@ -1,21 +1,26 @@
+{% macro chip(source) %}<span class="who s-{{ source }}">{{ SOURCE_LABEL[source] }}</span>{% endmacro %}
+
 {% macro entry(e, editable=True, show_kind=False) %}
-<li class="entry s-{{ e.source }} {{ 'done' if e.state == 'done' }}">
+<li class="entry s-{{ e.source }} {{ 'done' if e.state == 'done' }} {{ 'fresh' if e|fresh(fresh_after) }}">
   <div class="body">
     {% if show_kind %}<span class="kindname">{{ KIND_LABEL[e.kind] }}</span>{% endif %}
     {% if e.date and e.kind in ('deadline', 'event') %}<span class="when">{{ e.date|day }}</span>{% endif %}
-    <div class="t">{{ e.text|linkify }}</div>
+    <div class="t"><div class="tx">{{ e.text|linkify }}</div>
+      {% if e.why %}<div class="why">Why: {{ e.why|linkify }}</div>{% endif %}
+      <div class="meta">
+        {{ chip(e.source) }}
+        {% if e|fresh(fresh_after) %}<span class="new">new, {{ e.created_at|ago }}</span>{% endif %}
+        {% if e.kind == 'deadline' and e.date and e.state == 'active' %}<span class="{{ 'due' if e.date[:10] >= today() }}">{{ e.date|until }}</span>
+        {% elif e.kind == 'decision' and e.date %}<span>{{ e.date|day }}</span>
+        {% elif not (e.kind == 'event' and e.date) %}<span>{{ e.created_at|day }}</span>{% endif %}
+        {% if e|via_note %}<span>{{ e|via_note }}</span>{% endif %}
+        {% if e.version > 1 %}<span>edited {{ e.version - 1 }} time{{ 's' if e.version > 2 }}</span>{% endif %}
+      </div>
+    </div>
     {% if editable and e.kind in ('question', 'deadline', 'goal') and e.state == 'active' %}
-    <form class="mini" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="state" value="done"><input type="hidden" name="next" value="project"><button class="quiet">{{ 'Answered' if e.kind == 'question' else 'Done' }}</button></form>
+    <form class="mini" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="state" value="done"><input type="hidden" name="next" value="project"><button class="sm">{{ 'Answered' if e.kind == 'question' else 'Done' }}</button></form>
     {% endif %}
-  </div>
-  {% if e.why %}<div class="why">Why: {{ e.why|linkify }}</div>{% endif %}
-  <div class="meta">
-    <span class="who">{{ SOURCE_LABEL[e.source] }}</span>
-    {% if e.kind == 'deadline' and e.date and e.state == 'active' %}<span class="{{ 'due' if e.date[:10] >= today() }}">{{ e.date|until }}</span>
-    {% elif e.kind == 'decision' and e.date %}<span>{{ e.date|day }}</span>
-    {% elif not (e.kind == 'event' and e.date) %}<span>{{ e.created_at|day }}</span>{% endif %}
-    {% if e|via_note %}<span>{{ e|via_note }}</span>{% endif %}
-    {% if e.version > 1 %}<a href="/e/{{ e.entry_id }}">edited {{ e.version - 1 }} time{{ 's' if e.version > 2 }}</a>{% else %}<a class="det" href="/e/{{ e.entry_id }}">details</a>{% endif %}
+    <a class="open" href="/e/{{ e.entry_id }}" aria-label="Open this {{ KIND_LABEL[e.kind]|lower }}">&rsaquo;</a>
   </div>
 </li>
 {% endmacro %}
@@ -26,7 +31,7 @@
   <ul class="entries">
   {% for e in rows[:limit] %}{{ entry(e) }}{% endfor %}
   {% if rows|length > limit %}
-  <li><details><summary class="more">Show {{ rows|length - limit }} more</summary><ul class="entries">{% for e in rows[limit:] %}{{ entry(e) }}{% endfor %}</ul></details></li>
+  <li><details class="fold"><summary class="more">Show {{ rows|length - limit }} more</summary><ul class="entries">{% for e in rows[limit:] %}{{ entry(e) }}{% endfor %}</ul></details></li>
   {% endif %}
   </ul>
 </section>
@@ -45,8 +50,9 @@
 {% for s in v.steps %}
   <li>{{ s.do|linkify }}
     {% if s.done_when %}<div class="dw">Done when: {{ s.done_when }}</div>{% endif %}
-    {% if s.evidence %}<details class="ev"><summary>From {{ s.evidence|length }} timeline {{ 'entry' if s.evidence|length == 1 else 'entries' }}</summary>
-      <ul>{% for ref in s.evidence %}{% set e = evidence.get(ref) %}{% if e %}<li><a href="/e/{{ e.entry_id }}">{{ e.text }}</a></li>{% endif %}{% endfor %}</ul></details>{% endif %}
+    {% if s.evidence %}{% set found = [] %}{% for ref in s.evidence %}{% if evidence.get(ref) %}{% set _ = found.append(evidence[ref]) %}{% endif %}{% endfor %}
+    {% if found %}<div class="ev">From your timeline: <a href="/e/{{ found[0].entry_id }}">{{ found[0].text }}</a>{% if found[0].date %}, {{ found[0].date|day }}{% endif %}
+      {% if found|length > 1 %}<details class="fold"><summary>and {{ found|length - 1 }} more</summary><ul>{% for e in found[1:] %}<li><a href="/e/{{ e.entry_id }}">{{ e.text }}</a></li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endif %}
   </li>
 {% endfor %}
 </ol>
@@ -54,4 +60,49 @@
 
 {% macro copybox(id, text) %}
 <div class="copybox"><pre class="code" id="{{ id }}">{{ text }}</pre><button type="button" class="sm" data-copy="{{ id }}">Copy</button></div>
+{% endmacro %}
+
+{% macro facts(import_id, rows) %}
+{% set clean = rows|selectattr('clean')|rejectattr('action')|list %}
+{% set waiting = rows|selectattr('needs_review')|rejectattr('clean')|list %}
+{% set rest = rows|rejectattr('needs_review')|list %}
+{% for f in waiting|sort(attribute='classification') %}{{ fact(f) }}{% endfor %}
+{% if clean %}<div class="fact group">
+  <div class="actions"><span class="label ok">{{ clean|length }} clean</span><span>New to the notebook, with a source, no conflict.</span><form method="post" action="/imports/{{ import_id }}/accept-clean" data-keep-scroll><button class="primary sm">Add {{ 'this one' if clean|length == 1 else 'these ' ~ clean|length }}</button></form></div>
+  <ul class="cleanlist">{% for f in clean %}<li>{{ f.text|linkify }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul>
+  <details class="fold"><summary>Decide one by one</summary>{% for f in clean %}{{ fact(f) }}{% endfor %}</details>
+</div>{% endif %}
+{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known or already decided</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
+{% endmacro %}
+
+{% macro fact(f) %}
+{% set ai = SOURCE_LABEL.get(f.ai, 'The AI') %}
+{% set check = f.classification == 'new' and f.flags %}
+<div class="fact {{ 'look' if not f.action and (check or f.classification == 'conflict') }}" id="{{ f.id }}">
+  <div class="meta"><span class="label {{ 'warn' if check or f.classification == 'conflict' else 'ok' if f.classification == 'new' else 'dim' }}">{{ 'Conflict' if f.classification == 'conflict' else 'Already known' if f.classification == 'duplicate' else 'Check this' if check else 'New' }}</span><span>{{ KIND_LABEL[f.kind] }}</span>{% if f.classification == 'conflict' %}<span>{{ f|plain_reason }}</span>{% endif %}</div>
+  {% if f.matched and f.classification != 'new' %}
+  <div class="pair">
+    <div class="side-a"><div class="lab">In your notebook, from {{ SOURCE_LABEL[f.matched.source] }}</div>{% if f.matched.date %}<div class="d">{{ f.matched.date|day }}</div>{% endif %}{{ f.matched.text|linkify }}{% if f.matched.why %}<div class="why muted">Why: {{ f.matched.why }}</div>{% endif %}</div>
+    <div class="side-b"><div class="lab">{{ ai }} says</div>{% if f.date %}<div class="d">{{ f.date|day }}</div>{% endif %}{{ f.text|linkify }}{% if f.why %}<div class="why muted">Why: {{ f.why }}</div>{% endif %}</div>
+  </div>
+  {% else %}
+  <p class="claim">{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</p>{% if f.why %}<p class="muted">Why: {{ f.why }}</p>{% endif %}
+  {% endif %}
+  {% if f.near %}<div class="side-a small near"><div class="lab">Closest thing in your notebook</div>{% if f.near.date %}<b>{{ f.near.date|day }}</b> {% endif %}{{ f.near.text|linkify }}</div>{% endif %}
+  <p class="evq">{{ f|source_line(ai) }}</p>
+  {% if f.flags and f.classification != 'duplicate' %}<ul class="flags">{% for x in f.flags %}<li>{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul>{% endif %}
+  {% if f.action %}<p class="evq">You chose: {{ {'accept': 'add it', 'use_import': 'use the import', 'keep_notebook': 'keep the notebook', 'keep_both': 'keep both', 'reject': 'reject'}[f.action.action] }}.</p>
+  {% elif f.needs_review %}
+  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll>
+    {% if f.classification == 'conflict' %}{% set dated = f.matched.date and f.date and f.matched.date[:10] != f.date[:10] %}
+    <button class="sm" name="action" value="keep_notebook">{{ 'Keep ' ~ f.matched.date[:10]|day if dated else 'Keep the notebook' }}</button>
+    <button class="sm" name="action" value="use_import">{{ 'Use ' ~ f.date[:10]|day if dated else 'Use ' ~ ai ~ "'s" }}</button>
+    <button class="sm quiet" name="action" value="keep_both">Keep both</button>
+    {% else %}
+    <button class="sm" name="action" value="accept">Add it</button>
+    <button class="sm" name="action" value="reject">Reject</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>
 {% endmacro %}

@@ -2,12 +2,14 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Connect an AI{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Connect an AI</h1><p class="lede">Any MCP client can read and update this notebook. Accepting imports and approving workflows stays here, with you.</p></div></div>
+<div class="head"><div><h1>Connect an AI</h1><p class="lede">A connected AI reads this notebook and writes to it, and every line shows which AI wrote it. Accepting imports and approving workflows stays here, with you.</p></div></div>
 <div class="stack">
-<section class="panel pad stack"><h2>Claude Code</h2><p class="muted">In a terminal, for every project on this computer:</p>{{ parts.copybox('c1', 'claude mcp add --scope user project-notebook -- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
-<section class="panel pad stack"><h2>Codex CLI</h2><p class="muted">In a terminal:</p>{{ parts.copybox('c2', 'codex mcp add project-notebook -- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
-<section class="panel pad stack"><h2>Any client that speaks streamable HTTP</h2><p class="muted">While this app is running:</p>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}</section>
+{% if seen %}<section class="panel pad"><h2>Seen so far</h2><div class="legend mt">{% for s in seen %}<span>{{ s.name }}, last wrote {{ s.at|ago }}</span>{% endfor %}</div></section>{% endif %}
+<section class="panel pad stack"><h2>Claude Code</h2>{{ parts.copybox('c1', 'claude mcp add --scope user project-notebook ' ~ ('-e PROJECT_NOTEBOOK_DIR="' ~ data_dir ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
+<section class="panel pad stack"><h2>Codex CLI</h2>{{ parts.copybox('c2', 'codex mcp add project-notebook ' ~ ('--env PROJECT_NOTEBOOK_DIR="' ~ data_dir ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
+<section class="panel pad stack"><h2>Any client that speaks streamable HTTP</h2><p class="muted">While this app is running.</p>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}</section>
+<section class="panel pad stack"><h2>ChatGPT, Gemini and other apps</h2><p>They cannot connect to a notebook on your computer. <a href="/import">Import what they know</a>, or copy the brief from a project's What an AI sees tab.</p></section>
 <section class="panel pad stack"><h2>Check that it works</h2><p class="muted">Start a session and ask:</p>{{ parts.copybox('c4', 'Load my project notebook and tell me what I am working on.') }}</section>
-<section class="panel pad stack"><h2>Your files</h2><p>Everything is in <code>{{ data_dir }}</code>: one database, plus a folder of readable files for each project. Copy it, back it up, or delete it. By default, connected AIs use <code>~/.project-notebook</code>. Set <code>PROJECT_NOTEBOOK_DIR</code> to use another folder.</p></section>
+<section class="panel pad stack"><h2>Your files</h2><p>Everything is in one folder: a database, plus readable files for each project. Copy it, back it up, or delete it.</p><pre class="code">{{ data_dir }}</pre></section>
 </div>
 {% endblock %}

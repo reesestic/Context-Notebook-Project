@@ -7,6 +7,14 @@ document.querySelector(".theme")?.addEventListener("click", () => {
   try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
 });
 
+// Links that open a folded form further down
+document.addEventListener("click", (ev) => {
+  const link = ev.target.closest("[data-open], a[href='#new']");
+  if (!link) return;
+  const box = document.getElementById(link.dataset.open || "new");
+  if (box) { box.open = true; box.querySelector("input:not([type=hidden]), select, textarea")?.focus(); }
+});
+
 // Copy buttons
 document.addEventListener("click", async (ev) => {
   const btn = ev.target.closest("[data-copy]");

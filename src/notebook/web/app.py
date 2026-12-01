@@ -100,6 +100,50 @@ def ago(value: str) -> str:
     return "just now"
 
 
+def clock(value: str) -> str:
+    dt = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone()
+    return f"{dt.hour % 12 or 12}:{dt.minute:02d} {'AM' if dt.hour < 12 else 'PM'}"
+
+
+CHANNELS = {"app": "in the app", "cli": "from the command line", "import": "from an import", "seed": "",
+            "claude-code": "through Claude Code", "codex-mcp-client": "through Codex", "url-import": "from a web page"}
+
+
+def channel(entry: dict) -> str:
+    return CHANNELS.get(entry["via"], f"through {entry['via']}")
+
+
+def fresh(entry: dict, after: str = "") -> bool:
+    """Written in the last five minutes, and not part of the demo's starting data."""
+    then = datetime.fromisoformat(entry["created_at"].replace("Z", "+00:00"))
+    return entry["created_at"] > after and (datetime.now(then.tzinfo) - then).total_seconds() < 300
+
+
+def plain_reason(fact: dict) -> str:
+    r = fact["reason"]
+    for needle, words in (("date differs", "The dates do not match."), ("time differs", "The times do not match."),
+                          ("number differs", "The numbers do not match."), ("link differs", "The links do not match."),
+                          ("name differs", "The names do not match."), ("direction", "The direction is reversed."),
+                          ("negated", "One says the opposite."), ("described differently", "Same person, described differently."),
+                          ("different person", "Same role, different person."), ("different choice", "A different choice on the same subject."),
+                          ("wording does not match", "Same subject, different words.")):
+        if needle in r:
+            return words
+    return r[:1].upper() + r[1:] + "."
+
+
+def source_line(fact: dict, ai: str) -> str:
+    """Make it plain that the confidence is the other AI's claim, not ours."""
+    sure = {"high": "says it is sure", "medium": "says it is fairly sure", "low": "says it is not sure"}[fact["confidence"]]
+    ev = fact["evidence"] or {}
+    kind = {"user_said": "you said it", "document": "a document", "conversation": "an earlier chat",
+            "inferred": "it worked this out itself"}.get(ev.get("type"))
+    if not kind:
+        return f"{ai} {sure} and gave no source."
+    detail = f' ("{ev["detail"]}")' if ev.get("detail") else ""
+    return f"{ai} {sure}. Source it gave: {kind}{detail}."
+
+
 def via_note(entry: dict) -> str:
     """Say something only when the channel does not match the claimed source."""
     via, source = entry["via"].lower(), entry["source"]
@@ -119,7 +163,8 @@ def origin(card: dict) -> str:
 
 env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(), trim_blocks=True,
                   lstrip_blocks=True)
-env.filters.update(linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
+env.filters.update(clock=clock, channel=channel, fresh=fresh, plain_reason=plain_reason, source_line=source_line,
+                   linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
 env.globals.update(KIND_LABEL=KIND_LABEL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
                    today=today, origin=origin)
 
@@ -136,11 +181,17 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         kind, _, text = unquote(flash).partition("|") if flash else ("", "", "")
         html = env.get_template(template).render(
             request=request, path=request.url.path, waiting=waiting, flash_kind=kind, flash=text,
-            all_projects=nb.projects(), data_dir=str(nb.dir), **data)
+            all_projects=nb.projects(), data_dir=str(nb.dir), is_demo=bool(seeded_at()), fresh_after=seeded_at(),
+            **data)
         response = HTMLResponse(html, status_code=status)
         if flash:
             response.delete_cookie("flash")
         return response
+
+    def seeded_at() -> str:
+        with nb.read() as conn:
+            row = conn.execute("SELECT value FROM meta WHERE key='demo_seeded_at'").fetchone()
+        return row["value"] if row else ""
 
     def go(url: str, message: str = "", kind: str = "ok") -> RedirectResponse:
         response = RedirectResponse(url, status_code=303)
@@ -177,6 +228,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         for p in projects:
             p["active"] = wf.active_for(p["id"])
             p["waiting"] = len(imp.queue(p["id"]))
+            wrote = [e["source"] for e in nb.entries(p["id"], include_done=True)]
+            p["writers"] = sorted(set(wrote), key=wrote.count, reverse=True)
         return render(request, "projects.html", projects=projects)
 
     def project_create(request, form):
@@ -270,15 +323,20 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
             r = imp.run(pasted, project=text(form, "project") or None)
         except NotebookError as exc:
             return import_form(request, form, str(exc), pasted[:20000], 400)
-        message = f"{r['facts']} facts checked. {r['waiting']} need your review, {r['duplicate']} were already known."
+        message = f"{r['facts']} claims checked. {r['waiting']} need your decision, {r['duplicate']} already known."
         if r["name_mismatch"]:
             message += f" Note: the export says it is about '{r['name_mismatch']}'."
         return go(f"/imports/{r['import_id']}", message)
 
     def import_page(request, form):
         info = imp.get(request.path_params["id"])
-        return render(request, "import_detail.html", info=info, facts=imp.facts(info["id"]),
-                      counts=imp.counts(info["id"]), p=nb.project(info["project_id"]))
+        facts = imp.facts(info["id"])
+        tally = {"conflict": 0, "check": 0, "clean": 0, "known": 0, "decided": 0}
+        for f in facts:  # parts that add up to the whole
+            key = "decided" if f["action"] else {"duplicate": "known", "conflict": "conflict"}.get(
+                f["classification"], "clean" if f["clean"] else "check")
+            tally[key] += 1
+        return render(request, "import_detail.html", info=info, facts=facts, tally=tally, p=nb.project(info["project_id"]))
 
     def review_page(request, form):
         project = request.query_params.get("project")
@@ -401,7 +459,13 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
                       names={p["id"]: p["name"] for p in nb.projects()})
 
     def connect_page(request, form):
-        return render(request, "connect.html", root=str(ROOT), port=request.url.port or 8765)
+        with nb.read() as conn:
+            rows = conn.execute("SELECT via, MAX(created_at) AS at FROM entries WHERE via NOT IN ('app','cli','seed','import') AND created_at > ? "
+                                "GROUP BY via ORDER BY at DESC", (seeded_at(),)).fetchall()
+        names = {"claude-code": "Claude Code", "codex-mcp-client": "Codex"}
+        seen = [{"name": names.get(r["via"], r["via"]), "at": r["at"]} for r in rows]
+        custom = nb.dir.resolve() != Path("~/.project-notebook").expanduser().resolve()
+        return render(request, "connect.html", root=str(ROOT), port=request.url.port or 8765, seen=seen, custom_dir=custom)
 
     def not_found(request, exc):
         return render(request, "error.html", 404, message="There is nothing at this address.")

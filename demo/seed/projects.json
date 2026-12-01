@@ -60,7 +60,7 @@
    {
     "kind": "summary",
     "source": "user",
-    "text": "A user-owned project notebook, exposed as an MCP server, that any AI can read from and update. It is fed by verified exports from the AIs you already use, and it stores how you work as well as what the project is."
+    "text": "A user-owned project notebook, exposed as an MCP server, that any AI can read from and update. It takes in what your other AIs know, once you have checked it, and it stores how you work as well as what the project is."
    },
    {
     "kind": "goal",

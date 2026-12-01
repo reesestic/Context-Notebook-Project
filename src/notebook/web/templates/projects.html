@@ -1,29 +1,25 @@
 {% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
 {% block title %}Projects{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Projects</h1><p class="lede">What you are working on, in one place that every AI can read. The files are yours: <code>{{ data_dir }}</code></p></div></div>
+<div class="head"><div><h1>Projects</h1><p class="lede">What you are working on, in one place every AI can read. It is a folder <a href="/connect">on this computer</a>, and it is yours.</p></div>{% if projects %}<a class="btn" href="#new">Start a project</a>{% endif %}</div>
 {% if projects %}
-<div class="grid">
+<div class="grid two">
 {% for p in projects %}
   <a class="card panel" href="/p/{{ p.id }}">
     <h2>{{ p.name }}</h2>
-    {% if p.status %}<p class="now">{{ p.status }}</p>{% elif p.summary %}<p>{{ p.summary }}</p>{% endif %}
-    <div class="foot">
-      {% if p.next_deadline %}<span class="due">Next deadline {{ p.next_deadline|until }}</span>{% endif %}
-      {% if p.waiting %}<span class="due">{{ p.waiting }} to review</span>{% endif %}
-      <span>{{ p.entry_count }} entries</span>
-      {% if p.active %}<span>{{ p.active|length }} workflow{{ 's' if p.active|length > 1 }} on</span>{% endif %}
-      <span>Updated {{ p.updated_at|ago }}</span>
-    </div>
+    {% if p.next_deadline %}<div class="next">{{ p.next_deadline|day }} <span>{{ p.next_deadline|until }}</span></div>{% endif %}
+    <p>{{ p.status or p.summary or '' }}</p>
+    <div class="foot">{% for s in p.writers %}{{ parts.chip(s) }}{% endfor %}<span>{{ p.entry_count }} entries</span>{% if p.active %}<span>{{ p.active|length }} workflow{{ 's' if p.active|length > 1 }} on</span>{% endif %}{% if p.waiting %}<span class="due">{{ p.waiting }} to review</span>{% endif %}</div>
   </a>
 {% endfor %}
 </div>
 {% else %}
-<div class="empty"><h2>No projects yet</h2><p>Start one below, or <a href="/connect">connect an AI</a> and ask it to create one for you.</p></div>
+<p class="lede">No projects yet. Start one here, or <a href="/connect">connect an AI</a> and ask it to create one for you.</p>
 {% endif %}
-<details class="add mt" {% if not projects %}open{% endif %}>
-  <summary>Start a project</summary>
-  <form class="panel pad fields" method="post" action="/projects">
+<details class="add mt" id="new" {% if not projects %}open{% endif %}>
+  <summary hidden>Start a project</summary>
+  <form class="panel pad fields mt" method="post" action="/projects">
     <label>Name<input name="name" required maxlength="120"></label>
     <label>What is it, in a paragraph<textarea name="summary" maxlength="4000"></textarea></label>
     <div class="actions"><button class="primary">Create project</button></div>

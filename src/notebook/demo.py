@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 from . import seeds
-from .store import Notebook, slugify
+from .store import Notebook, now, slugify
 from .workflows import Workflows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +36,8 @@ def reset(target: Path | None = None) -> str:
             count += 1
         for wid in project["workflows_on"]:
             wf.activate(pid, wid, True, source="user", via="seed")
+    with nb.tx() as conn:  # lets the app tell the starting data from what happens on stage
+        conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('demo_seeded_at', ?)", (now(),))
     from .mirror import sync_all
 
     sync_all(nb)

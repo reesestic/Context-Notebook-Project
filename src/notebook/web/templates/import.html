@@ -2,17 +2,19 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Import{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Import from an AI</h1><p class="lede">Ask an AI what it knows about a project, then paste its answer. Each fact is checked against your notebook, and you decide what goes in.</p></div></div>
+<div class="head"><div><h1>Import from an AI</h1><p class="lede">For AIs that cannot connect, like ChatGPT or Gemini. Each claim is checked against your notebook, and you decide what goes in.</p></div></div>
 {% if error %}<div class="flash error" role="alert">{{ error }}</div><div class="mt"></div>{% endif %}
-<div class="cols"><div>
-  <form class="panel pad fields" method="post" action="/import" enctype="multipart/form-data">
-    <label>Project<select name="project"><option value="">Use the name in the export</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
-    <label>The AI's answer<textarea class="code" name="json" placeholder='{ "schema_version": "1.0", "ai": "chatgpt", "project": "...", "facts": [ ... ] }' spellcheck="false">{{ pasted }}</textarea></label>
-    <label>Or a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
-    <div class="actions"><button class="primary">Check it</button><span class="muted small">Nothing is added yet.</span></div>
-  </form>
-</div><aside class="side">
-  <section class="sec"><header><h2>Prompts to paste</h2></header>
-  {% for name, body in prompts.items() %}<details class="add"><summary>{{ {'chatgpt': 'ChatGPT', 'claude': 'Claude', 'gemini': 'Gemini'}.get(name, name) }}</summary>{{ parts.copybox('prompt-' ~ name, body) }}</details>{% else %}<p class="muted small">No prompts found.</p>{% endfor %}</section>
-</aside></div>
+<section class="sec"><h2 class="stepname"><span>1</span> Copy a prompt and send it to the AI</h2>
+<div class="prompts">{% for name, body in prompts.items() %}<details class="fold panel"><summary>{{ {'chatgpt': 'Prompt for ChatGPT', 'claude': 'Prompt for Claude', 'gemini': 'Prompt for Gemini'}.get(name, name) }}</summary>{{ parts.copybox('prompt-' ~ name, body) }}</details>{% else %}<p class="muted">No prompts found.</p>{% endfor %}</div></section>
+<form class="sec" method="post" action="/import" enctype="multipart/form-data">
+  <h2 class="stepname"><span>2</span> Paste the answer</h2>
+  <div class="panel pad fields">
+    <label>The AI's answer<textarea class="code" name="json" placeholder="Paste what the AI replied" spellcheck="false">{{ pasted }}</textarea></label>
+    <div class="row">
+      <label>Project<select name="project"><option value="">Use the name in the answer</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+      <label>Or choose a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
+    </div>
+  </div>
+  <h2 class="stepname mt"><span>3</span> <button class="primary">Check it</button></h2>
+</form>
 {% endblock %}

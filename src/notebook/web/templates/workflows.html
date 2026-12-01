@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Workflows{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Workflows</h1><p class="lede">Ways of working you can switch on for a project. Once on, every connected AI gets the steps.</p></div><a class="btn" href="/workflows/new">Write one</a></div>
-{% if pending %}<div class="notice">{{ pending|length }} draft{{ 's' if pending|length > 1 }} waiting for your approval. <a href="/review">Review</a></div>{% endif %}
-<form class="row sec" action="/workflows"><label><span class="sr">Filter</span><input name="q" value="{{ q }}" placeholder="Filter by word or tag"></label><label class="fit"><span class="sr">Type</span><select name="type"><option value="">All types</option>{% for t, l in [('research', 'From research'), ('learned', 'Learned from your projects'), ('user', 'Written by you')] %}<option value="{{ t }}" {% if kind == t %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label><button>Filter</button></form>
-{% if cards %}<div class="grid">{% for c in cards %}
+<div class="head"><div><h1>Workflows</h1><p class="lede">Ways of working you can switch on for a project. Once on, every connected AI gets the steps.</p></div><div class="actions"><a class="btn" href="#from-url" data-open="from-url">Draft from a web page</a><a class="btn" href="/workflows/new">Write one</a></div></div>
+{% if pending %}<div class="notice slim"><span><b>{{ pending|length }} draft{{ 's' if pending|length > 1 }} waiting for you.</b> <a href="/review">Review</a></span></div>{% endif %}
+{% if total > 12 or q or kind %}<form class="row sec" action="/workflows"><label><span class="sr">Filter</span><input name="q" value="{{ q }}" placeholder="Filter by word or tag"></label><label class="fit"><span class="sr">Type</span><select name="type"><option value="">All types</option>{% for t, l in [('research', 'From research'), ('learned', 'Learned from your projects'), ('user', 'Written by you')] %}<option value="{{ t }}" {% if kind == t %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label><button>Filter</button></form>{% endif %}
+{% if cards %}<div class="grid">{% for c in cards|sort(attribute='projects', reverse=True) %}
 <a class="card panel" href="/w/{{ c.workflow_id }}"><h2>{{ c.name }}</h2><p>{{ c.purpose }}</p>
-<div class="foot"><span class="tag {{ c.source_type }}">{{ origin(c) }}</span><span>{{ c.steps|length }} steps</span>{% if c.versions|length > 1 %}<span>v{{ c.version }} of {{ c.versions|length }}</span>{% endif %}{% if c.projects %}<span class="now">On for {{ c.projects|length }} project{{ 's' if c.projects|length > 1 }}</span>{% endif %}</div></a>
+<div class="foot">{% if c.projects %}<span class="label ok">On for {{ c.projects|length }} project{{ 's' if c.projects|length > 1 }}</span>{% endif %}<span class="label dim">{{ origin(c) }}</span><span>{{ c.steps|length }} steps</span>{% if c.versions|length > 1 %}<span>version {{ c.version }} of {{ c.versions|length }}</span>{% endif %}</div></a>
 {% endfor %}</div>{% else %}<div class="empty"><h2>No workflows match</h2><p>{% if total %}<a href="/workflows">Clear the filter</a>{% else %}Run <code>uv run notebook seed</code> to add the research library, or write your own.{% endif %}</p></div>{% endif %}
-<details class="add mt"><summary>Draft one from a web page</summary>
-<form class="panel pad fields" method="post" action="/workflows/from-url"><label>Address<input name="url" type="url" placeholder="https://" required></label><div class="actions"><button class="primary">Fetch and draft</button><span class="muted small">The draft waits for your approval, with a link to the page.</span></div></form></details>
+<details class="add mt" id="from-url"><summary hidden>Draft from a web page</summary>
+<form class="panel pad fields mt" method="post" action="/workflows/from-url"><label>Address<input name="url" type="url" placeholder="https://" required></label><div class="actions"><button class="primary">Fetch and draft</button><span class="muted small">The draft waits for you, with a link to the page.</span></div></form></details>
 {% endblock %}

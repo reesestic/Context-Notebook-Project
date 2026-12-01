@@ -77,14 +77,16 @@ with sync_playwright() as p:
             page.goto(blank + path)
             page.screenshot(path=out / f"{name}-{theme}.png")
         ctx.close()
-    ctx = browser.new_context(viewport={"width": 390, "height": 800})
-    page = ctx.new_page()
-    for name in ("01-projects", "02-project", "07-review", "12-tweak"):
-        page.goto(main + PAGES[name])
-        wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-        if wide > 0:
-            problems.append(f"{name} phone: {wide}px too wide")
-        page.screenshot(path=out / f"{name}-phone.png", full_page=True)
+    for label, width in (("phone", 390), ("half", 760), ("960", 960)):  # half: side by side with a terminal
+        ctx = browser.new_context(viewport={"width": width, "height": 800})
+        page = ctx.new_page()
+        for name, path in PAGES.items():
+            page.goto(main + path)
+            wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            if wide > 0:
+                problems.append(f"{name} {label}: {wide}px too wide")
+            if name in ("01-projects", "02-project", "06-import-result", "10-proposal", "12-tweak") and label != "960":
+                page.screenshot(path=out / f"{name}-{label}.png", full_page=True)
     browser.close()
 print(f"{len(list(out.glob('*.png')))} screenshots in {out}")
 print("problems:", problems or "none")

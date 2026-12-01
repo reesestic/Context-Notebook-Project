@@ -51,12 +51,12 @@ def phase_of(entry: dict) -> str | None:
         return "learn"
     text = entry["text"].lower()
     hits = []
-    for name, pattern, _, _ in PHASES:
+    for rank, (name, pattern, _, _) in enumerate(PHASES):
         m = re.search(pattern, text)
         if m:
-            hits.append((m.start(), name))
+            hits.append((m.start(), rank, name))
     if hits:
-        return min(hits)[1]  # the first signal in the sentence names the work
+        return min(hits)[2]  # the first signal in the sentence names the work
     return "build" if WEAK_BUILD.search(text) else None
 
 

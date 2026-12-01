@@ -19,7 +19,7 @@ def worked(nb, project):
 def test_steps_follow_first_occurrence_and_mark_loops(nb, worked):
     d = propose.propose(nb, worked)
     steps = [s["do"] for s in d["card"]["steps"]]
-    assert steps[0].startswith("Read the requirements") or steps[0].startswith("Research")
+    assert steps[0].startswith("Read the requirements") and steps[1].startswith("Research")
     joined = " | ".join(steps)
     assert joined.index("Write a plan") < joined.index("Decide") < joined.index("Build one") < joined.index("Test it")
     assert "Build one item at a time (you came back to this 2 times)" in joined

@@ -11,7 +11,7 @@
 </head>
 <body>
 <div class="top"><div class="in">
-  <a class="brand" href="/">Project Notebook</a>
+  <a class="brand" href="/">Project Notebook</a>{% if is_demo %}<span class="label dim">Demo data</span>{% endif %}
   <nav class="nav" aria-label="Main">
     <a href="/" {% if path == "/" or path.startswith("/p/") or path.startswith("/e/") %}aria-current="page"{% endif %}>Projects</a>
     <a href="/review" {% if path.startswith("/review") %}aria-current="page"{% endif %}>Review{% if waiting %} <span class="count">{{ waiting }}</span>{% endif %}</a>
