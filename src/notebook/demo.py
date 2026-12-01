@@ -41,4 +41,8 @@ def reset(target: Path | None = None) -> str:
     from .mirror import sync_all
 
     sync_all(nb)
+    if target == DATA:  # lets `claude --mcp-config` work from any folder on stage
+        server = {"command": "uv", "args": ["run", "--quiet", "--directory", str(ROOT), "notebook-mcp"],
+                  "env": {"PROJECT_NOTEBOOK_DIR": str(DATA)}}
+        (DATA / "mcp.json").write_text(json.dumps({"mcpServers": {"project-notebook": server}}, indent=2), encoding="utf-8")
     return f"demo data reset in {target}: {len(nb.projects())} projects, {count} entries, {len(wf.list())} workflows"

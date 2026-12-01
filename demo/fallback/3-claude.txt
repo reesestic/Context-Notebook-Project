@@ -1,0 +1,7 @@
+1. **What it is:** A project notebook you own, exposed as an MCP server, that any AI can read and update. It holds checked facts from your other AIs and how you work.
+2. **Next deadline:** Final presentation, Dec 3 at 2:00 PM: 8 minutes plus 5 of Q&A, with a live demo.
+3. **Latest decision (before today's addition below):** Every write goes through one store with short transactions, because two AIs and the web app write to the same file at once. It's listed first of three dated Nov 30.
+4. **Open:** Who answers evaluation questions in Q&A, and which part of the demo needs a recorded fallback if the Wi-Fi drops?
+5. **Workflow:** "One feature per session": read the progress file and git log, run an end-to-end check, do one feature, test it as a user would, then commit and update progress.
+
+**Recorded:** "Show the AGENTS.md baseline on a slide", because people will ask about it. It's saved as your decision, dated Nov 30 (`e_253599af`).

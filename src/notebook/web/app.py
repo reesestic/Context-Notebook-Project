@@ -150,7 +150,7 @@ def via_note(entry: dict) -> str:
     if via == "import":
         return "from an import"
     if source == "user" and via not in ("app", "cli", "seed"):
-        return f"written by {entry['via']}, says you said it"
+        return channel(entry)
     return ""
 
 

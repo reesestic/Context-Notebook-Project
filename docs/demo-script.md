@@ -11,16 +11,26 @@ cd ~/Desktop/School/CS596/"Final Project"/project-notebook
 ```
 
 ```bash
-export PROJECT_NOTEBOOK_DIR="$PWD/demo/data"
-```
-
-```bash
 uv run notebook demo
 ```
 
-Leave that running. It resets the data and serves http://127.0.0.1:8765. Open that page. In a second terminal, run the same `cd` and `export`, then start `claude` once and approve the `project-notebook` server when it asks (first time only), then quit it. To reset at any point, from any terminal: `scripts/demo_reset.sh`.
+Leave that running. It resets the data and serves http://127.0.0.1:8765. Open that page in light mode. Then open a second terminal for the stage and run these three:
 
-`codex` needs `-m gpt-6-sol`. The default in your config is refused by this CLI version (`docs/evidence/real-clients.md`).
+```bash
+export NB="$HOME/Desktop/School/CS596/Final Project/project-notebook"
+```
+
+```bash
+export PROJECT_NOTEBOOK_DIR="$NB/demo/data"
+```
+
+```bash
+cd "$(mktemp -d)"
+```
+
+The last one puts you in an empty folder, so neither AI can read our repo. Everything they know comes from the notebook. To reset at any point: `"$NB/scripts/demo_reset.sh"`, then reload the page.
+
+`codex` needs `-m gpt-6-sol`. The default in `~/.codex/config.toml` is refused by this CLI version (`docs/evidence/real-clients.md`). Quit and reopen Codex if it was running before the config entry was added.
 
 ## 1. The problem (20 s, no clicks)
 
@@ -42,20 +52,20 @@ Fallback: `demo/fallback/2-import.png`.
 Show **How to work on this** on the project page: One feature per session is on. Then in the terminal:
 
 ```bash
-claude -p "Load my CS 598 Final Project notebook. In five short lines: what it is, the next deadline, the latest decision and why, what is open, and which workflow you should follow. Then record the decision 'Show the AGENTS.md baseline on a slide' because people will ask about it." --allowedTools "mcp__project-notebook__*"
+claude -p "Load my CS 598 Final Project notebook. In five short lines: what it is, the next deadline, the latest decision and why, what is open, and which workflow to follow. Then record my decision 'Show the AGENTS.md baseline on a slide' because people will ask about it." --mcp-config "$NB/demo/data/mcp.json" --strict-mcp-config --allowedTools "mcp__project-notebook__*"
 ```
 
-Refresh the project page: the new decision is highlighted, tagged Claude.
+Refresh the project page. The new decision is highlighted, tagged **You, through Claude Code**. "I decided it, Claude wrote it down, and the notebook shows both."
 
 Fallback: `demo/fallback/3-claude.txt`.
 
 ## 4. Codex continues, no re-explaining (50 s)
 
 ```bash
-codex exec -m gpt-6-sol --skip-git-repo-check "What did we just decide on my CS 598 Final Project, and why? Then mark a status: Claude's decision is confirmed, slide goes in next."
+codex exec -m gpt-6-sol --skip-git-repo-check "What did I just decide on my CS 598 Final Project, and why? Check my project notebook. Then set its status to: baseline slide goes in next."
 ```
 
-Say nothing about the project to Codex. Refresh: the status is now tagged Codex.
+Say nothing about the project to Codex. Refresh: the status changed, through Codex. Both steps took about 10 s in rehearsal from an empty folder (19 s for Codex inside the repo, where it searched our files). Talk over it: "Codex has never seen this project."
 
 Fallback: `demo/fallback/4-codex.txt`.
 

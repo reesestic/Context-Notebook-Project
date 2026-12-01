@@ -152,3 +152,8 @@ def test_big_project_renders(web, nb, project):
     for path in (f"/p/{project}", f"/p/{project}/timeline", f"/p/{project}/brief", "/"):
         r = web.get(path)
         assert r.status_code == 200 and r.elapsed.total_seconds() < 3, path
+
+
+def test_claimed_user_text_shows_which_ai_wrote_it(web, nb, project):
+    nb.record_decision(project, "Ship it", "ready", source="user", via="codex-mcp-client")
+    assert "through Codex" in web.get(f"/p/{project}").text

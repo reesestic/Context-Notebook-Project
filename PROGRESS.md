@@ -22,3 +22,9 @@
 - Held-out import set 2 (headline): 32/48 labels, 10/14 conflicts, 9/9 invented facts held for review.
 - UI review by a subagent is in `docs/reviews/ui-review-1.md`. Most findings are fixed in `b83ea67`; not counted one by one.
 - Frozen until the eval is done: `context.py`, `store.py`, `workflows.py`, `imports.py`, `mcp_server.py`.
+
+## 10:40 PM ET
+- Eval finished, 30 of 30 invocations. `eval/results.md`. Short version: the notebook ties AGENTS.md on one tidy handoff and costs more; workflows load in both tools (5/5 against 1/5); Codex ignored a connected notebook once in five planned runs, so `notebook link` was added.
+- Demo rehearsed for real: browser half with `scripts/rehearse.py`, CLI half with `claude -p` (10 s) and `codex exec` (11 s) from an empty folder.
+- Extra model sessions outside the eval: 2 smoke tests, 4 for demo rehearsal.
+- Next: fresh-clone check, polish, robustness, morning report.
