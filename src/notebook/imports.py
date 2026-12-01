@@ -1,0 +1,502 @@
+"""Verified imports.
+
+An export from another AI is a list of claims. This module sorts them for review:
+  duplicate  the notebook already says this. Linked as corroboration, nothing added.
+  conflict   the notebook says something that does not agree.
+  new        the notebook says nothing about it.
+Any claim can also carry flags (no evidence, low confidence, a specific we cannot
+trace). Flags and conflicts have to be decided one by one. Nothing is written to
+the notebook until the user accepts it.
+
+Sorting is deterministic: no model, no network, same answer every time. It leans
+toward calling something a conflict, because a false conflict costs one click and
+a missed one puts a contradiction in front of every AI.
+"""
+
+from __future__ import annotations
+
+import functools
+import hashlib
+import json
+import re
+from datetime import date as Date
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+
+from .store import SINGLETONS, Notebook, NotebookError, clean_date, clean_text, new_id, now
+
+SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "export.v1.json"
+MAX_BYTES = 1_000_000
+ACTIONS = ("accept", "use_import", "keep_notebook", "keep_both", "reject")
+
+STOP = set(
+    "a an the and or of to in on at by for from with is are was were be been being as it its this that "
+    "these those will would shall should can could may might has have had do does did we our us i my you "
+    "your they their he she his her who which what when where there here also so than then into over per "
+    "about up out if but just very more most any all each".split())
+NEGATION = {"not", "no", "never", "without", "cannot", "won't", "don't", "isn't", "aren't", "instead",
+            "no longer", "dropped", "cancelled", "canceled", "against", "rejected", "avoid"}
+WORD_NUM = {w: n for n, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+    "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100, "dozen": 12}
+MONTHS = {m: i for i, names in enumerate(
+    ["january jan", "february feb", "march mar", "april apr", "may", "june jun", "july jul", "august aug",
+     "september sept sep", "october oct", "november nov", "december dec"], 1) for m in names.split()}
+_M = "|".join(sorted(MONTHS, key=len, reverse=True))
+DATE_RES = [
+    (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2})?"), lambda m: (int(m[1]), int(m[2]), int(m[3]))),
+    (re.compile(rf"\b({_M})\.? (\d{{1,2}})(?:st|nd|rd|th)?(?:,? (\d{{4}}))?\b", re.I),
+     lambda m: (int(m[3]) if m[3] else None, MONTHS[m[1].lower()], int(m[2]))),
+    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?(?: of)? ({_M})\.?(?:,? (\d{{4}}))?\b", re.I),
+     lambda m: (int(m[3]) if m[3] else None, MONTHS[m[2].lower()], int(m[1]))),
+    (re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b"),
+     lambda m: (int(m[3]) if m[3] else None, int(m[1]), int(m[2]))),
+]
+TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?", re.I)
+URL_RE = re.compile(r"https?://[^\s)>\]]+", re.I)
+NUM_RE = re.compile(r"(?<![\w.])\$?(\d[\d,]*(?:\.\d+)?)\s*(%|k\b|K\b)?")
+NAME_RE = re.compile(r"\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)+\b")
+TITLE_WORDS = set("The A An Our We Use Uses Add Keep This That It They Project Team".split())
+
+
+# -- reading what was pasted ------------------------------------------------
+
+
+@functools.lru_cache
+def schema() -> dict:
+    return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+
+
+def parse(raw: Any) -> dict:
+    """Accept a dict or pasted text, including a fenced block with chat around it."""
+    if isinstance(raw, dict):
+        data = raw
+        if len(json.dumps(raw)) > MAX_BYTES:
+            raise NotebookError("the export is larger than 1 MB.")
+    else:
+        if not isinstance(raw, str) or not raw.strip():
+            raise NotebookError("paste the JSON the AI gave you.")
+        if len(raw.encode()) > MAX_BYTES:
+            raise NotebookError("the export is larger than 1 MB.")
+        start, end = raw.find("{"), raw.rfind("}")
+        if start < 0 or end <= start:
+            raise NotebookError("no JSON object found. Paste the whole reply, from { to }.")
+        try:
+            data = json.loads(raw[start : end + 1])
+        except json.JSONDecodeError as exc:
+            raise NotebookError(
+                f"the JSON is broken at line {exc.lineno}, column {exc.colno}: {exc.msg}. "
+                "Ask the AI to output it again.") from exc
+        except RecursionError as exc:
+            raise NotebookError("the JSON is nested too deeply.") from exc
+    try:
+        errors = sorted(jsonschema.Draft202012Validator(schema()).iter_errors(data),
+                        key=lambda e: [str(p) for p in e.absolute_path])
+    except RecursionError as exc:
+        raise NotebookError("the JSON is nested too deeply.") from exc
+    if errors:
+        shown = []
+        for e in errors[:3]:
+            where = "/".join(str(p) for p in e.absolute_path) or "top level"
+            shown.append(f"{where}: {e.message[:160]}")
+        more = f" ({len(errors) - 3} more problems)" if len(errors) > 3 else ""
+        raise NotebookError("this does not match export schema 1.0. " + "; ".join(shown) + more)
+    return data
+
+
+# -- comparing two statements -------------------------------------------------
+
+
+def _stem(word: str) -> str:
+    for suffix in ("ations", "ation", "ingly", "ings", "ing", "edly", "ies", "ied", "ed", "es", "s", "ly"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            word = word[: -len(suffix)]
+            return word + "y" if suffix in ("ies", "ied") else word
+    return word
+
+
+def dates_in(text: str) -> set[tuple]:
+    found = set()
+    for pattern, build in DATE_RES:
+        for m in pattern.finditer(text):
+            y, mo, d = build(m)
+            if 1 <= mo <= 12 and 1 <= d <= 31:
+                found.add((y, mo, d))
+    return found
+
+
+def times_in(text: str) -> set[tuple]:
+    out = set()
+    for h, m, ap in TIME_RE.findall(text):
+        out.add(((int(h) % 12) + (12 if ap.lower() == "p" else 0), int(m or 0)))
+    for h, m in re.findall(r"\d{4}-\d{2}-\d{2}[T ](\d{2}):(\d{2})", text):
+        out.add((int(h), int(m)))
+    return out
+
+
+def _strip_dates(text: str) -> str:
+    for pattern, _ in DATE_RES:
+        text = pattern.sub(" ", text)
+    return TIME_RE.sub(" ", text)
+
+
+def numbers_in(text: str) -> set[float]:
+    text = _strip_dates(URL_RE.sub(" ", text))
+    out = set()
+    for num, unit in NUM_RE.findall(text):
+        value = float(num.replace(",", "")) * (1000 if unit in ("k", "K") else 1)
+        out.add(value)
+    for word in re.findall(r"[a-z]+", text.lower()):
+        if word in WORD_NUM and word != "one":
+            out.add(float(WORD_NUM[word]))
+    return out
+
+
+def words_in(text: str) -> set[str]:
+    text = _strip_dates(URL_RE.sub(" ", text)).lower().replace("’", "'")
+    words = re.findall(r"[a-z][a-z'+#-]*", text)
+    return {_stem(w.strip("'-")) for w in words if w not in STOP and w not in WORD_NUM and len(w) > 1} - {""}
+
+
+def negated(text: str) -> bool:
+    low = " " + re.sub(r"[^a-z']+", " ", text.lower().replace("’", "'")) + " "
+    return any(f" {w} " in low for w in NEGATION)
+
+
+def urls_in(text: str) -> set[str]:
+    return {u.rstrip(".,/").lower() for u in URL_RE.findall(text)}
+
+
+def names_in(text: str) -> set[str]:
+    out = set()
+    for name in NAME_RE.findall(text):
+        parts = [p for p in re.split(r"[ -]", name) if p not in TITLE_WORDS]
+        if len(parts) >= 2:
+            out.add(" ".join(parts).lower())
+    return out
+
+
+def _same_date(a: set[tuple], b: set[tuple]) -> bool:
+    return any(x[1:] == y[1:] and (None in (x[0], y[0]) or x[0] == y[0]) for x in a for y in b)
+
+
+class Statement:
+    """One entry or one imported fact, with everything we compare already pulled out."""
+
+    def __init__(self, row: dict):
+        self.row = row
+        self.kind = row["kind"]
+        self.text = row["text"]
+        full = " ".join(filter(None, (row.get("date"), row["text"])))
+        self.key = " ".join(sorted(words_in(row["key"]))) if row.get("key") else ""
+        self.words = words_in(row["text"])
+        self.dates = dates_in(full)
+        self.times = times_in(full)
+        self.numbers = numbers_in(row["text"])
+        self.urls = urls_in(row["text"])
+        self.names = names_in(row["text"])
+        self.neg = negated(row["text"])
+
+
+def similarity(a: Statement, b: Statement) -> float:
+    if not a.words or not b.words:
+        return 1.0 if a.text.strip().lower() == b.text.strip().lower() else 0.0
+    shared = len(a.words & b.words)
+    jaccard = shared / len(a.words | b.words)
+    contain = shared / min(len(a.words), len(b.words))
+    if min(len(a.words), len(b.words)) < 3:
+        contain = jaccard  # a two-word entry is contained in almost anything
+    order = SequenceMatcher(None, a.text.lower(), b.text.lower()).ratio()
+    return round(max(0.5 * jaccard + 0.5 * contain, order if order > 0.8 else 0.0), 3)
+
+
+def disagreements(a: Statement, b: Statement) -> list[str]:
+    """Values both sides state, and state differently."""
+    out = []
+    if a.dates and b.dates and not _same_date(a.dates, b.dates):
+        out.append("the date differs")
+    elif a.times and b.times and not (a.times & b.times):
+        out.append("the time differs")
+    if a.numbers and b.numbers and not (a.numbers & b.numbers):
+        out.append("the number differs")
+    if a.urls and b.urls and not (a.urls & b.urls):
+        out.append("the link differs")
+    if a.neg != b.neg:
+        out.append("one of them is negated")
+    return out
+
+
+def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
+    """(classification or None, strength, reason) for one fact against one entry."""
+    sim = similarity(fact, entry)
+    diffs = disagreements(fact, entry)
+    same_kind = fact.kind == entry.kind
+    same_key = bool(fact.key) and fact.key == entry.key
+
+    if fact.urls and fact.urls & entry.urls:
+        return "duplicate", max(sim, 0.9), "same link"
+    if same_key:
+        if diffs:
+            return "conflict", 0.95, f"same key '{fact.row['key']}', but {' and '.join(diffs)}"
+        if sim >= 0.45 or (fact.dates and _same_date(fact.dates, entry.dates)):
+            return "duplicate", 0.95, f"same key '{fact.row['key']}' and same value"
+        return "conflict", 0.9, f"same key '{fact.row['key']}', but the wording does not match"
+    if same_kind and fact.kind in SINGLETONS:
+        if sim >= 0.5 and not diffs:
+            return "duplicate", 0.9, f"says the same as the current {fact.kind}"
+        return "conflict", 0.6, f"the notebook already has a different {fact.kind}"
+
+    if same_kind and fact.kind == "person":
+        shared = fact.names & entry.names
+        if shared:
+            if sim >= 0.7 and not diffs:
+                return "duplicate", sim, "same person, same role"
+            return "conflict", max(sim, 0.7), "same person, described differently"
+        rest = (fact.words & entry.words) - set(" ".join(fact.names | entry.names).split())
+        if fact.names and entry.names and len(rest) >= 2 and sim >= 0.3:
+            return "conflict", 0.6, "same role, different person"
+        return None, sim, ""
+
+    if sim >= 0.7 and not diffs:
+        only_a, only_b = fact.words - entry.words, entry.words - fact.words
+        if fact.kind == entry.kind == "decision" and only_a and only_b and sim < 0.85:
+            return "conflict", sim, "nearly the same decision, with a different choice"
+        return "duplicate", sim, "says the same thing"
+    if diffs and sim >= (0.45 if same_kind else 0.6):
+        return "conflict", sim, "same subject, but " + " and ".join(diffs)
+    if same_kind and fact.kind == "decision" and sim >= 0.45:
+        return "conflict", sim, "a different choice on the same subject"
+    if fact.dates and _same_date(fact.dates, entry.dates) and not diffs and sim >= 0.4 and same_kind:
+        return "duplicate", sim, "same subject and same date"
+    return None, sim, ""
+
+
+def evidence_flags(fact: dict, known: list[Statement]) -> list[str]:
+    """Why a claim deserves a look. These say 'check this', never 'this is false'."""
+    flags = []
+    ev = fact.get("evidence") or {}
+    etype, detail = ev.get("type"), (ev.get("detail") or "").strip()
+    if not ev:
+        flags.append("no evidence given")
+    elif etype in ("inferred", "unknown"):
+        flags.append(f"evidence is {etype}")
+    elif not detail:
+        flags.append("evidence has no detail")
+    if fact["confidence"] == "low":
+        flags.append("the AI has low confidence")
+    s = Statement(fact)
+    known_numbers = set().union(*(k.numbers for k in known)) if known else set()
+    known_urls = set().union(*(k.urls for k in known)) if known else set()
+    known_text = " ".join(k.text.lower() for k in known)
+    if s.numbers - known_numbers:
+        flags.append("a number the notebook has not seen")
+    if s.urls - known_urls:
+        flags.append("a link the notebook has not seen")
+    if any(n not in known_text for n in s.names):
+        flags.append("a name the notebook has not seen")
+    return flags
+
+
+STRONG_FLAGS = ("no evidence", "evidence is", "evidence has no detail", "low confidence")
+
+
+def is_strong(flag: str) -> bool:
+    return any(s in flag for s in STRONG_FLAGS)
+
+
+def classify(fact: dict, entries: list[dict]) -> dict:
+    known = [Statement(e) for e in entries]
+    target = Statement(fact)
+    best = None
+    for k in known:
+        label, strength, reason = compare(target, k)
+        if not label:
+            continue
+        # an exact restatement beats a looser conflict; otherwise conflict wins ties
+        rank = (strength + (0.05 if label == "conflict" else 0), label == "conflict")
+        if best is None or rank > best[0]:
+            best = (rank, label, strength, reason, k.row)
+    out = {"flags": evidence_flags(fact, known), "classification": "new", "similarity": None,
+           "reason": "nothing in the notebook matches", "matched": None}
+    if best:
+        _, label, strength, reason, row = best
+        out.update(classification=label, similarity=strength, reason=reason, matched=row)
+    return out
+
+
+# -- the import itself --------------------------------------------------------
+
+
+class Imports:
+    def __init__(self, nb: Notebook):
+        self.nb = nb
+
+    def run(self, raw: Any, *, project: str | None = None, via: str = "app") -> dict:
+        data = parse(raw)
+        project_id = self.nb.resolve_project(project or data["project"])
+        canonical = json.dumps(data, sort_keys=True, ensure_ascii=False)
+        sha = hashlib.sha256(canonical.encode()).hexdigest()
+        entries = self.nb.entries(project_id, include_done=True)
+        import_id = new_id("i")
+        facts = []
+        for idx, raw_fact in enumerate(data["facts"]):
+            fact = {
+                "kind": raw_fact["kind"],
+                "text": clean_text(raw_fact["text"], f"fact {idx} text"),
+                "why": clean_text(raw_fact.get("why"), "why", required=False),
+                "key": clean_text(raw_fact.get("key"), "key", required=False, limit=80),
+                "date": clean_date(raw_fact.get("date")),
+                "confidence": raw_fact["confidence"],
+                "evidence": raw_fact.get("evidence"),
+            }
+            facts.append({**fact, **classify(fact, entries)})
+        with self.nb.tx() as conn:
+            seen = conn.execute("SELECT id, created_at FROM imports WHERE project_id=? AND sha256=?",
+                                (project_id, sha)).fetchone()
+            if seen:
+                raise NotebookError(f"this exact export was already imported as {seen['id']} "
+                                    f"on {seen['created_at'][:10]}.")
+            conn.execute("INSERT INTO imports VALUES (?,?,?,?,?,?,?,?)",
+                         (import_id, project_id, data["ai"], data["schema_version"],
+                          json.dumps(data, ensure_ascii=False), sha, via, now()))
+            for idx, f in enumerate(facts):
+                m = f["matched"] or {}
+                conn.execute(
+                    "INSERT INTO import_facts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (f"{import_id}-{idx}", import_id, idx, f["kind"], f["text"], f["why"], f["key"],
+                     f["date"], f["confidence"], json.dumps(f["evidence"]) if f["evidence"] else None,
+                     f["classification"], json.dumps(f["flags"]), m.get("entry_id"), m.get("version"),
+                     f["similarity"], f["reason"]))
+        self.nb.sync_mirror(project_id)
+        return {"import_id": import_id, "project": project_id, "ai": data["ai"],
+                "name_mismatch": data["project"] if project and not self._same_name(data["project"], project_id) else None,
+                **self.counts(import_id)}
+
+    def _same_name(self, name: str, project_id: str) -> bool:
+        try:
+            return self.nb.resolve_project(name) == project_id
+        except NotebookError:
+            return False
+
+    def imports(self, project: str | None = None) -> list[dict]:
+        sql, args = "SELECT * FROM imports", []
+        if project:
+            sql, args = sql + " WHERE project_id=?", [self.nb.resolve_project(project)]
+        with self.nb.read() as conn:
+            rows = [dict(r) for r in conn.execute(sql + " ORDER BY created_at DESC, id", args)]
+        return [{**r, **self.counts(r["id"])} for r in rows]
+
+    def get(self, import_id: str) -> dict:
+        with self.nb.read() as conn:
+            row = conn.execute("SELECT * FROM imports WHERE id=?", (import_id,)).fetchone()
+        if not row:
+            raise NotebookError(f"no import '{import_id}'.")
+        return dict(row)
+
+    def facts(self, import_id: str) -> list[dict]:
+        """Facts with their current state. Undecided ones are compared again with the notebook as
+        it is now, because accepting one fact can turn the next one into a duplicate or conflict."""
+        info = self.get(import_id)
+        with self.nb.read() as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM import_facts WHERE import_id=? ORDER BY idx", (import_id,))]
+            actions = {r["fact_id"]: dict(r) for r in conn.execute(
+                "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
+                "WHERE f.import_id=? ORDER BY a.row_id", (import_id,))}
+        live = self.nb.entries(info["project_id"], include_done=True)
+        out = []
+        for row in rows:
+            row["evidence"] = json.loads(row["evidence"]) if row["evidence"] else None
+            row["flags"] = json.loads(row["flags"])
+            row["first_classification"] = row["classification"]
+            row["action"] = actions.get(row["id"])
+            row["project_id"], row["ai"] = info["project_id"], info["ai"]
+            row["matched"] = None
+            if row["action"] is None:
+                row.update(classify(row, live))
+            elif row["matched_entry_id"]:
+                row["matched"] = next(
+                    (v for v in self.nb.entry_history(row["matched_entry_id"])
+                     if v["version"] == row["matched_version"]), None)
+            row["clean"] = row["classification"] == "new" and not row["flags"]
+            row["needs_review"] = row["action"] is None and row["classification"] != "duplicate"
+            out.append(row)
+        return out
+
+    def counts(self, import_id: str) -> dict:
+        facts = self.facts(import_id)
+        return {
+            "facts": len(facts),
+            "new": sum(f["classification"] == "new" for f in facts),
+            "duplicate": sum(f["classification"] == "duplicate" for f in facts),
+            "conflict": sum(f["classification"] == "conflict" for f in facts),
+            "flagged": sum(bool(f["flags"]) and f["classification"] != "duplicate" for f in facts),
+            "clean": sum(f["clean"] and f["action"] is None for f in facts),
+            "waiting": sum(f["needs_review"] for f in facts),
+        }
+
+    def queue(self, project: str | None = None) -> list[dict]:
+        order = {"conflict": 0, "new": 1}
+        rows = [f for i in self._ids(project) for f in self.facts(i) if f["needs_review"]]
+        return sorted(rows, key=lambda f: (order[f["classification"]], not f["flags"]))
+
+    def _ids(self, project: str | None) -> list[str]:
+        sql, args = "SELECT id FROM imports", []
+        if project:
+            sql, args = sql + " WHERE project_id=?", [self.nb.resolve_project(project)]
+        with self.nb.read() as conn:
+            return [r["id"] for r in conn.execute(sql + " ORDER BY created_at, id", args)]
+
+    def fact(self, fact_id: str) -> dict:
+        import_id = fact_id.rsplit("-", 1)[0]
+        for f in self.facts(import_id):
+            if f["id"] == fact_id:
+                return f
+        raise NotebookError(f"no imported fact '{fact_id}'.")
+
+    # -- user choices (not reachable over MCP) ------------------------------
+
+    def resolve(self, fact_id: str, action: str, *, text: str | None = None, date: str | None = None,
+                note: str | None = None, actor: str = "user") -> dict:
+        if action not in ACTIONS:
+            raise NotebookError(f"action must be one of: {', '.join(ACTIONS)}.")
+        fact = self.fact(fact_id)
+        if fact["action"]:
+            raise NotebookError(f"already decided: {fact['action']['action']}.")
+        if action in ("use_import", "keep_notebook") and not fact["matched"]:
+            raise NotebookError(f"'{action}' needs a matching notebook entry. Use accept or reject.")
+        if action == "accept" and fact["classification"] == "conflict":
+            raise NotebookError("this conflicts with the notebook. Choose use_import, keep_notebook or keep_both.")
+        source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
+        new_text = text if text and text.strip() else fact["text"]
+        new_date = date if date else fact["date"]
+        entry_id = None
+        if action in ("accept", "keep_both"):
+            entry_id = self.nb.add_entry(
+                fact["project_id"], fact["kind"], new_text, source=source, via="import",
+                why=fact["why"], key=fact["key"], date=new_date, import_id=fact["import_id"])["entry_id"]
+        elif action == "use_import":
+            entry_id = self.nb.edit_entry(
+                fact["matched"]["entry_id"], text=new_text, date=new_date, why=fact["why"], source=source,
+                via="import", import_id=fact["import_id"])["entry_id"]
+        elif action == "keep_notebook":
+            entry_id = fact["matched"]["entry_id"]
+        with self.nb.tx() as conn:
+            conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "
+                         "VALUES (?,?,?,?,?,?)", (fact_id, action, entry_id, actor, note, now()))
+        self.nb.sync_mirror(fact["project_id"])
+        return self.fact(fact_id)
+
+    def accept_clean(self, import_id: str) -> int:
+        """Accept every new, unflagged fact. Re-checks each one, since accepting one changes the next."""
+        done = 0
+        for fact_id in [f["id"] for f in self.facts(import_id) if f["clean"] and not f["action"]]:
+            fact = self.fact(fact_id)
+            if fact["clean"] and not fact["action"]:
+                self.resolve(fact_id, "accept")
+                done += 1
+        return done
