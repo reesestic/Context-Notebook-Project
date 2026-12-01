@@ -1,0 +1,47 @@
+{
+  "id": "plan-build-evaluate",
+  "name": "Planner, builder, separate evaluator",
+  "purpose": "Keep the one who builds from grading their own work.",
+  "when_to_use": "A build too big for one pass, where quality matters and can be checked against criteria.",
+  "tags": [
+    "build",
+    "review",
+    "multi-agent"
+  ],
+  "citation_title": "Harness design for long-running application development (Anthropic, 2026)",
+  "citation_url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+  "check_url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+  "steps": [
+    {
+      "do": "Planner: expand the short request into a full product spec. Stay on what, not how.",
+      "done_when": "The spec covers the whole request",
+      "done_when_from": "team",
+      "support": "expanded it into a full product spec"
+    },
+    {
+      "do": "Before each sprint, builder and evaluator agree on a sprint contract that says what done looks like.",
+      "done_when": "Both agreed before any code was written",
+      "done_when_from": "source",
+      "support": "negotiated a sprint contract"
+    },
+    {
+      "do": "Builder: build the sprint and write the handoff to a file.",
+      "done_when": "The evaluator can start from files alone",
+      "done_when_from": "source",
+      "support": "Communication was handled via files"
+    },
+    {
+      "do": "Evaluator: use the running app like a user would and grade it against the contract.",
+      "done_when": "Every criterion has a grade and a reason",
+      "done_when_from": "team",
+      "support": "click through the running application the way a user would"
+    },
+    {
+      "do": "If any criterion is below its threshold, the sprint fails. Send the feedback back and fix it.",
+      "done_when": "Every criterion is at or above its threshold",
+      "done_when_from": "source",
+      "support": "Each criterion had a hard threshold"
+    }
+  ],
+  "source_type": "research"
+}

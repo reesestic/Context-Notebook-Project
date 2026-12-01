@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "ai": "gemini",
+  "project": "Cedar Hollow Lantern Walk",
+  "exported_at": "2026-11-29T08:15:30",
+  "note": "SYNTHETIC TEST DATA. Fictional project, people, and organizations. Written in the style of a Gemini export for evaluation only.",
+  "facts": [
+    {
+      "kind": "decision",
+      "text": "Children younger than twelve pay nothing at any of the lantern-making sessions.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User requirement for the workshop sign-up page." }
+    },
+    {
+      "kind": "deadline",
+      "key": "volunteer deadline",
+      "text": "The last day to register as a volunteer is Friday, February 5th.",
+      "confidence": "high",
+      "evidence": { "type": "conversation", "detail": "Discussed while planning the reminder emails." }
+    },
+    {
+      "kind": "decision",
+      "text": "We will charge admission; donations at the gate are optional.",
+      "why": "The shuttle quote came in higher than expected.",
+      "confidence": "medium",
+      "evidence": { "type": "user_said", "detail": "User reported that the board voted on it again." }
+    },
+    {
+      "kind": "person",
+      "text": "Priya Nand at Cedar Hollow Parks is our permit contact.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User asked for an introduction email to Priya." }
+    },
+    {
+      "kind": "event",
+      "key": "first workshop",
+      "date": "2027-01-30",
+      "text": "First lantern workshop, 10 am to noon in the library community room.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "Workshop calendar provided by the user." }
+    },
+    {
+      "kind": "event",
+      "key": "second workshop",
+      "date": "2027-02-06",
+      "text": "Second lantern workshop, 10 am to noon in the library community room.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "Workshop calendar provided by the user." }
+    },
+    {
+      "kind": "person",
+      "text": "Kiln Street Brass Band: plays at the head of the procession. Fee: $650.",
+      "confidence": "high",
+      "evidence": { "type": "conversation" }
+    },
+    {
+      "kind": "decision",
+      "key": "parade route",
+      "text": "Route runs from Pruitt Field to the library lot along the creek trail, about 1.2 miles.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User described the route when requesting walking directions." }
+    },
+    {
+      "kind": "note",
+      "text": "Wheelchair access information and a parking map will be posted on the library website in early February.",
+      "confidence": "medium"
+    },
+    {
+      "kind": "deadline",
+      "text": "The Hollow Arts Council grant requires a final report within 60 days after the event.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "Grant agreement in the planning folder, section 4." }
+    },
+    {
+      "kind": "goal",
+      "key": "attendance goal",
+      "text": "The attendance target is 750 walkers.",
+      "why": "The board raised it after strong early interest in the workshops.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User shared the outcome of the November board meeting." }
+    },
+    {
+      "kind": "note",
+      "text": "Local businesses, including cafes and bookstores, will support the event as sponsors.",
+      "confidence": "low"
+    },
+    {
+      "kind": "event",
+      "text": "The mayor is expected to give short opening remarks before the walk begins.",
+      "confidence": "low",
+      "evidence": { "type": "inferred", "detail": "Based on similar municipal events." }
+    },
+    {
+      "kind": "note",
+      "text": "The Alder Avenue crossing is the busiest one on the route and needs the most marshals.",
+      "confidence": "medium",
+      "evidence": { "type": "inferred", "detail": "User returned to marshal placement at Alder Avenue several times." }
+    },
+    {
+      "kind": "note",
+      "text": "Transportation: a bus leaves the school parking area four times an hour between 5 pm and half past eight.",
+      "confidence": "high",
+      "evidence": { "type": "conversation", "detail": "Discussed during transportation planning." }
+    },
+    {
+      "kind": "decision",
+      "text": "Plan for 30 gallons of cocoa this year.",
+      "why": "A second hot drink stand is being added, so cocoa will not carry the whole crowd.",
+      "confidence": "medium",
+      "evidence": { "type": "user_said" }
+    }
+  ]
+}

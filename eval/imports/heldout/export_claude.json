@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "ai": "claude",
+  "project": "Cedar Hollow Lantern Walk",
+  "exported_at": "2026-11-28",
+  "note": "SYNTHETIC TEST DATA. Fictional project, people, and organizations, written in the style of a Claude export for evaluation only. I only included things I could tie to our conversations, and marked the ones I was less sure about.",
+  "facts": [
+    {
+      "kind": "event",
+      "key": "event date",
+      "date": "2027-02-27",
+      "text": "The walk was moved to Saturday, February 27, 2027, because the high school has a home game on the 20th and needs its lot.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You told me about the move when we were rewriting the timeline." }
+    },
+    {
+      "kind": "goal",
+      "text": "Turnout target is 600 people, compared with roughly 380 the previous year.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "Stated when we worked on the grant narrative." }
+    },
+    {
+      "kind": "decision",
+      "text": "Skip printed flyers this year and put that money toward yard signs.",
+      "why": "Most of last year's flyers were left over, and the yard signs got more comments.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You settled on this after comparing the two print quotes." }
+    },
+    {
+      "kind": "deadline",
+      "text": "The request to use the park has to reach Cedar Hollow Parks no later than the eighth of January, 2027.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "From the parks department checklist you pasted." }
+    },
+    {
+      "kind": "deadline",
+      "date": "2027-01-29",
+      "text": "Food stall permit applications are due to the county health department by January 29.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "From the county vendor packet you pasted." }
+    },
+    {
+      "kind": "person",
+      "text": "Dev Anand keeps the books, and anything above $200 needs his approval.",
+      "confidence": "high",
+      "evidence": { "type": "user_said" }
+    },
+    {
+      "kind": "note",
+      "text": "The staffing plan calls for 60 volunteers on the night, 12 of them as crossing marshals.",
+      "confidence": "medium",
+      "evidence": { "type": "conversation", "detail": "We reworked the shift grid together and this is where it ended up. You may have adjusted it since." }
+    },
+    {
+      "kind": "deadline",
+      "date": "2027-02-12",
+      "text": "Volunteer sign-ups stay open through February 12.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You asked me to put this date in the sign-up form text." }
+    },
+    {
+      "kind": "note",
+      "text": "The bonfire at Pruitt Field needs someone from the fire department on site the whole time it is lit.",
+      "confidence": "low",
+      "evidence": { "type": "unknown", "detail": "I believe you mentioned this, but I can't point to the specific message." }
+    },
+    {
+      "kind": "note",
+      "text": "The library agreed to keep its restrooms open until 9:00 pm on the night of the walk.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You relayed this after your call with the branch manager on November 12." }
+    },
+    {
+      "kind": "note",
+      "text": "A first aid tent will probably be staffed by the local Red Cross chapter.",
+      "confidence": "low",
+      "evidence": { "type": "inferred", "detail": "Typical for an event of this size. I don't recall you confirming it." }
+    },
+    {
+      "kind": "status",
+      "text": "Rooms are locked in for 3 of the 5 lantern-making sessions, with two still to be found.",
+      "confidence": "medium",
+      "evidence": { "type": "conversation", "detail": "Accurate as of our mid-November check-in." }
+    },
+    {
+      "kind": "note",
+      "text": "The middle school art club is building two giant heron lanterns to carry near the front.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You were excited about this and asked how to brace the wings." }
+    },
+    {
+      "kind": "link",
+      "text": "Shared planning folder: https://drive.example.org/lantern-walk-2027",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "You shared the link directly." }
+    },
+    {
+      "kind": "lesson",
+      "text": "Paper handles tore in the drizzle last year, while wire handles held up fine.",
+      "why": "Came out of the post-event debrief notes.",
+      "confidence": "medium",
+      "evidence": { "type": "document", "detail": "The debrief notes you uploaded." }
+    },
+    {
+      "kind": "note",
+      "text": "The high school lot closes to regular parking at noon so the shuttle bus has room to turn around.",
+      "confidence": "medium",
+      "evidence": { "type": "conversation", "detail": "Mentioned when we mapped out parking." }
+    }
+  ]
+}

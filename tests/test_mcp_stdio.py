@@ -31,13 +31,14 @@ async def call(client, tool, **args):
 
 
 TOOLS = {"list_projects", "get_session_context", "search", "create_project", "add_entry", "update_entry",
-         "record_decision", "list_workflows", "get_workflow", "activate_workflow", "save_workflow"}
+         "record_decision", "list_workflows", "get_workflow", "activate_workflow", "save_workflow", "import_export",
+         "propose_workflow_from_history", "import_workflow_from_url"}
 
 
 async def test_tools_are_listed_with_descriptions_and_hints(nb):
     async with connect(nb) as c:
         tools = {t.name: t for t in (await c.list_tools()).tools}
-    assert TOOLS <= set(tools)
+    assert TOOLS == set(tools)
     assert all(t.description and len(t.description) > 40 for t in tools.values())
     assert tools["search"].annotations.read_only_hint is True
     assert tools["add_entry"].annotations.read_only_hint is False
@@ -101,3 +102,33 @@ async def test_two_clients_share_one_notebook(nb, project):
     async with connect(nb, name="claude-code") as a, connect(nb, name="codex-mcp-client") as b:
         await call(a, "record_decision", project=project, decision="Use ISO dates", why="Sorting")
         assert "Use ISO dates" in await call(b, "get_session_context", project=project)
+
+
+async def test_import_export_goes_to_review_only(nb, project):
+    data = {"schema_version": "1.0", "ai": "gemini", "project": "Demo Project",
+            "facts": [{"kind": "goal", "text": "Win the demo", "confidence": "high"}]}
+    async with connect(nb) as c:
+        r = await call(c, "import_export", json=data)
+        assert r["waiting"] == 1 and "Nothing was merged" in r["next"]
+        assert "Win the demo" not in await call(c, "get_session_context", project=project)
+        again = await call(c, "import_export", json=json.dumps(data))
+        assert "already imported" in again
+        assert "schema 1.0" in await call(c, "import_export", json={"facts": []})
+
+
+async def test_proposal_over_mcp(nb, project):
+    async with connect(nb) as c:
+        assert "not enough history" in await call(c, "propose_workflow_from_history", project=project)
+        for text in ("Read the handout", "Wrote the plan", "Built the store", "Tested it", "Fixed the bug"):
+            await call(c, "add_entry", project=project, kind="event", text=text)
+        p = await call(c, "propose_workflow_from_history", project=project)
+        assert p["state"] == "pending" and p["events_used"] == 5
+        better = {"name": "Better words", "purpose": "p", "when_to_use": "w", "steps": ["a"], "source_type": "learned"}
+        saved = await call(c, "save_workflow", card=better, replaces=p["id"])
+        assert saved["state"] == "pending" and saved["version"] == 2
+
+
+async def test_url_import_refuses_local_addresses(nb):
+    async with connect(nb) as c:
+        assert "private or local" in await call(c, "import_workflow_from_url", url="http://127.0.0.1:80/")
+        assert "http" in await call(c, "import_workflow_from_url", url="file:///etc/passwd")

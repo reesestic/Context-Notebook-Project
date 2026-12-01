@@ -1,0 +1,53 @@
+{
+  "id": "one-feature-per-session",
+  "name": "One feature per session",
+  "purpose": "Make steady progress across sessions without half-finished work.",
+  "when_to_use": "Any build that takes more than one session or more than one AI.",
+  "tags": [
+    "build",
+    "long-running",
+    "handoff"
+  ],
+  "citation_title": "Effective harnesses for long-running agents (Anthropic, 2025)",
+  "citation_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+  "check_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+  "steps": [
+    {
+      "do": "First session only: write a feature list with every item marked failing, a progress file, and an initial commit.",
+      "done_when": "All three exist",
+      "done_when_from": "team",
+      "support": "an initial git commit that shows what files were added"
+    },
+    {
+      "do": "Start each session by reading the progress file and git log.",
+      "done_when": "You can say what was finished last",
+      "done_when_from": "team",
+      "support": "Read the git logs and progress files"
+    },
+    {
+      "do": "Run a basic end-to-end check before changing anything.",
+      "done_when": "The current state works, or the break is written down",
+      "done_when_from": "team",
+      "support": "end-to-end test before implementing a new feature"
+    },
+    {
+      "do": "Pick the highest-priority feature that is not done, and work on only that one.",
+      "done_when": "One item is named",
+      "done_when_from": "source",
+      "support": "choose the highest-priority feature"
+    },
+    {
+      "do": "Test it end to end, the way a user would, before marking it passing.",
+      "done_when": "The feature works in the running app",
+      "done_when_from": "source",
+      "support": "didn’t work end-to-end"
+    },
+    {
+      "do": "Commit with a descriptive message and update the progress file.",
+      "done_when": "Git log and progress file both show it",
+      "done_when_from": "source",
+      "support": "descriptive commit messages"
+    }
+  ],
+  "source_type": "research"
+}

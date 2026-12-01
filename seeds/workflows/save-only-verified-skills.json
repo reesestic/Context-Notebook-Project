@@ -1,0 +1,46 @@
+{
+  "id": "save-only-verified-skills",
+  "name": "Save only verified skills",
+  "purpose": "Build a library of things that work, and reuse them.",
+  "when_to_use": "Repeated tasks of a similar kind, where a working script or recipe can be used again.",
+  "tags": [
+    "reuse",
+    "learning"
+  ],
+  "citation_title": "Voyager: An Open-Ended Embodied Agent with Large Language Models (Wang et al., 2023)",
+  "citation_url": "https://arxiv.org/abs/2305.16291",
+  "check_url": "https://arxiv.org/html/2305.16291",
+  "steps": [
+    {
+      "do": "Search the skill library for anything close to this task first.",
+      "done_when": "The closest skills were read, or there are none",
+      "done_when_from": "team",
+      "support": "identify the top-5 relevant skills"
+    },
+    {
+      "do": "Write the solution, reusing those skills, and run it.",
+      "done_when": "It ran, and the output was kept",
+      "done_when_from": "team",
+      "support": "environment feedback, execution errors"
+    },
+    {
+      "do": "Check that the task is really complete. If not, refine with the errors and run it again.",
+      "done_when": "A check separate from the code confirms the task",
+      "done_when_from": "source",
+      "support": "until a self-verification module confirms the task completion"
+    },
+    {
+      "do": "Stop after 4 rounds and move to another task.",
+      "done_when": "Passed, or stopped at round 4 and logged",
+      "done_when_from": "source",
+      "support": "stuck after 4 rounds"
+    },
+    {
+      "do": "Save the skill only after it is confirmed.",
+      "done_when": "Nothing unverified is in the library",
+      "done_when_from": "source",
+      "support": "commit the program to the skill"
+    }
+  ],
+  "source_type": "research"
+}

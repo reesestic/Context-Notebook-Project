@@ -1,0 +1,110 @@
+{
+  "project": "Cedar Hollow Lantern Walk",
+  "entries": [
+    {
+      "kind": "summary",
+      "text": "Community lantern parade along the Cedar Hollow creek trail, with lantern-making workshops in the weeks before and a bonfire finish at Pruitt Field."
+    },
+    {
+      "kind": "goal",
+      "key": "attendance goal",
+      "text": "Draw 600 walkers, up from about 380 last year."
+    },
+    {
+      "kind": "goal",
+      "text": "Keep every lantern workshop free for kids under 12."
+    },
+    {
+      "kind": "event",
+      "key": "event date",
+      "date": "2027-02-20",
+      "text": "The lantern walk takes place Saturday, February 20, 2027, stepping off at 6:00 pm."
+    },
+    {
+      "kind": "deadline",
+      "date": "2027-01-08",
+      "text": "Park use permit application is due to Cedar Hollow Parks by January 8."
+    },
+    {
+      "kind": "deadline",
+      "key": "volunteer signup close",
+      "date": "2027-02-05",
+      "text": "Volunteer sign-ups close."
+    },
+    {
+      "kind": "decision",
+      "key": "candles",
+      "text": "Use battery tea lights only, no open-flame candles in lanterns.",
+      "why": "County fire marshal asked for it after a hay bale caught fire in 2025."
+    },
+    {
+      "kind": "decision",
+      "text": "We will not charge admission; donations at the gate are optional.",
+      "why": "The board felt a ticket price would keep families away."
+    },
+    {
+      "kind": "decision",
+      "key": "route",
+      "text": "Route runs from the library lot to Pruitt Field along the creek trail, about 1.2 miles."
+    },
+    {
+      "kind": "decision",
+      "text": "Print 1,200 paper flyers in English and Spanish."
+    },
+    {
+      "kind": "person",
+      "key": "volunteer lead",
+      "text": "Marisol Quintero runs volunteer coordination."
+    },
+    {
+      "kind": "person",
+      "text": "Dev Anand is the treasurer and signs off on all spending over $200."
+    },
+    {
+      "kind": "person",
+      "text": "Tom Weller at Cedar Hollow Parks is our permit contact."
+    },
+    {
+      "kind": "note",
+      "key": "budget",
+      "text": "Total budget is $8,400, of which $5,000 is the Hollow Arts Council grant."
+    },
+    {
+      "kind": "note",
+      "text": "We need 45 volunteers on the night, including 12 road crossing marshals."
+    },
+    {
+      "kind": "note",
+      "text": "Kiln Street Brass Band is booked to lead the parade for $650."
+    },
+    {
+      "kind": "note",
+      "text": "Shuttle bus from the high school lot runs every 15 minutes from 5:00 to 8:30 pm."
+    },
+    {
+      "kind": "question",
+      "text": "Do we need a rain date, and can Parks hold the field for it?"
+    },
+    {
+      "kind": "status",
+      "date": "2026-11-16",
+      "text": "As of mid November, three of the five workshops have a confirmed room."
+    },
+    {
+      "kind": "event",
+      "key": "first workshop",
+      "date": "2027-01-23",
+      "text": "First lantern workshop, 10 am to noon in the library community room."
+    },
+    {
+      "kind": "link",
+      "key": "planning folder",
+      "text": "Shared planning folder: https://drive.example.org/lantern-walk-2027"
+    },
+    {
+      "kind": "lesson",
+      "text": "Last year the cocoa ran out by 7:15 pm; order at least 50 gallons this time.",
+      "why": "We bought 30 gallons and people were still arriving at the field when it was gone."
+    }
+  ]
+}

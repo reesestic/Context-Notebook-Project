@@ -48,6 +48,11 @@ def today() -> str:
     return datetime.now().astimezone().date().isoformat()
 
 
+def local_date(timestamp: str) -> str:
+    """Our UTC timestamps as the user's calendar date."""
+    return datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone().date().isoformat()
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_hex(4)}"
 

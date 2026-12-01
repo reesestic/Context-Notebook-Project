@@ -1,0 +1,47 @@
+{
+  "id": "context-habits",
+  "name": "Context habits for long work",
+  "purpose": "Keep the important details when a session runs long or restarts.",
+  "when_to_use": "Long sessions, large projects, or work that moves between tools.",
+  "tags": [
+    "context",
+    "long-running",
+    "handoff"
+  ],
+  "citation_title": "Effective context engineering for AI agents (Anthropic, 2025)",
+  "citation_url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "check_url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "steps": [
+    {
+      "do": "Load the smallest set of information that fully covers the task.",
+      "done_when": "Nothing loaded is unused",
+      "done_when_from": "team",
+      "support": "minimal set of information"
+    },
+    {
+      "do": "Write notes outside the conversation as you go: progress, decisions, open problems.",
+      "done_when": "A fresh session could continue from the notes",
+      "done_when_from": "team",
+      "support": "maintaining a NOTES.md file"
+    },
+    {
+      "do": "Before the context fills, compact it. Keep decisions, unresolved bugs and implementation details. Drop old tool output.",
+      "done_when": "All three kinds are in the summary",
+      "done_when_from": "source",
+      "support": "architectural decisions, unresolved bugs, and implementation details"
+    },
+    {
+      "do": "When compacting, get everything relevant first, then cut.",
+      "done_when": "Nothing needed later is missing",
+      "done_when_from": "source",
+      "support": "Start by maximizing recall"
+    },
+    {
+      "do": "After a reset, read the notes before continuing.",
+      "done_when": "Work continues without asking the user to repeat",
+      "done_when_from": "team",
+      "support": "the agent reads its own notes"
+    }
+  ],
+  "source_type": "research"
+}

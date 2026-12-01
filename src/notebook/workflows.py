@@ -232,10 +232,11 @@ class Workflows:
             origin_project=origin_project, evidence=evidence, events=(), actor=via)
         return self.version(wid, version)
 
-    def save_approved(self, card: Any, *, source: str = "user", via: str = "app") -> dict:
+    def save_approved(self, card: Any, *, source: str = "user", via: str = "app",
+                      workflow_id: str | None = None) -> dict:
         """A card the user wrote or the seed library ships. Not reachable over MCP."""
         wid, _ = self._add_version(
-            clean_card(card), workflow_id=None, parent=None, source=source, via=via,
+            clean_card(card), workflow_id=workflow_id, parent=None, source=source, via=via,
             origin_project=None, evidence=None, events=("approve",), actor="user")
         return self.get(wid)
 

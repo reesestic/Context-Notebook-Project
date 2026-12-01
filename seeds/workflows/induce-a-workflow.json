@@ -1,0 +1,47 @@
+{
+  "id": "induce-a-workflow",
+  "name": "Turn finished tasks into workflows",
+  "purpose": "Pull a reusable routine out of work that succeeded.",
+  "when_to_use": "After finishing a task you will do again in a similar form.",
+  "tags": [
+    "learning",
+    "reuse",
+    "meta"
+  ],
+  "citation_title": "Agent Workflow Memory (Wang et al., 2024)",
+  "citation_url": "https://arxiv.org/abs/2409.07429",
+  "check_url": "https://arxiv.org/html/2409.07429",
+  "steps": [
+    {
+      "do": "Do the task and keep the record of what was done, in order.",
+      "done_when": "The record is complete enough to replay",
+      "done_when_from": "team",
+      "support": "action trajectory"
+    },
+    {
+      "do": "Judge whether it succeeded: yes or no.",
+      "done_when": "There is a yes or no",
+      "done_when_from": "source",
+      "support": "output a binary label"
+    },
+    {
+      "do": "Only if it succeeded, extract the routine and leave out details specific to that one task.",
+      "done_when": "The steps read without knowing the original task",
+      "done_when_from": "team",
+      "support": "is predicted as success"
+    },
+    {
+      "do": "Save the workflow to memory.",
+      "done_when": "The next session can load it",
+      "done_when_from": "team",
+      "support": "integrates these workflows into agent memory"
+    },
+    {
+      "do": "Use it on the next similar task, and update it from that result.",
+      "done_when": "The workflow was used at least once more",
+      "done_when_from": "team",
+      "support": "to guide future task-solving"
+    }
+  ],
+  "source_type": "research"
+}

@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "Cedar Hollow Lantern Walk",
+  "exported_at": "2026-11-24T19:42:00Z",
+  "note": "SYNTHETIC TEST DATA. Fictional project, people, and organizations. Written in the style of a ChatGPT export for evaluation only.",
+  "facts": [
+    {
+      "kind": "summary",
+      "text": "The Cedar Hollow Lantern Walk is an annual evening procession in which neighbors carry homemade lanterns beside the creek and gather around a bonfire at Pruitt Field. Families build the lanterns at workshops held beforehand.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User described the event at the start of the planning chat." }
+    },
+    {
+      "kind": "event",
+      "key": "event date",
+      "date": "2027-02-20",
+      "text": "The lantern walk takes place Saturday, February 20, 2027, stepping off at 6:00 pm.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User gave the date and start time when asking for a press release draft." }
+    },
+    {
+      "kind": "decision",
+      "text": "Nothing with a real flame goes inside the lanterns. Everyone gets an LED instead.",
+      "why": "The fire marshal required it after the 2025 hay bale incident.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User asked for wording for the safety section of the flyer." }
+    },
+    {
+      "kind": "deadline",
+      "text": "The park use permit paperwork needs to be in to Cedar Hollow Parks by January 15.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User said the parks office gave them an extra week." }
+    },
+    {
+      "kind": "person",
+      "key": "volunteer lead",
+      "text": "Grace Obi is the volunteer coordinator.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User asked for an email to volunteers signed by Grace as coordinator." }
+    },
+    {
+      "kind": "note",
+      "key": "budget",
+      "text": "Total budget is $9,100, including the $5,000 grant from the Hollow Arts Council.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "Budget table the user pasted on November 19." }
+    },
+    {
+      "kind": "decision",
+      "text": "Attendance stays free for everybody. There will be a jar at the entrance for anyone who wants to chip in.",
+      "why": "The board did not want cost to discourage families.",
+      "confidence": "high",
+      "evidence": { "type": "user_said" }
+    },
+    {
+      "kind": "note",
+      "text": "Order 300 glow necklaces from Party Harbor for the kids' area at Pruitt Field.",
+      "confidence": "high",
+      "evidence": { "type": "user_said" }
+    },
+    {
+      "kind": "note",
+      "text": "Kiln Street Brass Band needs parking for two vans near the library lot before the parade.",
+      "confidence": "medium",
+      "evidence": { "type": "conversation", "detail": "Came up while drafting the load-in schedule." }
+    },
+    {
+      "kind": "person",
+      "text": "Renata Voss is designing the poster and the route map.",
+      "confidence": "high"
+    },
+    {
+      "kind": "question",
+      "text": "Should there be a backup evening in case of bad weather, and would the parks department keep Pruitt Field open for it?",
+      "confidence": "medium",
+      "evidence": { "type": "conversation", "detail": "Raised by the user and left open." }
+    },
+    {
+      "kind": "note",
+      "text": "Dev Anand confirmed that the event liability policy was renewed with Hearthstone Mutual for $1,150.",
+      "confidence": "high",
+      "evidence": { "type": "user_said", "detail": "User mentioned it while going through the budget line by line in November." }
+    },
+    {
+      "kind": "note",
+      "text": "Promotion on Facebook and Instagram will likely begin about four weeks before the event.",
+      "confidence": "low",
+      "evidence": { "type": "inferred", "detail": "Common timeline for community events. Not stated directly." }
+    },
+    {
+      "kind": "note",
+      "text": "Most of the volunteers are parents from Cedar Hollow Elementary.",
+      "confidence": "medium",
+      "evidence": { "type": "inferred", "detail": "User kept describing volunteers as school parents when we wrote the sign-up email." }
+    },
+    {
+      "kind": "note",
+      "text": "Kiln Street Brass Band's fee for leading the parade is $800, with half due up front.",
+      "confidence": "high",
+      "evidence": { "type": "document", "detail": "Band quote the user shared while working on the schedule." }
+    }
+  ]
+}

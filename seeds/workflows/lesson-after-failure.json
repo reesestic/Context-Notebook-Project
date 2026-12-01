@@ -1,0 +1,46 @@
+{
+  "id": "lesson-after-failure",
+  "name": "Write a lesson after each failure",
+  "purpose": "Turn a failed attempt into a note that changes the next attempt.",
+  "when_to_use": "Work with a clear pass or fail signal, such as tests, where you will try again.",
+  "tags": [
+    "learning",
+    "debugging"
+  ],
+  "citation_title": "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., 2023)",
+  "citation_url": "https://arxiv.org/abs/2303.11366",
+  "check_url": "https://arxiv.org/html/2303.11366",
+  "steps": [
+    {
+      "do": "Make an attempt and run the check.",
+      "done_when": "There is a pass or fail result",
+      "done_when_from": "team",
+      "support": "Generate initial trajectory"
+    },
+    {
+      "do": "If it failed, write a specific lesson: what went wrong, why, and what to do instead.",
+      "done_when": "The lesson names a cause and a change",
+      "done_when_from": "team",
+      "support": "generates nuanced and specific feedback"
+    },
+    {
+      "do": "Save the lesson in memory. Keep only the last few so they stay readable.",
+      "done_when": "The lesson is saved, with at most 3 kept in view",
+      "done_when_from": "source",
+      "support": "usually set to 1-3"
+    },
+    {
+      "do": "Read the lessons before the next attempt and act on them.",
+      "done_when": "The new attempt changes something the lesson named",
+      "done_when_from": "team",
+      "support": "conditions its decisions on short and long-term memory"
+    },
+    {
+      "do": "Repeat until the check passes or you hit a set number of tries.",
+      "done_when": "It passes, or the limit is reached and reported",
+      "done_when_from": "source",
+      "support": "max trials"
+    }
+  ],
+  "source_type": "research"
+}
