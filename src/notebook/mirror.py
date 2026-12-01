@@ -1,5 +1,184 @@
-"""Plain-file mirror of the notebook (filled in by item A3)."""
+"""Plain-file mirror. Everything in the database is also readable without this app.
+
+  projects/<id>/project.md      for people
+  projects/<id>/history.jsonl   every entry version, in order
+  projects/<id>/imports.json    imports, facts and review actions
+  projects/<id>/activation.json which workflows are on
+  workflows/<id>.md / .json     each card, all versions and events
+
+`rebuild` turns the JSON files back into a database, which is how we know the
+mirror is complete and not just a summary.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+from . import db
+from .store import Notebook, NotebookError
+
+TITLES = {
+    "summary": "Summary", "status": "Status", "goal": "Goals", "deadline": "Deadlines",
+    "decision": "Decisions", "question": "Open questions", "person": "People and roles",
+    "link": "Links", "lesson": "Lessons", "note": "Notes", "event": "Timeline events",
+}
 
 
-def sync(nb, project_id=None, workflow_id=None):
-    return None
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def _json(value) -> str:
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+@contextmanager
+def _lock(nb: Notebook):
+    """Serialize mirror writers across processes. The last one always writes the latest data."""
+    with open(nb.dir / ".mirror.lock", "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
+
+
+def _rows(conn, sql: str, *args) -> list[dict]:
+    return [dict(r) for r in conn.execute(sql, args)]
+
+
+def sync(nb: Notebook, project_id: str | None = None, workflow_id: str | None = None) -> None:
+    with _lock(nb):
+        if project_id:
+            _sync_project(nb, project_id)
+        if workflow_id:
+            _sync_workflow(nb, workflow_id)
+
+
+def sync_all(nb: Notebook) -> None:
+    with nb.read() as conn:
+        pids = [r["id"] for r in conn.execute("SELECT id FROM projects")]
+        wids = [r["workflow_id"] for r in conn.execute("SELECT DISTINCT workflow_id FROM workflow_versions")]
+    with _lock(nb):
+        for pid in pids:
+            _sync_project(nb, pid)
+        for wid in wids:
+            _sync_workflow(nb, wid)
+
+
+def _sync_project(nb: Notebook, project_id: str) -> None:
+    base = nb.dir / "projects" / project_id
+    with nb.read() as conn:
+        conn.execute("BEGIN")
+        project = _rows(conn, "SELECT * FROM projects WHERE id=?", project_id)[0]
+        history = _rows(conn, "SELECT * FROM entries WHERE project_id=? ORDER BY row_id", project_id)
+        imports = _rows(conn, "SELECT * FROM imports WHERE project_id=? ORDER BY created_at, id", project_id)
+        facts = _rows(conn, "SELECT f.* FROM import_facts f JOIN imports i ON i.id=f.import_id "
+                            "WHERE i.project_id=? ORDER BY f.import_id, f.idx", project_id)
+        actions = _rows(conn, "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
+                              "JOIN imports i ON i.id=f.import_id WHERE i.project_id=? ORDER BY a.row_id", project_id)
+        activation = _rows(conn, "SELECT * FROM activation_events WHERE project_id=? ORDER BY row_id", project_id)
+        conn.execute("COMMIT")
+    _write(base / "history.jsonl", "".join(
+        json.dumps(row, ensure_ascii=False) + "\n" for row in [{"project": project}, *history]))
+    _write(base / "imports.json", _json({"imports": imports, "facts": facts, "actions": actions}))
+    _write(base / "activation.json", _json(activation))
+    _write(base / "project.md", _project_md(project, history))
+
+
+def _project_md(project: dict, history: list[dict]) -> str:
+    latest: dict[str, dict] = {}
+    for row in history:
+        latest[row["entry_id"]] = row
+    out = [f"# {project['name']}", "", f"Project id: `{project['id']}`", ""]
+    for kind, title in TITLES.items():
+        rows = [e for e in latest.values() if e["kind"] == kind and e["state"] != "retracted"]
+        if not rows:
+            continue
+        out += [f"## {title}", ""]
+        for e in rows:
+            bits = [e["text"].replace("\n", "\n  ")]
+            if e["date"]:
+                bits.insert(0, f"**{e['date']}**")
+            if e["state"] == "done":
+                bits.append("(done)")
+            out.append("- " + " ".join(bits))
+            if e["why"]:
+                out.append(f"  - Why: {e['why']}")
+            out.append(f"  - From {e['source']} via {e['via']}, {e['created_at']}, "
+                       f"{e['entry_id']} v{e['version']}")
+        out.append("")
+    return "\n".join(out)
+
+
+def _sync_workflow(nb: Notebook, workflow_id: str) -> None:
+    with nb.read() as conn:
+        conn.execute("BEGIN")
+        versions = _rows(conn, "SELECT * FROM workflow_versions WHERE workflow_id=? ORDER BY row_id", workflow_id)
+        events = _rows(conn, "SELECT * FROM workflow_events WHERE workflow_id=? ORDER BY row_id", workflow_id)
+        conn.execute("COMMIT")
+    base = nb.dir / "workflows"
+    _write(base / f"{workflow_id}.json", _json({"versions": versions, "events": events}))
+    from .workflows import Workflows
+
+    card = Workflows(nb).get(workflow_id)
+    out = [f"# {card['name']}", "", card["purpose"], "", f"Use when: {card['when_to_use']}", "",
+           f"State: {card['state']}, version {card['version']}", ""]
+    for n, step in enumerate(card["steps"], 1):
+        out.append(f"{n}. {step['do']}")
+        if step["done_when"]:
+            out.append(f"   - Done when: {step['done_when']}")
+    if card["citation_url"]:
+        out += ["", f"Source: [{card['citation_title']}]({card['citation_url']})"]
+    _write(base / f"{workflow_id}.md", "\n".join(out) + "\n")
+
+
+def _insert(conn, table: str, row: dict) -> None:
+    known = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+    cols = [c for c in row if c in known]
+    conn.execute(f"INSERT INTO {table}({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
+                 [row[c] for c in cols])
+
+
+def rebuild(source: Path | str, target: Path | str) -> Notebook:
+    """Build a fresh notebook in `target` from the plain files in `source`."""
+    source, target = Path(source).expanduser(), Path(target).expanduser()
+    if (target / "notebook.db").exists():
+        raise NotebookError(f"{target} already holds a notebook. Rebuild into an empty folder.")
+    nb = Notebook(target)
+    with db.transaction(nb.path) as conn:
+        entries, actions, activation = [], [], []
+        for base in sorted((source / "projects").glob("*")):
+            lines = (base / "history.jsonl").read_text(encoding="utf-8").splitlines()
+            rows = [json.loads(line) for line in lines if line.strip()]
+            _insert(conn, "projects", rows[0]["project"])
+            entries += rows[1:]
+            data = json.loads((base / "imports.json").read_text(encoding="utf-8"))
+            for row in data["imports"]:
+                _insert(conn, "imports", row)
+            for row in data["facts"]:
+                _insert(conn, "import_facts", row)
+            actions += data["actions"]
+            activation += json.loads((base / "activation.json").read_text(encoding="utf-8"))
+        versions, events = [], []
+        for path in sorted((source / "workflows").glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            versions += data["versions"]
+            events += data["events"]
+        for table, rows in (("entries", entries), ("review_actions", actions),
+                            ("activation_events", activation), ("workflow_versions", versions),
+                            ("workflow_events", events)):
+            for row in sorted(rows, key=lambda r: r["row_id"]):
+                _insert(conn, table, row)
+    sync_all(nb)
+    return nb
