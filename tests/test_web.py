@@ -14,7 +14,7 @@ def web(nb):
 
 
 def test_empty_states(web):
-    for path, text in [("/", "No projects yet"), ("/review", "Nothing is waiting"), ("/workflows", "No workflows match"),
+    for path, text in [("/", "No projects yet"), ("/review", "Nothing is waiting"), ("/workflows", "No workflows yet"),
                        ("/search", "Type something"), ("/import", "Paste the answer"), ("/connect", "Claude Code")]:
         r = web.get(path)
         assert r.status_code == 200 and (text in r.text or text.replace("&#39;", "'") in r.text), path
@@ -33,7 +33,7 @@ def test_create_project_and_add_every_kind(web, nb):
 def test_errors_show_on_the_page(web, project):
     r = web.post(f"/p/{project}/entries", data={"kind": "decision", "text": "x", "why": ""},
                  headers={"referer": f"http://127.0.0.1:8765/p/{project}"})
-    assert "why is empty" in r.text and r.url.path == f"/p/{project}"
+    assert "Why is empty" in r.text and r.url.path == f"/p/{project}"
     r = web.post(f"/p/{project}/entries", data={"kind": "deadline", "text": "x"})
     assert "needs a date" in r.text
 
@@ -87,10 +87,10 @@ def test_import_review_flow(web, nb, project):
     assert "3 claims checked" in r.text and "Conflict" in r.text
     iid = Imports(nb).imports()[0]["id"]
     r = web.post(f"/imports/{iid}/accept-clean")
-    assert "1 fact added" in r.text
+    assert "1 claim added" in r.text
     r = web.get("/review")
     assert "Keep Dec 3, 2099" in r.text and "Use Dec 4, 2099" in r.text
-    web.post(f"/review/{iid}-0", data={"action": "use_import"})
+    web.post(f"/review/{iid}-0", data={"action": "use_date"})
     web.post(f"/review/{iid}-2", data={"action": "reject"})
     assert "Nothing is waiting" in web.get("/review").text
     assert nb.entries(project, kind="deadline")[0]["date"] == "2099-12-04"
@@ -138,7 +138,7 @@ def test_pending_draft_approve_and_discard(web, nb, project):
 
 
 def test_propose_from_the_project_page(web, nb, project):
-    assert "not enough history" in web.post(f"/p/{project}/propose").text
+    assert "Not enough history" in web.post(f"/p/{project}/propose").text
     for t in ("Read the handout", "Wrote the plan", "Built it", "Tested it", "Fixed a bug"):
         nb.add_entry(project, "event", t)
     r = web.post(f"/p/{project}/propose")
@@ -156,4 +156,4 @@ def test_big_project_renders(web, nb, project):
 
 def test_claimed_user_text_shows_which_ai_wrote_it(web, nb, project):
     nb.record_decision(project, "Ship it", "ready", source="user", via="codex-mcp-client")
-    assert "through Codex" in web.get(f"/p/{project}").text
+    assert 'class="who s-codex">through Codex' in web.get(f"/p/{project}").text

@@ -12,7 +12,11 @@ document.addEventListener("click", (ev) => {
   const link = ev.target.closest("[data-open], a[href='#new']");
   if (!link) return;
   const box = document.getElementById(link.dataset.open || "new");
-  if (box) { box.open = true; box.querySelector("input:not([type=hidden]), select, textarea")?.focus(); }
+  if (!box) return;
+  ev.preventDefault();
+  box.open = true;
+  box.scrollIntoView({ block: "center" });
+  box.querySelector("select, input:not([type=hidden]), textarea")?.focus({ preventScroll: true });
 });
 
 // Copy buttons

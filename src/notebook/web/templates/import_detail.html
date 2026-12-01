@@ -4,7 +4,7 @@
 {% block main %}
 <p class="crumb"><a href="/p/{{ p.id }}">{{ p.name }}</a> / <a href="/p/{{ p.id }}/imports">Imports</a></p>
 <div class="head"><div><h1>Import from {{ SOURCE_LABEL.get(info.ai, 'another AI') }}</h1>
-{% set parts_list = [] %}{% for n, word in [(tally.conflict, 'conflict'), (tally.check, 'to check'), (tally.clean, 'clean'), (tally.known, 'already known'), (tally.decided, 'decided')] %}{% if n %}{% set _ = parts_list.append(n ~ ' ' ~ word ~ ('s' if word == 'conflict' and n > 1 else '')) %}{% endif %}{% endfor %}
-<p class="lede big">{{ facts|length }} claims: {{ parts_list|join(', ') }}.</p></div></div>
+{% set parts_list = [] %}{% for n, word in [(tally.conflict, 'conflict'), (tally.check, 'to check'), (tally.clean, 'with no conflict'), (tally.known, 'may already be known'), (tally.decided, 'decided')] %}{% if n %}{% set _ = parts_list.append(n ~ ' ' ~ word ~ ('s' if word == 'conflict' and n > 1 else '')) %}{% endif %}{% endfor %}
+<p class="lede big">{{ facts|length }} claims: {{ parts_list|join(', ') }}.{% if facts|length > 12 and tally.clean %} <a href="#ready">Go to the {{ tally.clean }} with no conflict</a>{% endif %}</p></div></div>
 <div class="panel">{{ parts.facts(info.id, facts) }}</div>
 {% endblock %}

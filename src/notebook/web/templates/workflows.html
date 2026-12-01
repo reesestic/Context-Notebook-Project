@@ -7,7 +7,7 @@
 {% if cards %}<div class="grid">{% for c in cards|sort(attribute='projects', reverse=True) %}
 <a class="card panel" href="/w/{{ c.workflow_id }}"><h2>{{ c.name }}</h2><p>{{ c.purpose }}</p>
 <div class="foot">{% if c.projects %}<span class="label ok">On for {{ c.projects|length }} project{{ 's' if c.projects|length > 1 }}</span>{% endif %}<span class="label dim">{{ origin(c) }}</span><span>{{ c.steps|length }} steps</span>{% if c.versions|length > 1 %}<span>version {{ c.version }} of {{ c.versions|length }}</span>{% endif %}</div></a>
-{% endfor %}</div>{% else %}<div class="empty"><h2>No workflows match</h2><p>{% if total %}<a href="/workflows">Clear the filter</a>{% else %}Run <code>uv run notebook seed</code> to add the research library, or write your own.{% endif %}</p></div>{% endif %}
+{% endfor %}</div>{% else %}<div class="empty"><h2>{{ 'No workflows match' if total else 'No workflows yet' }}</h2><p>{% if total %}<a href="/workflows">Clear the filter</a>{% else %}Run <code>uv run notebook seed</code> to add the research library, or write your own.{% endif %}</p></div>{% endif %}
 <details class="add mt" id="from-url"><summary hidden>Draft from a web page</summary>
 <form class="panel pad fields mt" method="post" action="/workflows/from-url"><label>Address<input name="url" type="url" placeholder="https://" required></label><div class="actions"><button class="primary">Fetch and draft</button><span class="muted small">The draft waits for you, with a link to the page.</span></div></form></details>
 {% endblock %}

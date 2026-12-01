@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import db, mirror, seeds
-from .store import Notebook, now, slugify
+from .store import Notebook, now, slugify, stamp
 from .workflows import Workflows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,9 +77,14 @@ def _build(folder: Path, target: Path) -> str:
     for project in json.loads(SEED.read_text(encoding="utf-8")):
         nb.create_project(project["name"])
         pid = slugify(project["name"])
+        clock = datetime(2026, 11, 1, 10, 0).astimezone()  # demo data: written on the day it is about, in order
         for e in project["entries"]:
-            nb.add_entry(pid, e["kind"], e["text"], source=e["source"], via=e.get("via", "seed"),
-                         why=e.get("why"), key=e.get("key"), date=e.get("date"))
+            if e["kind"] in ("event", "decision") and e.get("date"):
+                clock = max(clock, datetime.fromisoformat(e["date"]).replace(hour=10).astimezone())
+            clock += timedelta(minutes=23)
+            with nb.tx() as conn:
+                nb._insert(conn, pid, e["kind"], e["text"], source=e["source"], via=e.get("via", "seed"), why=e.get("why"),
+                           key=e.get("key"), date=e.get("date"), created_at=min(stamp(clock), now()))
             count += 1
         for wid in project["workflows_on"]:
             wf.activate(pid, wid, True, source="user", via="seed")

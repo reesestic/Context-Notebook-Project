@@ -40,7 +40,7 @@ The last one puts you in an empty folder, so neither AI can read our repo. Every
 
 1. Click **Import**. Under The AI's answer, paste `demo/imports/chatgpt_export.json` (have it on the clipboard: `pbcopy < "$NB/demo/imports/chatgpt_export.json"`).
 2. Click **Check it**.
-3. Read the line at the top: "6 claims: 1 conflict, 1 to check, 3 clean, 1 already known." If asked: the already-known one is shown next to your entry because the wording is not identical.
+3. Read the line at the top: "6 claims: 1 conflict, 1 to check, 3 with no conflict, 1 may already be known."
 4. Point at the conflict: the notebook says Dec 3, ChatGPT says Dec 4. Click **Keep Dec 3**.
 5. Point at the user study: ChatGPT worked it out itself. "We never ran that study." Click **Reject**.
 6. Click **Add these 3**.
@@ -55,7 +55,7 @@ Show **How to work on this** on the project page: One feature per session is on.
 claude -p "Load my CS 598 Final Project notebook. In five short lines: what it is, the next deadline, the latest decision and why, what is open, and which workflow to follow. Then record my decision 'Show the AGENTS.md baseline on a slide' because people will ask about it." --mcp-config "$NB/demo/data/mcp.json" --strict-mcp-config --allowedTools "mcp__project-notebook__*"
 ```
 
-Refresh the project page. The new decision is highlighted, tagged **You, through Claude Code**. "I decided it, Claude wrote it down, and the notebook shows both."
+Refresh the project page. The new decision is highlighted, tagged **You** and **through Claude Code**. "I decided it, Claude wrote it down, and the notebook shows both."
 
 Fallback: `demo/fallback/3-claude.txt`.
 
@@ -74,7 +74,7 @@ Fallback: `demo/fallback/4-codex.txt`.
 1. On the project page click **Find the workflow you used**.
 2. Point at a "From your timeline" line. "Every step points at what we actually did."
 3. Click **Tweak it**. **Add a step**: "Rehearse it out loud". Click **Save and switch on**.
-4. Back on the project page it is switched on. "Next session, Claude and Codex both get these steps."
+4. You land on the project page. The green bar says it is on and that One feature per session is also on. "Next session, Claude and Codex both get these steps." Optional: switch the other one off.
 
 Fallback: `demo/fallback/5-proposal.png`.
 

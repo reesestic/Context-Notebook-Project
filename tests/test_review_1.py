@@ -380,4 +380,4 @@ def test_near_misses_are_shown_side_by_side_not_folded(web, nb, project):
     page = web.get(f"/imports/{iid}").text
     for f in imp.facts(iid):
         if f["classification"] == "duplicate":
-            assert "looks already known" in page and f["text"] in page.split("already known or already decided")[0]
+            assert "may already be known" in page and f["text"] in page.split("already known, word for word")[0]

@@ -168,3 +168,55 @@ def test_ticking_something_off_does_not_make_you_its_author(nb, project):
     nb.edit_entry(q["entry_id"], state="done", source="user", via="app")
     e = nb.entries(project, kind="question", include_done=True)[0]
     assert (e["author"], e["author_via"], e["source"]) == ("codex", "codex-mcp-client", "user")
+
+
+# second UI review
+def test_using_only_the_date_keeps_the_words_the_reason_and_the_time(nb, project):
+    from notebook.imports import Imports
+    from test_imports import export, fact
+
+    e = nb.add_entry(project, "deadline", "Final presentation with a live demo", date="2026-12-03T14:00", key="talk", why="slot 5")
+    imp = Imports(nb)
+    iid = imp.run(export(fact("deadline", "The talk is on December 4", date="2026-12-04", key="talk")))["import_id"]
+    imp.resolve(f"{iid}-0", "use_date")
+    now = nb.entry(e["entry_id"])
+    assert (now["text"], now["date"], now["why"]) == ("Final presentation with a live demo", "2026-12-04T14:00", "slot 5")
+
+
+def test_same_leave_it_finishes_a_near_match(nb, project):
+    from notebook.imports import Imports
+    from test_imports import export, fact
+
+    nb.add_entry(project, "goal", "Cut re-explaining when switching between tools, and measure it against what tools do today")
+    imp = Imports(nb)
+    iid = imp.run(export(fact("goal", "Cut the re-explaining people do when switching between tools, and measure it")))["import_id"]
+    assert imp.open_imports() == [iid]
+    imp.resolve(f"{iid}-0", "keep_notebook")
+    assert imp.open_imports() == [] and len(nb.entries(project, kind="goal")) == 1
+
+
+def test_proposal_page_shows_the_version_that_was_cited(nb, project):
+    from starlette.testclient import TestClient
+    from notebook import propose
+    from notebook.web.app import create_app
+
+    ids = [nb.add_entry(project, "event", t)["entry_id"] for t in ("Read the brief", "Built it", "Tested it", "Submitted it")]
+    p = propose.save_proposal(nb, project, source="user", via="app")
+    nb.edit_entry(ids[1], text="Something else entirely")
+    with TestClient(create_app(nb, with_mcp=False), base_url="http://127.0.0.1:8765") as web:
+        page = web.get(f"/w/{p['workflow_id']}?v=1").text
+    assert "Built it" in page and "Something else entirely" not in page
+
+
+def test_tweaked_draft_is_replaced_not_discarded(nb, project):
+    wf = Workflows(nb)
+    wf.save_pending(dict(name="Flow", purpose="p", when_to_use="w", steps=["s"]), source="codex", via="x")
+    card = wf.tweak("flow", dict(name="Flow", purpose="p", when_to_use="w", steps=["t"]), from_version=1)
+    assert [v["state"] for v in card["versions"]] == ["replaced", "active"]
+
+
+def test_demo_history_is_spread_over_its_days(tmp_path):
+    demo.reset(tmp_path / "d")
+    nb = Notebook(tmp_path / "d")
+    days = {e["created_at"][:10] for e in nb.timeline("cs-598-final-project")}
+    assert len(days) >= 4

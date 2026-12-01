@@ -12,7 +12,7 @@
     <a class="btn" href="/w/{{ card.workflow_id }}/edit?v={{ v.version }}">Tweak it</a>
     <form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button name="action" value="discard">Discard</button></form>
   </div></div>
-{% elif v.state == 'discarded' %}<div class="notice">You discarded this version.</div>
+{% elif v.state in ('discarded', 'replaced') %}<div class="notice">{{ 'You discarded this version.' if v.state == 'discarded' else 'You replaced this draft with your own version.' }}</div>
 {% elif v.version != card.version %}<div class="notice plain">You are looking at version {{ v.version }}. Version {{ card.version }} is in use.<div class="actions"><form method="post" action="/w/{{ card.workflow_id }}/decide"><input type="hidden" name="version" value="{{ v.version }}"><button class="sm" name="action" value="set_current">Switch to version {{ v.version }}</button></form></div></div>{% endif %}
 <div class="cols"><div>{{ parts.steps(v, evidence) }}</div>
 <aside class="side">

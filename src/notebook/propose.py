@@ -65,7 +65,8 @@ def history(nb: Notebook, project: str) -> list[dict]:
     first: dict[str, dict] = {}
     latest: dict[str, dict] = {}
     for e in reversed(nb.timeline(project)):
-        if e["kind"] in ("event", "decision", "lesson"):
+        # a lesson or decision another AI reported is a claim about the work, not the work
+        if e["kind"] == "event" or (e["kind"] in ("decision", "lesson") and not e["import_id"]):
             first.setdefault(e["entry_id"], e)
             latest[e["entry_id"]] = e
 

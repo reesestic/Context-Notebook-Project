@@ -17,7 +17,7 @@
 </div><aside class="side">
   <section class="sec"><header><h2>History</h2><span class="n">{{ history|length }}</span></header>
   <ul class="entries">{% for h in history %}<li class="entry s-{{ h.source }}"><div class="t">{% if h.date %}<b>{{ h.date|day }}</b> {% endif %}{{ h.text|linkify }}</div>{% if h.why %}<div class="why">Why: {{ h.why }}</div>{% endif %}
-  <div class="meta">{{ parts.chip(h.source) }}<span>version {{ h.version }}, {{ h.created_at|day }}</span>{% if h|channel %}<span>{{ h|channel }}</span>{% endif %}{% if h.state != 'active' %}<span>{{ h.state }}</span>{% endif %}</div></li>{% endfor %}</ul></section>
+  <div class="meta">{{ parts.author(h) }}<span>version {{ h.version }}, {{ h.created_at|day }}</span>{% if h|channel and not h|hand %}<span>{{ h|channel }}</span>{% endif %}{% if h.state != 'active' %}<span>{{ h.state }}</span>{% endif %}</div></li>{% endfor %}</ul></section>
   {% if origin %}<section class="sec"><header><h2>Where it came from</h2></header><p><a href="/imports/{{ origin.id }}">Import from {{ SOURCE_LABEL.get(origin.ai, 'another AI') }}, {{ origin.created_at|day }}</a></p></section>{% endif %}
 </aside></div>
 {% endblock %}

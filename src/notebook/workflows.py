@@ -121,9 +121,9 @@ class Workflows:
                     match["state"] = "active"
             elif e["action"] == "set_current":
                 card["current"] = e["version"]
-            elif e["action"] == "discard":
+            elif e["action"] in ("discard", "replace"):
                 if match:
-                    match["state"] = "discarded"
+                    match["state"] = "replaced" if e["action"] == "replace" else "discarded"
                 if not any(v["state"] == "active" for v in card["versions"]):
                     card["state"] = "discarded"
         out = {}
@@ -251,10 +251,10 @@ class Workflows:
     def _claim(conn, target: dict) -> None:
         """A draft is decided once, even when two tabs decide at the same moment."""
         row = conn.execute("SELECT action FROM workflow_events WHERE workflow_id=? AND version=? AND action IN "
-                           "('approve','discard') LIMIT 1", (target["workflow_id"], target["version"])).fetchone()
+                           "('approve','discard','replace') LIMIT 1", (target["workflow_id"], target["version"])).fetchone()
         if row:
             raise NotebookError(f"version {target['version']} is already "
-                                f"{'active' if row['action'] == 'approve' else 'discarded'}.")
+                                f"{'active' if row['action'] == 'approve' else 'discarded' if row['action'] == 'discard' else 'replaced'}.")
 
     def approve(self, workflow_id: str, version: int, *, actor: str = "user") -> dict:
         target = self.version(workflow_id, version)
@@ -266,11 +266,11 @@ class Workflows:
             self.activate(target["origin_project"], target["workflow_id"], True, source="user", via="app")
         return self.get(workflow_id)
 
-    def discard(self, workflow_id: str, version: int, *, actor: str = "user") -> None:
+    def discard(self, workflow_id: str, version: int, *, actor: str = "user", replaced: bool = False) -> None:
         target = self.version(workflow_id, version)
         with self.nb.tx() as conn:
             self._claim(conn, target)
-            self._event(conn, target["workflow_id"], target["version"], "discard", actor)
+            self._event(conn, target["workflow_id"], target["version"], "replace" if replaced else "discard", actor)
         self.nb.sync_mirror(workflow_id=target["workflow_id"])
 
     def tweak(self, workflow_id: str, card: Any, *, from_version: int | None = None,
@@ -288,7 +288,7 @@ class Workflows:
             via="app", origin_project=origin, evidence=base["evidence"], events=("approve",),
             actor="user")
         if was_pending and not fork:
-            self.discard(base["workflow_id"], base["version"])
+            self.discard(base["workflow_id"], base["version"], replaced=True)
         if clean["source_type"] == "learned" and origin:
             self.activate(origin, wid, True, source="user", via="app")
         return self.get(wid)

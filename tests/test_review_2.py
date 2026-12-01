@@ -79,7 +79,7 @@ def test_small_word_contradictions_are_never_folded_away(web, nb, project, a, b)
     iid = imp.run(export(fact("note", b)))["import_id"]
     f = imp.fact(f"{iid}-0")
     assert not f["exact"]
-    assert b in web.get(f"/imports/{iid}").text.split("already known or already decided")[0]
+    assert b in web.get(f"/imports/{iid}").text.split("already known, word for word")[0]
 
 
 # 4
@@ -197,7 +197,7 @@ def test_near_misses_stay_on_review_after_the_last_waiting_fact(web, nb, project
     assert labels == ["duplicate", "new"]
     imp.resolve(f"{iid}-1", "reject")
     page = web.get("/review").text
-    assert "looks already known" in page and "Nothing is waiting" not in page
+    assert "may already be known" in page and "Nothing is waiting" not in page
     imp.resolve(f"{iid}-0", "keep_both")
     assert "Nothing is waiting" in web.get("/review").text
 

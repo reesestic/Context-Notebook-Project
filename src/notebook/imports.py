@@ -32,7 +32,7 @@ from .store import (SINGLETONS, Notebook, NotebookError, clean_date, clean_line,
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "export.v1.json"
 MAX_BYTES = 1_000_000
-ACTIONS = ("accept", "use_import", "keep_notebook", "keep_both", "reject")
+ACTIONS = ("accept", "use_import", "use_date", "keep_notebook", "keep_both", "reject")
 
 STOP = set(
     "a an the and or of to in on at by for from with is are was were be been being as it its this that "
@@ -623,12 +623,14 @@ class Imports:
         fact = self.fact(fact_id)
         if fact["action"]:
             raise NotebookError(f"already decided: {fact['action']['action']}.")
-        if action in ("use_import", "keep_notebook") and not fact["matched"]:
+        if action in ("use_import", "use_date", "keep_notebook") and not fact["matched"]:
             raise NotebookError(f"'{action}' needs a matching notebook entry. Use accept or reject.")
         if action == "accept" and fact["classification"] == "conflict":
             raise NotebookError("this conflicts with the notebook. Choose use_import, keep_notebook or keep_both.")
         if shown is not None and shown != fact["shown"]:
             raise NotebookError("the notebook changed after this page was loaded. Look at the claim again.")
+        if action == "use_date" and not fact["date"]:
+            raise NotebookError("the import gives no date.")
         if action == "keep_both" and fact["kind"] in SINGLETONS:
             raise NotebookError(f"a project has one {fact['kind']}. Keep yours or use the imported one.")
         source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
@@ -655,6 +657,12 @@ class Imports:
             elif action == "use_import":
                 entry_id = self.nb._insert(conn, fact["project_id"], matched["kind"], new_text,
                                            key=fact["key"] or matched["key"], entry_id=matched["entry_id"], **fields)
+            elif action == "use_date":  # only the date moves; the words, the reason and a known time stay
+                old, new = matched["date"] or "", fact["date"]
+                when = new + old[10:] if "T" not in new and "T" in old else new
+                entry_id = self.nb._insert(conn, fact["project_id"], matched["kind"], matched["text"], why=matched["why"],
+                                           key=matched["key"], date=when, source=source, via="import",
+                                           import_id=fact["import_id"], entry_id=matched["entry_id"])
             elif action == "keep_notebook":
                 entry_id = matched["entry_id"]
             conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "

@@ -132,6 +132,16 @@ def plain_reason(fact: dict) -> str:
     return r[:1].upper() + r[1:] + "."
 
 
+def flagtext(flag: str, ai: str) -> str:
+    """Flags in words for the person deciding."""
+    return {"evidence is inferred": f"{ai} guessed this from something else", "evidence is unknown": f"{ai} does not know where this came from",
+            "no evidence given": f"{ai} gave no source", "evidence has no detail": "The source has no detail",
+            "low confidence": f"{ai} is not sure", "a number the notebook has not seen": "It has a number your notebook has never seen",
+            "a link the notebook has not seen": "It has a link your notebook has never seen",
+            "a name the notebook has not seen": "It has a name your notebook has never seen",
+            "close to something the notebook says": "It is close to something your notebook says"}.get(flag, flag[:1].upper() + flag[1:])
+
+
 def source_line(fact: dict, ai: str) -> str:
     """Make it plain that the confidence is the other AI's claim, not ours."""
     sure = {"high": "says it is sure", "medium": "says it is fairly sure", "low": "says it is not sure"}[fact["confidence"]]
@@ -144,13 +154,22 @@ def source_line(fact: dict, ai: str) -> str:
     return f"{ai} {sure}. Source it gave: {kind}{detail}."
 
 
+VIA_AI = {"claude-code": "claude", "codex-mcp-client": "codex"}
+
+
+def hand(entry: dict) -> str:
+    """The AI that did the writing, when the words are said to be the user's."""
+    via = entry.get("author_via") or entry["via"]
+    return VIA_AI.get(via, "") if (entry.get("author") or entry["source"]) == "user" else ""
+
+
 def via_note(entry: dict) -> str:
     """Say something only when the channel does not match the claimed source."""
     via, source = entry["via"].lower(), entry["source"]
     if via == "import":
         return "from an import"
     if source == "user" and via not in ("app", "cli", "seed"):
-        return channel(entry)
+        return "" if hand(entry) else channel(entry)
     return ""
 
 
@@ -170,7 +189,7 @@ def origin(card: dict) -> str:
 
 env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(), trim_blocks=True,
                   lstrip_blocks=True)
-env.filters.update(clock=clock, channel=channel, fresh=fresh, plain_reason=plain_reason, source_line=source_line,
+env.filters.update(hand=hand, flagtext=flagtext, clock=clock, channel=channel, fresh=fresh, plain_reason=plain_reason, source_line=source_line,
                    linkify=linkify, day=day, until=until, ago=ago, via_note=via_note, strong=is_strong)
 env.globals.update(KIND_LABEL=KIND_LABEL, SECTION_LABEL=SECTION_LABEL, SOURCE_LABEL=SOURCE_LABEL, KINDS=KINDS,
                    today=today, origin=origin)
@@ -203,6 +222,7 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
     def go(url: str, message: str = "", kind: str = "ok") -> RedirectResponse:
         response = RedirectResponse(url, status_code=303)
         if message:
+            message = message[:1].upper() + message[1:]
             response.set_cookie("flash", quote(f"{kind}|{message[:600]}"), httponly=True, samesite="strict", max_age=30)
         return response
 
@@ -263,7 +283,10 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         sources: dict[str, int] = {}
         for e in entries:
             sources[e["source"]] = sources.get(e["source"], 0) + 1
-        return render(request, "project.html", p=p, by_kind=by_kind, active=active, tab="overview",
+        after = seeded_at()
+        arrived = [e for e in entries if e["via"] == "import" and fresh(e, after)]
+        return render(request, "project.html", p=p, arrived=arrived, learned_on=any(c["source_type"] == "learned" for c in active),
+                      by_kind=by_kind, active=active, tab="overview",
                       inactive=[c for c in wf.list() if c["workflow_id"] not in on],
                       waiting_here=len(imp.queue(p["id"])), sources=sorted(sources.items(), key=lambda s: -s[1]),
                       proposals=[v for v in wf.pending() if v["origin_project"] == p["id"]])
@@ -360,10 +383,17 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
                       names={p["id"]: p["name"] for p in nb.projects()})
 
     def review_decide(request, form):
+        before = imp.fact(request.path_params["id"])
         f = imp.resolve(request.path_params["id"], text(form, "action"), text=text(form, "text") or None,
                         shown=text(form, "shown") if "shown" in form else None)
-        done = {"accept": "Added to the notebook.", "use_import": "Updated. The old value is in its history.",
-                "keep_notebook": "Kept what the notebook had.", "keep_both": "Kept both.", "reject": "Rejected."}
+        ai = SOURCE_LABEL.get(f["ai"], "The AI")
+        claim = f["text"] if len(f["text"]) <= 90 else f["text"][:87] + "..."
+        mine = before["matched"] or {}
+        kept = day(mine["date"]) if mine.get("date") and f["date"] and mine["date"][:10] != f["date"][:10] else "your notebook's version"
+        done = {"accept": f'Added: "{claim}"', "use_import": f'Changed to: "{claim}" The old version is in its history.',
+                "use_date": f"Moved to {day(f['date'])}. The old date is in its history.",
+                "keep_notebook": f'Kept {kept}. {ai}\'s claim was not added.', "keep_both": f'Kept both. Added: "{claim}"',
+                "reject": f'Not added: "{claim}"'}
         return go(back(request, "/review"), done[f["action"]["action"]])
 
     def review_accept_clean(request, form):
@@ -371,7 +401,7 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         n = imp.accept_clean(request.path_params["id"], ids)
         if n == 0:
             return go(back(request, "/review"), "Those were already decided.")
-        return go(back(request, "/review"), f"{n} fact{'s' if n != 1 else ''} added to the notebook.")
+        return go(back(request, "/review"), f"{n} claim{'s' if n != 1 else ''} added to the notebook.")
 
     # -- workflows --------------------------------------------------------------
 
@@ -414,9 +444,10 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         evidence = {}
         for step in shown["steps"]:
             for ref in step.get("evidence", []):
-                try:
-                    evidence[ref] = nb.entry(ref.split("@")[0])
-                except NotebookError:
+                eid, _, n = ref.partition("@")
+                try:  # the version that was cited, not whatever the entry says now
+                    evidence[ref] = next(h for h in nb.entry_history(eid) if not n or str(h["version"]) == n)
+                except (NotebookError, StopIteration):
                     pass
         return render(request, "workflow.html", card=card, v=shown, children=children, evidence=evidence,
                       from_timeline=shown["source_type"] == "learned" and has_evidence(shown))
@@ -439,15 +470,24 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         wid = request.path_params["id"]
         c = wf.tweak(wid, card_from(form), from_version=int(text(form, "from_version") or 1),
                      fork=form.get("fork") == "1")
+        origin_id = c["origin_project"]
+        if c["source_type"] == "learned" and origin_id in c["projects"] and form.get("from_draft") == "1":
+            return go(f"/p/{origin_id}", switched_on(c, origin_id))
         return go(f"/w/{c['workflow_id']}", f"Saved as version {c['version']}. Earlier versions are still there.")
+
+    def switched_on(c: dict, pid: str) -> str:
+        others = [x["name"] for x in wf.active_for(pid) if x["workflow_id"] != c["workflow_id"]]
+        also = f" {', '.join(others)} {'is' if len(others) == 1 else 'are'} also on." if others else ""
+        return f"{c['name']} is on. {len(c['steps'])} steps. Every AI that loads this project gets them.{also}"
 
     def workflow_decide(request, form):
         wid, action = request.path_params["id"], text(form, "action")
         version = int(text(form, "version") or 1)
         if action == "approve":
             c = wf.approve(wid, version)
-            where = f" It is on for {', '.join(c['projects'])}." if c["projects"] else ""
-            return go(f"/w/{c['workflow_id']}", f"Approved.{where}")
+            if c["source_type"] == "learned" and c["origin_project"] in c["projects"]:
+                return go(f"/p/{c['origin_project']}", switched_on(c, c["origin_project"]))
+            return go(f"/w/{c['workflow_id']}", "Approved. Switch it on for a project with the switches on this page.")
         if action == "discard":
             wf.discard(wid, version)
             return go("/review", "Discarded.")
@@ -490,7 +530,8 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
         names = {"claude-code": "Claude Code", "codex-mcp-client": "Codex"}
         seen = [{"name": names.get(r["via"], r["via"]), "at": r["at"]} for r in rows]
         custom = nb.dir.resolve() != Path("~/.project-notebook").expanduser().resolve()
-        return render(request, "connect.html", root=str(ROOT), port=request.url.port or 8765, seen=seen, custom_dir=custom)
+        return render(request, "connect.html", root=str(ROOT).replace(str(Path.home()), "$HOME"),
+                      data_shown=str(nb.dir).replace(str(Path.home()), "$HOME"), port=request.url.port or 8765, seen=seen, custom_dir=custom)
 
     def not_found(request, exc):
         return render(request, "error.html", 404, message="There is nothing at this address.")

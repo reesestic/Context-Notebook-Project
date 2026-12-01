@@ -39,8 +39,12 @@ class NotebookError(ValueError):
     """Bad input. The message is written for the AI or person who sent it."""
 
 
+def stamp(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return stamp(datetime.now(timezone.utc))
 
 
 def today() -> str:
@@ -224,6 +228,7 @@ class Notebook:
         state: str = "active",
         import_id: str | None = None,
         entry_id: str | None = None,
+        created_at: str | None = None,
     ) -> str:
         if entry_id is None and kind in SINGLETONS:
             row = conn.execute(
@@ -243,7 +248,7 @@ class Notebook:
             "INSERT INTO entries(entry_id,version,project_id,kind,text,why,key,date,state,"
             "source,via,import_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (entry_id, version, project_id, kind, text, why, key, date, state,
-             source, via, import_id, now()),
+             source, via, import_id, created_at or now()),
         )
         return entry_id
 

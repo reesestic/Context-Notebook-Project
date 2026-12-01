@@ -5,7 +5,7 @@
 <div class="head"><div><h1>{{ p.name }}</h1></div><a class="btn primary" href="/import?project={{ p.id }}">Import from an AI</a></div>
 {{ parts.tabs(p, tab) }}
 {% if imports %}<ul class="entries">{% for i in imports %}
-<li class="entry s-{{ i.ai if i.ai in SOURCE_LABEL else 'other' }}"><div class="body"><div class="t"><a href="/imports/{{ i.id }}">Export from {{ SOURCE_LABEL.get(i.ai, 'another AI') }}</a></div><span class="when">{{ i.created_at|day }}</span></div>
-<div class="meta"><span>{{ i.facts }} facts</span><span>{{ i.conflict }} conflicts</span><span>{{ i.duplicate }} already known</span>{% if i.waiting %}<a class="due" href="/review?project={{ p.id }}">{{ i.waiting }} waiting</a>{% else %}<span>all decided</span>{% endif %}</div></li>
+<li class="entry s-{{ i.ai if i.ai in SOURCE_LABEL else 'other' }}"><div class="body"><div class="t"><a href="/imports/{{ i.id }}">Import from {{ SOURCE_LABEL.get(i.ai, 'another AI') }}</a></div><span class="when">{{ i.created_at|day }}</span></div>
+<div class="meta"><span>{{ i.facts }} claims</span><span>{{ i.conflict }} conflict{{ 's' if i.conflict != 1 }}</span><span>{{ i.duplicate }} already known</span>{% if i.waiting %}<a class="due" href="/review?project={{ p.id }}">{{ i.waiting }} waiting</a>{% else %}<span>all decided</span>{% endif %}</div></li>
 {% endfor %}</ul>{% else %}<div class="empty"><h2>No imports yet</h2><p>Ask ChatGPT, Claude or Gemini what it knows about this project and check it against the notebook.</p></div>{% endif %}
 {% endblock %}

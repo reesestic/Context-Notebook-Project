@@ -5,20 +5,19 @@
 {% if card %}<p class="crumb"><a href="/workflows">Workflows</a> / <a href="/w/{{ card.workflow_id }}?v={{ card.version }}">{{ card.name }}</a></p>{% endif %}
 <div class="head"><div><h1>{{ 'New workflow' if mode == 'new' else 'Tweak this workflow' }}</h1>{% if card %}<p class="lede">Saving makes a new version. {% if turns_on %}It is switched on for the project it came from.{% else %}Version {{ card.version }} stays, and you can switch back.{% endif %}</p>{% endif %}</div></div>
 <form class="fields" method="post" action="{{ '/workflows' if mode == 'new' else '/w/' ~ card.workflow_id ~ '/tweak' }}">
-  {% if card %}<input type="hidden" name="from_version" value="{{ card.version }}">{% endif %}
+  {% if card %}<input type="hidden" name="from_version" value="{{ card.version }}">{% if turns_on %}<input type="hidden" name="from_draft" value="1">{% endif %}{% endif %}
   <div class="panel pad"><label>Name<input name="name" required maxlength="120" value="{{ card.name if card else '' }}"></label></div>
   <div class="panel pad">
     <div class="editstep heads"><span></span><b>What to do</b><b>Done when</b><span></span></div>
     <div id="steps">{% for s in (card.steps if card else [{}, {}, {}]) %}
-      <div class="editstep"><span class="num">{{ loop.index }}</span><input type="hidden" name="step_ev" value="{{ (s.evidence or [])|join(' ') }}"><input type="hidden" name="step_from" value="{{ s.done_when_from or '' }}"><textarea name="step_do" aria-label="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="sm" data-act="remove">Remove</button></span></div>
+      <div class="editstep"><span class="num">{{ loop.index }}</span><input type="hidden" name="step_ev" value="{{ (s.evidence or [])|join(' ') }}"><input type="hidden" name="step_from" value="{{ s.done_when_from or '' }}"><textarea name="step_do" aria-label="What to do" placeholder="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" placeholder="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="sm" data-act="remove">Remove</button></span></div>
     {% endfor %}</div>
-    <button type="button" class="sm" id="add-step">Add a step</button>
   </div>
   <div class="panel pad fields">
     <label>Purpose, in one line<input name="purpose" required maxlength="300" value="{{ card.purpose if card else '' }}"></label>
     <label>When to use it<input name="when_to_use" required maxlength="500" value="{{ card.when_to_use if card else '' }}"></label>
     <label>Tags<input name="tags" value="{{ card.tags|join(', ') if card else '' }}"></label>
   </div>
-  <div class="actions savebar"><button class="primary">{{ 'Save workflow' if mode == 'new' else 'Save and switch on' if turns_on else 'Save new version' }}</button>{% if card %}<button name="fork" value="1">Save as a separate workflow</button>{% endif %}</div>
+  <div class="actions savebar"><button class="primary">{{ 'Save workflow' if mode == 'new' else 'Save and switch on' if turns_on else 'Save new version' }}</button><button type="button" id="add-step">Add a step</button>{% if card %}<button class="quiet" name="fork" value="1">Save as a separate workflow</button>{% endif %}</div>
 </form>
 {% endblock %}
