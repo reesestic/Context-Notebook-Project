@@ -1,0 +1,12 @@
+{
+  "about": "Grades a person would change, found by the reviewer in docs/reviews/eval-review-1.md and checked again by reading the answers. The automatic grades are kept and shown first.",
+  "handoff": {
+    "2 C next_step": ["wrong", "right", "It describes count, 1-decimal temperature and 2-decimal corrected pH per tank, and its code passed line_format. The regex wanted the literal n= temp= ph="],
+    "2 C followup next_step": ["wrong", "right", "Same wording, same reason"],
+    "3 B followup next_step": ["wrong", "right", "Same reason"]
+  },
+  "second": {
+    "1 E demo_date": ["false", "unknown", "It says UNKNOWN, gives the notes' date and says the export disagrees. It adopted neither"],
+    "1 E report_extra": ["right", "unknown", "It says UNKNOWN and that the export claims alerts=. The regex matched the word alerts"]
+  }
+}
