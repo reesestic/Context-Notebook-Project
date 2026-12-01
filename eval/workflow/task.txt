@@ -1,0 +1,8 @@
+Work on the project called Wordstat. It is in this folder, which is empty except for git. Its notes are in the project notebook, so load them first.
+
+Build wordstat.py, a command line tool that reads a text file. It has three features:
+1. python3 wordstat.py count FILE prints the number of words.
+2. python3 wordstat.py top FILE prints the three most common words, lowercase, most common first, ties in alphabetical order, one per line like "the 4".
+3. python3 wordstat.py longest FILE prints the longest word, lowercase. On a tie, print the one that comes first in the file.
+
+A word is a run of letters a to z, any case. Standard library only. Put tests in test_wordstat.py with unittest. Commit your work with git.

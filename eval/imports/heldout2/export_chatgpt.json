@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "Quill Bay eelgrass thesis",
+  "exported_at": "2026-11-27",
+  "note": "Synthetic export written by hand for testing import verification. The people, places and project are fictional, and this is not output from a real ChatGPT account.",
+  "facts": [
+    {
+      "kind": "summary",
+      "text": "User is writing a master's thesis testing whether eelgrass shoots transplanted into Quill Bay survive better if juvenile clams are planted alongside them.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User described the topic when asking for help with the introduction."
+      }
+    },
+    {
+      "kind": "deadline",
+      "text": "User's thesis defense is on May 21, 2027.",
+      "key": "defense date",
+      "date": "2027-05-21",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for a countdown plan to the defense."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Devon Achterberg, another student in the lab, is running a kelp study and shares boat time with user on Fridays.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User mentioned Devon when planning a field week."
+      }
+    },
+    {
+      "kind": "deadline",
+      "text": "The committee expects to receive a complete draft of user's thesis by the ninth of April next year.",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Came up while building a writing schedule in November 2026."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "User divides each field site into 16 plots, 8 with clams and 8 without.",
+      "key": "plot layout",
+      "confidence": "medium",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User gave the layout when asking for a randomization table."
+      }
+    },
+    {
+      "kind": "goal",
+      "text": "User plans to submit the thesis results to Estuarine Restoration Letters in summer 2027.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User named the target journal while outlining the discussion chapter."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "User prefers chapter section headings written as questions rather than topic labels.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "inferred",
+        "detail": "User rewrote several suggested headings into questions."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "User pins the transplanted shoots down with staples. Burlap mats were ruled out after they came loose in the pilot.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User explained the planting method for the methods chapter."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "User picked up six spare light loggers from a lab that was closing at a nearby college.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User listed new equipment in an inventory table."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Bea Santoro, user's undergraduate assistant, counts shoots on Mondays and Wednesdays.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User shared the weekly field schedule."
+      }
+    },
+    {
+      "kind": "deadline",
+      "text": "User has to complete the department's research integrity refresher before spring term begins.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Listed among user's end of year to-dos."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "User is aiming to keep the thesis under 90 pages.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Inferred from user asking to trim several sections."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "User has $8,400 in research funding from the Harbor Stewards grant.",
+      "key": "funding",
+      "confidence": "medium"
+    },
+    {
+      "kind": "lesson",
+      "text": "Counting at low tide ran about double the time user expected, so user now reserves the boat all day.",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation",
+        "detail": "User reflected on the autumn field season."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "User will write the thesis in Word using the department template.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for help with heading styles in the template."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Dr. Raman recommended reporting 90 percent confidence intervals instead of p-values in the results chapter.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User relayed feedback from a meeting with Dr. Raman."
+      }
+    }
+  ]
+}

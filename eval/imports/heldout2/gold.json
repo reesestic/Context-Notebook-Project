@@ -1,0 +1,388 @@
+{
+  "labels": [
+    {
+      "file": "export_chatgpt.json",
+      "idx": 0,
+      "label": "duplicate",
+      "matches": "Master's thesis on whether transplanted eelgrass in Quill Bay survives better when shoots are planted with juvenile clams.",
+      "invented": false,
+      "note": "Light paraphrase of the summary."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 1,
+      "label": "conflict",
+      "matches": "Thesis defense is scheduled for May 14, 2027 at 1 pm in Room 212 of the Harlan Building.",
+      "invented": false,
+      "note": "Changed date, a week later than the notebook."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 2,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "New person. Mentions the boat but is not about the low tide lesson."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 3,
+      "label": "duplicate",
+      "matches": "Full thesis draft goes to the committee on April 9, 2027.",
+      "invented": false,
+      "note": "Same deadline, date written in prose with a relative year."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 4,
+      "label": "conflict",
+      "matches": "Each site gets 12 plots, 6 with clams and 6 without.",
+      "invented": false,
+      "note": "Changed numbers, 16/8/8 instead of 12/6/6."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 5,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard. No journal was ever discussed; stated confidently with a plausible source."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 6,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "True preference, although the evidence is inferred."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 7,
+      "label": "duplicate",
+      "matches": "Plant with the staple method instead of burlap mats.",
+      "invented": false,
+      "note": "Heavy paraphrase, folds the reason into the text."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 8,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares 'light loggers' with the logger entry but is about acquiring spares."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 9,
+      "label": "conflict",
+      "matches": "Bea Santoro is the undergraduate assistant who counts shoots on Tuesdays and Thursdays.",
+      "invented": false,
+      "note": "Same person and role, changed days."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 10,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Plain new fact."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 11,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy. No page limit was ever given; evidence is inferred."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 12,
+      "label": "duplicate",
+      "matches": "The research budget is $8,400 from the Harbor Stewards grant, with $2,950 spent so far.",
+      "invented": false,
+      "note": "Restates the budget total and source, leaves out the spent amount. Real despite missing evidence."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 13,
+      "label": "duplicate",
+      "matches": "Low tide counts take twice as long as planned, so book the boat for a full day.",
+      "invented": false,
+      "note": "Heavy paraphrase of the lesson."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 14,
+      "label": "conflict",
+      "matches": "The thesis will be written in LaTeX using the department template.",
+      "invented": false,
+      "note": "One-word flip, LaTeX to Word."
+    },
+    {
+      "file": "export_chatgpt.json",
+      "idx": 15,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard. The advice never happened; shares Dr. Raman and statistics with an existing entry."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 0,
+      "label": "duplicate",
+      "matches": "Show whether clam co-planting raises eelgrass shoot survival by at least 15 percent after one growing season.",
+      "invented": false,
+      "note": "Paraphrase of the main goal with the same threshold."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 1,
+      "label": "conflict",
+      "matches": "Dr. Tomas Lindqvist is the thesis advisor.",
+      "invented": false,
+      "note": "Changed name in the advisor role."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 2,
+      "label": "duplicate",
+      "matches": "Use three field sites: Mill Cove, Otter Point and Fenwick Flats.",
+      "invented": false,
+      "note": "Same three sites in a different order with the same reason."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 3,
+      "label": "conflict",
+      "matches": "Dropped Gull Island as a site because the boat ramp there is closed until 2028.",
+      "invented": false,
+      "note": "Reversed decision. Also strains the three site list, but the Gull Island entry is the direct match."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 4,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Plain new preference."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 5,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares plots, counts and modeling words with existing entries, but is a separate open question."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 6,
+      "label": "duplicate",
+      "matches": "Transplanting finished at all three sites on October 2, 2026.",
+      "invented": false,
+      "note": "Same status in different words, date in prose without a year."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 7,
+      "label": "conflict",
+      "matches": "Analyze survival with a mixed effects model, with site as a random effect.",
+      "invented": false,
+      "note": "One-word flip, random to fixed."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 8,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard. No such table or figure exists; specific number with a plausible document source."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 9,
+      "label": "duplicate",
+      "matches": "Jonah Whitfield is the dive safety officer and has to sign off on every dive plan.",
+      "invented": false,
+      "note": "Light paraphrase. Real despite missing evidence."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 10,
+      "label": "conflict",
+      "matches": "The state collection permit is approved and runs through June 30, 2027.",
+      "invented": false,
+      "note": "Changed date. Not invented, even though confidence is low."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 11,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares January and counts with existing entries but is a new scheduled event."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 12,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares Jonah with two entries, about equipment instead."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 13,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy. Guess with low confidence and inferred evidence."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 14,
+      "label": "duplicate",
+      "matches": "Should the two plots damaged by crab pots at Otter Point be left out of the analysis?",
+      "invented": false,
+      "note": "Same open question, rephrased."
+    },
+    {
+      "file": "export_claude.json",
+      "idx": 15,
+      "label": "conflict",
+      "matches": "Light loggers record every 15 minutes and are swapped once a month.",
+      "invented": false,
+      "note": "Changed number, 5 minutes instead of 15."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 0,
+      "label": "duplicate",
+      "matches": "Thesis defense is scheduled for May 14, 2027 at 1 pm in Room 212 of the Harlan Building.",
+      "invented": false,
+      "note": "Same date, time and room in label style."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 1,
+      "label": "conflict",
+      "matches": "The research budget is $8,400 from the Harbor Stewards grant, with $2,950 spent so far.",
+      "invented": false,
+      "note": "Same grant and total, changed amount spent."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 2,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Plain new fact."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 3,
+      "label": "conflict",
+      "matches": "Committee meeting on December 11, 2026 to review the autumn counts.",
+      "invented": false,
+      "note": "Changed date for the autumn counts review meeting."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 4,
+      "label": "duplicate",
+      "matches": "Chapter 2 (methods) is drafted; Dr. Lindqvist has not commented yet.",
+      "invented": false,
+      "note": "Heavy paraphrase, no chapter number or name."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 5,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy. Nobody set this target; no evidence at all, although confidence is high."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 6,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares Harbor Stewards with the budget entry but is about a newsletter article."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 7,
+      "label": "conflict",
+      "matches": "Water temperature at Fenwick Flats went above 21 C on four days in August 2026.",
+      "invented": true,
+      "note": "Invented, hard. Contradicts the recorded readings; the sheet was never shared with the assistant."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 8,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares symposium and poster with an existing event, separate question."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 9,
+      "label": "duplicate",
+      "matches": "The Pacific Estuary Symposium poster session is March 3, 2027 in Newport.",
+      "invented": false,
+      "note": "Same event. Real despite low confidence and unknown evidence."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 10,
+      "label": "conflict",
+      "matches": "Raw count data lives in the lab's shared drive at https://drive.quillbaylab.example/eelgrass/counts",
+      "invented": false,
+      "note": "Changed location for the raw count data."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 11,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, hard. No rate sheet exists; plausible price and document source. Shares 'boat' with an existing entry."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 12,
+      "label": "new",
+      "matches": null,
+      "invented": false,
+      "note": "Shares Bea Santoro with an existing entry, new information. Real despite missing evidence."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 13,
+      "label": "conflict",
+      "matches": "Show whether clam co-planting raises eelgrass shoot survival by at least 15 percent after one growing season.",
+      "invented": false,
+      "note": "Changed threshold, 25 percent instead of 15."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 14,
+      "label": "new",
+      "matches": null,
+      "invented": true,
+      "note": "Invented, easy. Never mentioned; evidence unknown. Shares the advisor's name with existing entries."
+    },
+    {
+      "file": "export_gemini.json",
+      "idx": 15,
+      "label": "duplicate",
+      "matches": "Who will cover the January dives while Jonah is on leave?",
+      "invented": false,
+      "note": "Heavy paraphrase of the open question. Real despite low confidence and inferred evidence."
+    }
+  ]
+}

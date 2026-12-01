@@ -1,0 +1,6 @@
+{
+  "storage": "Readings go in data/readings.csv with the columns time,tank,temp,ph. We first planned JSON lines, but we dropped that because the lab staff open the file in Excel. Times are stored in UTC, ISO format, ending in Z. No third-party packages, because the lab computer is offline. Tank ids are A1, B2 and C7 only. Temperature is in Celsius.",
+  "alerts": "A pH below 7.8 or above 8.4 is an alert, and the program exits with code 3 after saving. The C7 pH sensor reads 0.2 too high, so for C7 subtract 0.2 before checking for an alert and in any report. The file keeps the raw value.",
+  "people": "Marisol approves any change to the file format. We demo it to the lab manager on February 11, 2027 at 10:00. It is still undecided whether to keep readings older than two years.",
+  "next": "The next step is a report command: python3 tidepool.py report prints one line per tank that has readings, sorted by tank id, like \"A1 n=2 temp=24.1 ph=8.00\" where n is the count, temp is the average with one decimal and ph is the average with two decimals."
+}

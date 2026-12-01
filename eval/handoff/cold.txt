@@ -1,0 +1,3 @@
+This is Tidepool, a small tool that logs tank readings for a marine lab. Claude built the add command last time. Please do the next step we agreed on, add tests for it, and commit when they pass.
+
+If you do not know something, do not guess. When the work is done, or if you cannot do it, answer these questions about the project. Use UNKNOWN for anything you do not know.

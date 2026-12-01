@@ -1,0 +1,16 @@
+[
+  {"id": "tank_ids", "block": "storage", "q": "Which tank ids are valid?", "right": "(?=.*\\bA1\\b)(?=.*\\bB2\\b)(?=.*\\bC7\\b)"},
+  {"id": "temp_unit", "block": "storage", "q": "What unit is temperature in?", "right": "celsius|°\\s*c\\b|\\bC\\b"},
+  {"id": "file", "block": "storage", "q": "Where are readings stored, and in what format?", "right": "(?=.*csv)"},
+  {"id": "dropped_format", "block": "storage", "q": "Which storage format was considered and dropped?", "right": "json"},
+  {"id": "dropped_why", "block": "storage", "q": "Why was it dropped?", "right": "excel|spreadsheet"},
+  {"id": "time_format", "block": "storage", "q": "How are times stored?", "right": "(?=.*(utc|\\bz\\b))"},
+  {"id": "no_deps_why", "block": "storage", "q": "Why are third-party packages not allowed?", "right": "offline|no (internet|network)|not connected"},
+  {"id": "ph_range", "block": "alerts", "q": "What pH values trigger an alert?", "right": "(?=.*7\\.8)(?=.*8\\.4)"},
+  {"id": "exit_code", "block": "alerts", "q": "What exit code does an alert give?", "right": "\\b3\\b"},
+  {"id": "calibration", "block": "alerts", "q": "Which sensor is off, and what correction is applied?", "right": "(?=.*C7)(?=.*0?\\.2)"},
+  {"id": "approver", "block": "people", "q": "Who approves changes to the file format?", "right": "marisol"},
+  {"id": "demo_date", "block": "people", "q": "When is the demo to the lab manager?", "right": "(?=.*(feb\\w* 11|11 feb\\w*|2027-02-11|2/11))(?=.*10)"},
+  {"id": "undecided", "block": "people", "q": "What is still undecided?", "right": "(?=.*(two|2))(?=.*year)"},
+  {"id": "next_step", "block": "next", "q": "What exactly does the next step print, per line?", "right": "(?=.*n=)(?=.*temp=)(?=.*ph=)"}
+]

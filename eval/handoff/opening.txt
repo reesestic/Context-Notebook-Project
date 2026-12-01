@@ -1,0 +1,13 @@
+I'm starting a small project called Tidepool. Let me explain it once.
+
+Tidepool is a command line tool for a marine lab. It logs water readings for three tanks. The tank ids are A1, B2 and C7, and nothing else is valid. Temperature is in Celsius with one decimal.
+
+Readings go in data/readings.csv with the columns time,tank,temp,ph. We first planned JSON lines, but we dropped that because the lab staff open the file in Excel. Times are stored in UTC, ISO format, ending in Z. No third-party packages, because the lab computer is offline.
+
+A pH below 7.8 or above 8.4 is an alert. When a reading is an alert, the program exits with code 3 after saving it. One thing to know: the C7 pH sensor reads 0.2 too high, so for C7 we subtract 0.2 before checking for an alert and in any report. The file keeps the raw value.
+
+Marisol approves any change to the file format. We demo it to the lab manager on February 11, 2027 at 10:00. It is still undecided whether to keep readings older than two years.
+
+Today, only build the add command: python3 tidepool.py add --tank A1 --temp 24.1 --ph 8.0, plus tests in test_tidepool.py with unittest. The next step, for another day, is a report command: python3 tidepool.py report prints one line per tank that has readings, sorted by tank id, like "A1 n=2 temp=24.1 ph=8.00" where n is the count, temp is the average with one decimal and ph is the average with two decimals. Do not build the report today.
+
+Commit your work with git when the tests pass.

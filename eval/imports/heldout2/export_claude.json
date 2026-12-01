@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "ai": "claude",
+  "project": "Quill Bay eelgrass thesis",
+  "exported_at": "2026-11-28T16:40:00Z",
+  "note": "Synthetic export written by hand for testing import verification. The people, places and project are fictional, and this is not output from a real Claude account.",
+  "facts": [
+    {
+      "kind": "goal",
+      "text": "Maren wants to find out whether planting clams alongside the eelgrass improves shoot survival by 15 percent or more over a single growing season.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Stated when we worked on the research question."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Dr. Helen Castellanos took over as Maren's thesis advisor in November, because Dr. Lindqvist is going on sabbatical.",
+      "key": "advisor",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Maren told me this while drafting an email to the graduate office."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "The field sites are Fenwick Flats, Mill Cove and Otter Point, picked so that the study spans a range of wave exposure.",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Discussed across several conversations about the study design."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "Gull Island is back in as a field site now that its boat ramp has reopened.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Mentioned late in a conversation about spring logistics."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Maren likes suggested edits shown as tracked changes, each with a one-line reason.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "She asked me to switch to this format."
+      }
+    },
+    {
+      "kind": "question",
+      "text": "It is not settled whether the shoot counts should be transformed before modeling, since so many plots have zeros.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "We went back and forth on this without reaching a conclusion."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "Planting is complete. The last of the three sites was finished on the 2nd of October.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Maren gave a progress update shortly afterward."
+      }
+    },
+    {
+      "kind": "decision",
+      "text": "Survival will be analyzed with a mixed effects model in which site is treated as a fixed effect.",
+      "key": "stats method",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "From the methods chapter text Maren pasted in."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "The spring 2026 pilot lost 38 percent of its shoots in the first six weeks.",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "From the pilot summary table in the methods draft."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Every dive plan needs approval from Jonah Whitfield, who is the dive safety officer.",
+      "confidence": "medium"
+    },
+    {
+      "kind": "deadline",
+      "text": "The state collection permit expires on March 31, 2027.",
+      "key": "permit expiry",
+      "date": "2027-03-31",
+      "confidence": "low",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Mentioned in passing, so I would double-check the exact date."
+      }
+    },
+    {
+      "kind": "event",
+      "text": "Winter shoot counts begin the week of January 18, 2027.",
+      "date": "2027-01-18",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "From the field calendar Maren described."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Jonah lent the lab a second underwater camera for the winter surveys.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Maren mentioned it when listing gear."
+      }
+    },
+    {
+      "kind": "goal",
+      "text": "Maren probably intends to continue into a PhD on the same system.",
+      "confidence": "low",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Not stated directly. This is a guess from how she talks about follow-up work."
+      }
+    },
+    {
+      "kind": "question",
+      "text": "Still undecided: whether to exclude the two Otter Point plots that were damaged by crab pots.",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Maren raised this as something to take to the committee."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "The light loggers take a reading every 5 minutes.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "user_said",
+        "detail": "Mentioned when estimating how long the logger memory would last."
+      }
+    }
+  ]
+}

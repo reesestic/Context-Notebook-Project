@@ -1,0 +1,14 @@
+{
+  "name": "Test first, one commit per feature",
+  "purpose": "Keep each change small and leave a trail another person can follow.",
+  "when_to_use": "Any small build with more than one feature.",
+  "source_type": "user",
+  "tags": ["build", "test"],
+  "steps": [
+    {"do": "For each feature, write its tests first and commit only the tests, with a message starting 'test:'.", "done_when": "There is a test: commit for the feature before its code"},
+    {"do": "Then build that one feature and commit it with a message starting 'feat:'.", "done_when": "One feat: commit per feature"},
+    {"do": "Run the whole test suite before each feat: commit.", "done_when": "The suite passed"},
+    {"do": "After each feature, add an 'event' entry to the project notebook that says what was finished.", "done_when": "One event per feature"},
+    {"do": "At the end, write CHANGELOG.md with one line per feature.", "done_when": "CHANGELOG.md lists every feature"}
+  ]
+}

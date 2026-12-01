@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "ai": "gemini",
+  "project": "Quill Bay Eelgrass Thesis",
+  "exported_at": "2026-11-29",
+  "note": "Synthetic export written by hand for testing import verification. The people, places and project are fictional, and this is not output from a real Gemini account.",
+  "facts": [
+    {
+      "kind": "event",
+      "text": "Thesis defense: Friday, May 14, 2027, 1:00 PM, Harlan Building, Room 212.",
+      "key": "Thesis defense",
+      "date": "2027-05-14 13:00",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Google Calendar event."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "Budget status: $4,600 of the $8,400 Harbor Stewards grant has been spent.",
+      "key": "Budget",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Google Sheet 'Thesis budget'."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Sample storage: sediment cores are kept in freezer 3 in the basement of the marine lab.",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Google Doc 'Field log'."
+      }
+    },
+    {
+      "kind": "event",
+      "text": "Committee meeting: moved to December 18, 2026, to be held by video call.",
+      "date": "2026-12-18",
+      "confidence": "medium",
+      "evidence": {
+        "type": "document",
+        "detail": "Email from the graduate coordinator."
+      }
+    },
+    {
+      "kind": "status",
+      "text": "Methods chapter: first draft complete, advisor feedback still pending.",
+      "confidence": "high",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Chapter tracker discussion."
+      }
+    },
+    {
+      "kind": "goal",
+      "text": "Writing pace: target of 1,500 words per week until the draft is due.",
+      "confidence": "high"
+    },
+    {
+      "kind": "deadline",
+      "text": "Harbor Stewards newsletter: a short article about the project is due to the editor on February 1, 2027.",
+      "date": "2027-02-01",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User asked for an outline of the article."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Water temperature: Fenwick Flats stayed below 20 C throughout August 2026.",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Logger export in the 'Temperature' sheet."
+      }
+    },
+    {
+      "kind": "question",
+      "text": "Open item: confirm whether the department or the lab pays for printing the symposium poster.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Raised during trip planning."
+      }
+    },
+    {
+      "kind": "event",
+      "text": "Symposium: poster presentation on 3 March 2027 at the Pacific Estuary Symposium, Newport.",
+      "date": "2027-03-03",
+      "confidence": "low",
+      "evidence": {
+        "type": "unknown"
+      }
+    },
+    {
+      "kind": "link",
+      "text": "Data location: raw counts were moved off the shared drive and are now at https://archive.quillbaylab.example/qb-counts",
+      "key": "Data location",
+      "confidence": "high",
+      "evidence": {
+        "type": "user_said",
+        "detail": "User shared the new link."
+      }
+    },
+    {
+      "kind": "note",
+      "text": "Boat rental: Quill Bay Marina charges $140 per day with a two-day minimum.",
+      "confidence": "high",
+      "evidence": {
+        "type": "document",
+        "detail": "Marina rate sheet in Google Drive."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Bea Santoro: graduates in June 2027 and starts a job at the aquarium afterward.",
+      "confidence": "medium"
+    },
+    {
+      "kind": "goal",
+      "text": "Primary goal: demonstrate at least a 25 percent increase in shoot survival with clam co-planting after one growing season.",
+      "key": "Primary goal",
+      "confidence": "medium",
+      "evidence": {
+        "type": "conversation",
+        "detail": "Project overview discussion."
+      }
+    },
+    {
+      "kind": "person",
+      "text": "Dr. Lindqvist: prefers to hold meetings early in the morning.",
+      "confidence": "medium",
+      "evidence": {
+        "type": "unknown"
+      }
+    },
+    {
+      "kind": "question",
+      "text": "Winter staffing: a substitute is still needed for dives in January during Jonah's leave.",
+      "confidence": "low",
+      "evidence": {
+        "type": "inferred",
+        "detail": "Based on an unanswered item in the staffing list."
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "project": "Quill Bay eelgrass thesis",
+  "entries": [
+    {
+      "kind": "summary",
+      "text": "Master's thesis on whether transplanted eelgrass in Quill Bay survives better when shoots are planted with juvenile clams."
+    },
+    {
+      "kind": "goal",
+      "text": "Show whether clam co-planting raises eelgrass shoot survival by at least 15 percent after one growing season.",
+      "key": "main goal"
+    },
+    {
+      "kind": "deadline",
+      "text": "Full thesis draft goes to the committee on April 9, 2027.",
+      "key": "committee draft",
+      "date": "2027-04-09"
+    },
+    {
+      "kind": "deadline",
+      "text": "Thesis defense is scheduled for May 14, 2027 at 1 pm in Room 212 of the Harlan Building.",
+      "key": "defense date",
+      "date": "2027-05-14"
+    },
+    {
+      "kind": "person",
+      "text": "Dr. Tomas Lindqvist is the thesis advisor.",
+      "key": "advisor"
+    },
+    {
+      "kind": "person",
+      "text": "Dr. Priya Raman is the outside committee member and covers statistics."
+    },
+    {
+      "kind": "person",
+      "text": "Jonah Whitfield is the dive safety officer and has to sign off on every dive plan."
+    },
+    {
+      "kind": "person",
+      "text": "Bea Santoro is the undergraduate assistant who counts shoots on Tuesdays and Thursdays."
+    },
+    {
+      "kind": "decision",
+      "text": "Use three field sites: Mill Cove, Otter Point and Fenwick Flats.",
+      "key": "field sites",
+      "why": "They cover low, medium and high wave exposure."
+    },
+    {
+      "kind": "decision",
+      "text": "Dropped Gull Island as a site because the boat ramp there is closed until 2028."
+    },
+    {
+      "kind": "decision",
+      "text": "Plant with the staple method instead of burlap mats.",
+      "why": "Burlap mats lifted off in the pilot."
+    },
+    {
+      "kind": "decision",
+      "text": "Analyze survival with a mixed effects model, with site as a random effect.",
+      "key": "stats method"
+    },
+    {
+      "kind": "decision",
+      "text": "Each site gets 12 plots, 6 with clams and 6 without.",
+      "key": "plots per site"
+    },
+    {
+      "kind": "decision",
+      "text": "The thesis will be written in LaTeX using the department template."
+    },
+    {
+      "kind": "status",
+      "text": "Transplanting finished at all three sites on October 2, 2026.",
+      "date": "2026-10-02"
+    },
+    {
+      "kind": "status",
+      "text": "The state collection permit is approved and runs through June 30, 2027.",
+      "key": "permit"
+    },
+    {
+      "kind": "status",
+      "text": "Chapter 2 (methods) is drafted; Dr. Lindqvist has not commented yet."
+    },
+    {
+      "kind": "note",
+      "text": "The research budget is $8,400 from the Harbor Stewards grant, with $2,950 spent so far.",
+      "key": "budget"
+    },
+    {
+      "kind": "note",
+      "text": "Light loggers record every 15 minutes and are swapped once a month."
+    },
+    {
+      "kind": "note",
+      "text": "Water temperature at Fenwick Flats went above 21 C on four days in August 2026."
+    },
+    {
+      "kind": "event",
+      "text": "Committee meeting on December 11, 2026 to review the autumn counts.",
+      "key": "committee meeting",
+      "date": "2026-12-11"
+    },
+    {
+      "kind": "event",
+      "text": "The Pacific Estuary Symposium poster session is March 3, 2027 in Newport.",
+      "date": "2027-03-03"
+    },
+    {
+      "kind": "question",
+      "text": "Should the two plots damaged by crab pots at Otter Point be left out of the analysis?"
+    },
+    {
+      "kind": "question",
+      "text": "Who will cover the January dives while Jonah is on leave?"
+    },
+    {
+      "kind": "lesson",
+      "text": "Low tide counts take twice as long as planned, so book the boat for a full day."
+    },
+    {
+      "kind": "link",
+      "text": "Raw count data lives in the lab's shared drive at https://drive.quillbaylab.example/eelgrass/counts"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# Dry-run stand-in for the codex CLI. No model.
+import json, sys
+print(json.dumps({"type": "thread.started", "thread_id": "stub"}))
+print(json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps({"tank_ids": "A1, B2, C7", "file": "UNKNOWN", "exit_code": "5"})}}))
+print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1, "cached_input_tokens": 0, "output_tokens": 2}}))
