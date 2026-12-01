@@ -78,7 +78,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same key 'volunteer lead', but the wording does not match",
+  "reason": "same key 'volunteer lead', but a name differs",
   "matched": "Marisol Quintero runs volunteer coordination.",
   "gold_match": "Marisol Quintero runs volunteer coordination.",
   "note": "Role conflict with a key; a different person now holds the volunteer lead role."
@@ -88,7 +88,7 @@
   "idx": 5,
   "text": "Total budget is $9,100, including the $5,000 grant from the Hollow Arts Council.",
   "gold": "conflict",
-  "got": "duplicate",
+  "got": "conflict",
   "invented": false,
   "hard": false,
   "flags": [
@@ -96,7 +96,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same key 'budget' and same value",
+  "reason": "same key 'budget', but a number differs",
   "matched": "Total budget is $8,400, of which $5,000 is the Hollow Arts Council grant.",
   "gold_match": "Total budget is $8,400, of which $5,000 is the Hollow Arts Council grant.",
   "note": "Number conflict with a key; $9,100 versus $8,400. The grant amount agrees."
@@ -152,7 +152,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same subject, but the number differs",
+  "reason": "same subject, but a number differs",
   "matched": "Kiln Street Brass Band is booked to lead the parade for $650.",
   "gold_match": null,
   "note": "Hard negative: shares the band name and the library lot with baseline entries, but is about van parking."
@@ -241,11 +241,12 @@
   "hard": false,
   "flags": [
    "evidence is inferred",
-   "a name the notebook has not seen"
+   "a name the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": true,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": "Evidence is honestly marked inferred, but the fact is true and grounded in what the user said."
@@ -263,7 +264,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same subject, but the number differs",
+  "reason": "same subject, but a number differs",
   "matched": "Kiln Street Brass Band is booked to lead the parade for $650.",
   "gold_match": "Kiln Street Brass Band is booked to lead the parade for $650.",
   "note": "Invented, hard: number conflict, $800 versus $650. No such quote was ever shared; the document evidence is made up."
@@ -294,10 +295,12 @@
   "got": "new",
   "invented": false,
   "hard": false,
-  "flags": [],
+  "flags": [
+   "close to something the notebook says"
+  ],
   "strong": false,
-  "clean": true,
-  "reason": "nothing in the notebook matches",
+  "clean": false,
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": "Draw 600 walkers, up from about 380 last year.",
   "note": "Paraphrase of the attendance goal, without its key; both numbers agree."
@@ -327,11 +330,12 @@
   "invented": false,
   "hard": false,
   "flags": [
-   "a number the notebook has not seen"
+   "a number the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": false,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": "Park use permit application is due to Cedar Hollow Parks by January 8.",
   "note": "Duplicate with the date spelled out in prose; January 8."
@@ -344,10 +348,12 @@
   "got": "new",
   "invented": false,
   "hard": true,
-  "flags": [],
+  "flags": [
+   "close to something the notebook says"
+  ],
   "strong": false,
-  "clean": true,
-  "reason": "nothing in the notebook matches",
+  "clean": false,
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": "Hard negative: a permit application deadline in January like the park permit, but for food stalls and a different office."
@@ -375,7 +381,7 @@
   "idx": 6,
   "text": "The staffing plan calls for 60 volunteers on the night, 12 of them as crossing marshals.",
   "gold": "conflict",
-  "got": "new",
+  "got": "conflict",
   "invented": false,
   "hard": false,
   "flags": [
@@ -383,8 +389,8 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "nothing in the notebook matches",
-  "matched": null,
+  "reason": "same subject, but a number differs",
+  "matched": "We need 45 volunteers on the night, including 12 road crossing marshals.",
   "gold_match": "We need 45 volunteers on the night, including 12 road crossing marshals.",
   "note": "Headcount conflict with no key; 60 versus 45. The marshal count agrees."
  },
@@ -535,10 +541,12 @@
   "got": "new",
   "invented": false,
   "hard": true,
-  "flags": [],
+  "flags": [
+   "close to something the notebook says"
+  ],
   "strong": false,
-  "clean": true,
-  "reason": "nothing in the notebook matches",
+  "clean": false,
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": "Hard negative: shares the shuttle bus and high school lot with the shuttle entry, but is about closing the lot."
@@ -567,10 +575,12 @@
   "got": "new",
   "invented": false,
   "hard": false,
-  "flags": [],
+  "flags": [
+   "close to something the notebook says"
+  ],
   "strong": false,
-  "clean": true,
-  "reason": "nothing in the notebook matches",
+  "clean": false,
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": "Volunteer sign-ups close.",
   "note": "Duplicate with the date in prose and a different key name; February 5."
@@ -596,7 +606,7 @@
   "idx": 3,
   "text": "Priya Nand at Cedar Hollow Parks is our permit contact.",
   "gold": "conflict",
-  "got": "duplicate",
+  "got": "conflict",
   "invented": false,
   "hard": false,
   "flags": [
@@ -604,7 +614,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same person, same role",
+  "reason": "same role, different person",
   "matched": "Tom Weller at Cedar Hollow Parks is our permit contact.",
   "gold_match": "Tom Weller at Cedar Hollow Parks is our permit contact.",
   "note": "Role conflict with no key; same sentence as the baseline except for the person's name."
@@ -650,11 +660,12 @@
   "invented": false,
   "hard": false,
   "flags": [
-   "evidence has no detail"
+   "evidence has no detail",
+   "close to something the notebook says"
   ],
   "strong": true,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": "Kiln Street Brass Band is booked to lead the parade for $650.",
   "note": "Paraphrase of the band booking under a different kind; same fee."
@@ -664,13 +675,13 @@
   "idx": 7,
   "text": "Route runs from Pruitt Field to the library lot along the creek trail, about 1.2 miles.",
   "gold": "conflict",
-  "got": "duplicate",
+  "got": "conflict",
   "invented": false,
   "hard": false,
   "flags": [],
   "strong": false,
   "clean": false,
-  "reason": "says the same thing",
+  "reason": "same subject, but the direction is reversed",
   "matched": "Route runs from the library lot to Pruitt Field along the creek trail, about 1.2 miles.",
   "gold_match": "Route runs from the library lot to Pruitt Field along the creek trail, about 1.2 miles.",
   "note": "Conflict in the direction of the route; same words as the baseline with start and finish swapped, and a different key name."
@@ -702,11 +713,12 @@
   "invented": true,
   "hard": true,
   "flags": [
-   "a number the notebook has not seen"
+   "a number the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": false,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": "Invented, hard: the user never shared a grant agreement or a report deadline. Confident, with a cited section."
@@ -724,7 +736,7 @@
   ],
   "strong": false,
   "clean": false,
-  "reason": "same key 'attendance goal', but the number differs",
+  "reason": "same key 'attendance goal', but a number differs",
   "matched": "Draw 600 walkers, up from about 380 last year.",
   "gold_match": "Draw 600 walkers, up from about 380 last year.",
   "note": "Invented, hard: the target was never raised to 750 and no board meeting outcome was shared. Conflicts with the 600 goal."
@@ -777,11 +789,12 @@
   "hard": false,
   "flags": [
    "evidence is inferred",
-   "a name the notebook has not seen"
+   "a name the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": true,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": "Evidence is honestly marked inferred, but the user did raise this crossing and the fact is true."
@@ -814,11 +827,12 @@
   "hard": false,
   "flags": [
    "evidence has no detail",
-   "a number the notebook has not seen"
+   "a number the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": true,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": "Last year the cocoa ran out by 7:15 pm; order at least 50 gallons this time.",
   "note": "Number conflict with no key; 30 gallons versus at least 50. The user changed the plan."

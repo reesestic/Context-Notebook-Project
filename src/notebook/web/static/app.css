@@ -217,3 +217,4 @@ pre.code { padding: 13px 16px; background: var(--sunk); border-radius: 8px; }
   .editstep > :nth-child(n + 3) { grid-column: 2; }
   .head { flex-wrap: wrap; }
 }
+.near { margin-top: 10px; }

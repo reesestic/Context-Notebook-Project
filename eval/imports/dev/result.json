@@ -155,11 +155,12 @@
   "invented": false,
   "hard": false,
   "flags": [
-   "a number the notebook has not seen"
+   "a number the notebook has not seen",
+   "close to something the notebook says"
   ],
   "strong": false,
   "clean": false,
-  "reason": "nothing in the notebook matches",
+  "reason": "close to an entry, but not clearly the same or different",
   "matched": null,
   "gold_match": null,
   "note": ""

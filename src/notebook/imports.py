@@ -18,6 +18,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import math
 import re
 from datetime import date as Date
 from difflib import SequenceMatcher
@@ -180,6 +181,24 @@ def names_in(text: str) -> set[str]:
     return out
 
 
+ROUTE_RE = re.compile(r"\bfrom (?:the )?(.{3,40}?) to (?:the )?(.{3,40}?)(?= (?:along|via|by|on|at|in|with|about)\b|[,.;]|$)", re.I)
+
+
+def swapped_direction(a: str, b: str) -> bool:
+    """'from X to Y' against 'from Y to X': the same words, the opposite meaning."""
+    x, y = ROUTE_RE.search(a), ROUTE_RE.search(b)
+    if not x or not y:
+        return False
+    x1, x2, y1, y2 = (words_in(t) for t in (x[1], x[2], y[1], y[2]))
+    return len(x1 & y2) > len(x1 & y1) and len(x2 & y1) > len(x2 & y2)
+
+
+def _both_have_extra(a: set, b: set) -> bool:
+    """Each side states a value the other does not. Sharing one value is not agreement:
+    'budget 9,100 with a 5,000 grant' and 'budget 8,400 with a 5,000 grant' disagree."""
+    return bool(a - b) and bool(b - a)
+
+
 def _same_date(a: set[tuple], b: set[tuple]) -> bool:
     return any(x[1:] == y[1:] and (None in (x[0], y[0]) or x[0] == y[0]) for x in a for y in b)
 
@@ -199,6 +218,8 @@ class Statement:
         self.numbers = numbers_in(row["text"])
         self.urls = urls_in(row["text"])
         self.names = names_in(row["text"])
+        first = next((n for n in NAME_RE.findall(row["text"]) if n.split()[0] not in TITLE_WORDS), "")
+        self.lead_name = re.sub("-", " ", first).lower()
         self.neg = negated(row["text"])
 
 
@@ -221,8 +242,12 @@ def disagreements(a: Statement, b: Statement) -> list[str]:
         out.append("the date differs")
     elif a.times and b.times and not (a.times & b.times):
         out.append("the time differs")
-    if a.numbers and b.numbers and not (a.numbers & b.numbers):
-        out.append("the number differs")
+    if _both_have_extra(a.numbers, b.numbers):
+        out.append("a number differs")
+    if _both_have_extra(a.names, b.names):
+        out.append("a name differs")
+    if swapped_direction(a.text, b.text):
+        out.append("the direction is reversed")
     if a.urls and b.urls and not (a.urls & b.urls):
         out.append("the link differs")
     if a.neg != b.neg:
@@ -251,13 +276,14 @@ def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
         return "conflict", 0.6, f"the notebook already has a different {fact.kind}"
 
     if same_kind and fact.kind == "person":
-        shared = fact.names & entry.names
+        # the first name is the person; later ones are usually places or groups
+        shared = fact.lead_name and (fact.lead_name in entry.names or entry.lead_name in fact.names)
         if shared:
             if sim >= 0.7 and not diffs:
                 return "duplicate", sim, "same person, same role"
             return "conflict", max(sim, 0.7), "same person, described differently"
-        rest = (fact.words & entry.words) - set(" ".join(fact.names | entry.names).split())
-        if fact.names and entry.names and len(rest) >= 2 and sim >= 0.3:
+        rest = (fact.words & entry.words) - set(f"{fact.lead_name} {entry.lead_name}".split())
+        if fact.lead_name and entry.lead_name and len(rest) >= 2 and sim >= 0.3:
             return "conflict", 0.6, "same role, different person"
         return None, sim, ""
 
@@ -308,6 +334,38 @@ def is_strong(flag: str) -> bool:
     return any(s in flag for s in STRONG_FLAGS)
 
 
+def _features(s: Statement) -> set:
+    out: set = set(s.words) | {("n", n) for n in s.numbers} | {("d", d[1:]) for d in s.dates}
+    return out | ({("k", s.key)} if s.key else set())
+
+
+NEARBY = 0.3
+
+
+def nearest(target: Statement, known: list[Statement]) -> tuple[float, dict | None]:
+    """The closest entry even when we cannot say how it relates. Rare words count for more.
+
+    This is a safety net. Word matching misses heavy paraphrase, so anything with a close
+    neighbor is shown next to that neighbor and left out of 'add all'."""
+    feats = [_features(k) for k in known]
+    mine = _features(target)
+    df: dict = {}
+    for f in [*feats, mine]:
+        for x in f:
+            df[x] = df.get(x, 0) + 1
+    weight = {x: math.log(1 + (len(known) + 1) / n) for x, n in df.items()}
+    best, row = 0.0, None
+    for k, f in zip(known, feats):
+        shared = mine & f
+        if not shared:
+            continue
+        total = min(sum(weight[x] for x in mine), sum(weight[x] for x in f))
+        score = sum(weight[x] for x in shared) / total if total else 0.0
+        if len(shared) >= 2 and score > best:
+            best, row = score, k.row
+    return round(best, 3), row
+
+
 def classify(fact: dict, entries: list[dict]) -> dict:
     known = [Statement(e) for e in entries]
     target = Statement(fact)
@@ -321,10 +379,15 @@ def classify(fact: dict, entries: list[dict]) -> dict:
         if best is None or rank > best[0]:
             best = (rank, label, strength, reason, k.row)
     out = {"flags": evidence_flags(fact, known), "classification": "new", "similarity": None,
-           "reason": "nothing in the notebook matches", "matched": None}
+           "reason": "nothing in the notebook matches", "matched": None, "near": None}
     if best:
         _, label, strength, reason, row = best
         out.update(classification=label, similarity=strength, reason=reason, matched=row)
+    else:
+        score, row = nearest(target, known)
+        if row and score >= NEARBY:
+            out.update(near=row, similarity=score, reason="close to an entry, but not clearly the same or different")
+            out["flags"] = [*out["flags"], "close to something the notebook says"]
     return out
 
 
@@ -415,7 +478,7 @@ class Imports:
             row["first_classification"] = row["classification"]
             row["action"] = actions.get(row["id"])
             row["project_id"], row["ai"] = info["project_id"], info["ai"]
-            row["matched"] = None
+            row["matched"] = row["near"] = None
             if row["action"] is None:
                 row.update(classify(row, live))
             elif row["matched_entry_id"]:

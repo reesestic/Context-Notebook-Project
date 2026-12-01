@@ -207,3 +207,29 @@ def test_imports_survive_rebuild(nb, filled, tmp_path):
     imp.resolve(imp.queue()[0]["id"], "reject")
     again = Imports(mirror.rebuild(nb.dir, tmp_path / "re"))
     assert len(again.queue()) == 1 and again.imports()[0]["facts"] == 2
+
+
+# -- causes of the mistakes on held-out set 1, as general cases ----------------
+
+
+@pytest.mark.parametrize("entry, claim, label", [
+    (("note", "Trip cost is $840, of which $500 is the deposit"), ("note", "Trip cost is $910, including the $500 deposit"), "conflict"),
+    (("person", "Ana Diaz at North Hall is the room contact"), ("person", "Ben Cole at North Hall is the room contact"), "conflict"),
+    (("note", "The shuttle runs from Main Gate to West Lot every hour"), ("note", "The shuttle runs from West Lot to Main Gate every hour"), "conflict"),
+    (("note", "The shuttle runs from Main Gate to West Lot every hour"), ("note", "Shuttle runs from Main Gate to West Lot every hour"), "duplicate"),
+])
+def test_partial_overlap_is_not_agreement(nb, project, entry, claim, label):
+    nb.add_entry(project, *entry)
+    imp = Imports(nb)
+    r = imp.run(export(fact(*claim)))
+    assert imp.facts(r["import_id"])[0]["classification"] == label
+
+
+def test_close_neighbor_blocks_add_all_and_is_shown(nb, project):
+    nb.add_entry(project, "note", "Staffing plan needs 45 volunteers on event night")
+    imp = Imports(nb)
+    r = imp.run(export(fact("note", "For event night we expect volunteers to number many, per the staffing sheet"),
+                       fact("note", "The poster uses green ink")))
+    a, b = imp.facts(r["import_id"])
+    assert a["classification"] == "conflict" or (a["near"] and not a["clean"])
+    assert b["clean"] and imp.accept_clean(r["import_id"]) == 1
