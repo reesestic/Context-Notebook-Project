@@ -73,6 +73,7 @@ document.addEventListener("submit", (ev) => {
   const form = ev.target;
   if (form.dataset.sent) { ev.preventDefault(); return; }
   form.dataset.sent = "1";
+  setTimeout(() => delete form.dataset.sent, 3000); // pressing Stop must not leave the form dead
   try {
     const fields = [...new FormData(form)].filter(([, v]) => typeof v === "string" && v.length < 20000);
     sessionStorage.setItem("draft", JSON.stringify({ action: form.getAttribute("action"), fields }));
@@ -86,12 +87,14 @@ try {
     [...document.forms].find((f) => f.getAttribute("action") === draft.action && f.querySelector("textarea, input:not([type=hidden])"));
   if (form) {
     const wanted = draft.fields.filter(([k]) => k === "step_do").length;
-    while (list && list.children.length < wanted) document.querySelector("#add-step").click();
+    while (list && wanted && list.children.length < wanted) document.querySelector("#add-step").click();
+    while (list && wanted && list.children.length > wanted) list.lastElementChild.remove();
     const seen = {};
     for (const [name, value] of draft.fields) {
       const boxes = [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter((el) => el.type !== "file");
       const box = boxes[(seen[name] = (seen[name] ?? -1) + 1)];
-      if (box) { box.value = value; box.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (box && (value || name.startsWith("step_"))) { // never blank a box the server filled
+        box.value = value; box.dispatchEvent(new Event("change", { bubbles: true })); }
     }
     for (let el = form.parentElement; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
   }

@@ -98,6 +98,8 @@ def fetch(url: str, *, client: httpx.Client | None = None) -> tuple[str, str]:
 
 
 SKIP = {"script", "style", "noscript", "nav", "footer", "header", "aside", "form", "svg", "template"}
+BLOCKS = ("title", "h1", "h2", "h3", "p")
+KEPT = SKIP | {"article", "main", "ol", "ul", "li", "div", "section", "body", "html", "head", "table", "td", *BLOCKS}
 VOID = {"br", "img", "hr", "meta", "link", "input", "source", "wbr", "area", "base", "col", "embed", "track"}
 
 
@@ -111,92 +113,131 @@ def _tidy(parts: list[str]) -> str:
 class _Page(HTMLParser):
     """Pull out the title, first paragraph, ordered lists and headings in one pass.
 
-    One pass matters: a general parser goes quadratic on badly nested tags, and this page came from anywhere."""
+    One pass matters: a general parser goes quadratic on badly nested tags, and this page came
+    from anywhere. Open tags are kept on a stack, so a forgotten end tag is closed by its parent."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.meta: dict[str, str] = {}
-        self.blocks: list[tuple[str, str, bool]] = []  # tag, text, inside article or main
-        self.lists: list[tuple[list[str], bool]] = []
-        self.skip = self.main = 0
-        self.open: list[list] = []  # [tag, text parts]
+        self.blocks: list[tuple[str, str, str]] = []  # tag, text, region
+        self.lists: list[tuple[list[str], str]] = []
+        self.stack: list[str] = []
+        self.count: dict[str, int] = {}
+        self.skipping = 0
+        self.articles = 0
+        self.block: list | None = None  # [tag, text parts, region]
         self.ol: list[dict] = []
+
+    # -- where we are --
+
+    def _region(self) -> str:
+        if self.count.get("article"):
+            return f"article {self.articles}"
+        return "main" if self.count.get("main") else "body"
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self._text(" ")
         if tag == "meta" and (a.get("name") or a.get("property")) in ("citation_title", "og:title"):
             self.meta.setdefault(a.get("name") or a.get("property"), a.get("content") or "")
-        self._space()
         if tag in VOID:
             return
-        if tag in SKIP:
-            self.skip += 1
-        if self.skip:
+        if self.skipping and (tag == "main" or (tag == "article" and not self.articles)):
+            while self.skipping:  # the menu before the content was never closed
+                self._pop()
+        if tag not in KEPT:
             return
-        if tag in ("article", "main"):
-            self.main += 1
-        if tag == "ol":
-            self._close_list_item()
-            listing = REFERENCES.search((a.get("class") or "") + " " + (a.get("id") or ""))
-            self.ol.append({"items": None if listing else [], "text": None, "in": bool(self.main)})
-        elif tag == "ul" and self.ol:
-            self.ol.append({"items": None, "text": None, "in": False})  # a nested bullet list is not a step
-        elif tag == "li" and self.ol:
-            self._close_list_item()
-            self.ol[-1]["text"] = []
-        elif tag in ("title", "h1", "h2", "h3", "p"):
+        if tag in SKIP:
             self._close_block()
-            self.open = [[tag, []]]
+            self.skipping += 1
+        elif not self.skipping:
+            if tag == "article" and not self.count.get("article"):
+                self.articles += 1
+            if tag in ("ol", "ul"):
+                self._close_block()
+                # a bullet list inside a step is not a list of steps
+                steps = tag == "ol" and not REFERENCES.search(f"{a.get('class') or ''} {a.get('id') or ''}")
+                self.ol.append({"items": [] if steps else None, "text": None, "region": self._region()})
+            elif tag == "li" and self.ol:
+                self._end_item()
+                self.ol[-1]["text"] = []
+            elif tag in BLOCKS:
+                self._close_block()
+                self.block = [tag, [], self._region()]
+        if tag not in ("li", *BLOCKS):  # these may be left open in valid HTML, so they are not tracked
+            self.stack.append(tag)
+            self.count[tag] = self.count.get(tag, 0) + 1
+
+    def handle_startendtag(self, tag, attrs):
+        if tag == "meta":
+            self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag):
-        self._space()
+        self._text(" ")
+        if tag in BLOCKS:
+            if self.block and self.block[0] == tag:
+                self._close_block()
+        elif tag == "li":
+            self._end_item()
+        elif self.count.get(tag):
+            while self._pop() != tag:
+                pass
+
+    def _pop(self) -> str:
+        tag = self.stack.pop()
+        self.count[tag] -= 1
         if tag in SKIP:
-            self.skip = max(0, self.skip - 1)
-            return
-        if self.skip:
-            return
-        if tag in ("article", "main"):
-            self.main = max(0, self.main - 1)
-        if tag in ("ol", "ul") and self.ol:
-            self._close_list_item()
+            self.skipping -= 1
+        elif not self.skipping and tag in ("ol", "ul") and self.ol:
+            self._end_item()
             done = self.ol.pop()
             if done["items"]:
-                self.lists.append((done["items"], done["in"]))
-        elif tag == "li" and self.ol:
-            self._close_list_item()
-        elif self.open and tag == self.open[0][0]:
-            self._close_block()
+                self.lists.append((done["items"], done["region"]))
+        return tag
 
-    def _space(self):
-        """Tags separate words: <span>01</span><span>Why</span> is not 'Why01'."""
-        if self.open:
-            self.open[0][1].append(" ")
+    def finish(self) -> None:
+        self.close()
+        self._close_block()
+        while self.stack:
+            self._pop()
+
+    # -- text --
+
+    def _text(self, data: str) -> None:
+        if self.block:
+            self.block[1].append(data)
         if self.ol and self.ol[-1]["text"] is not None:
-            self.ol[-1]["text"].append(" ")
+            self.ol[-1]["text"].append(data)
 
-    def _close_list_item(self):
+    def handle_data(self, data):
+        if not self.skipping:
+            self._text(data)
+
+    def _end_item(self) -> None:
         if self.ol and self.ol[-1]["text"] is not None:
             text = _tidy(self.ol[-1]["text"])
             if self.ol[-1]["items"] is not None and text:
                 self.ol[-1]["items"].append(text)
             self.ol[-1]["text"] = None
 
-    def _close_block(self):
-        if self.open:
-            tag, parts = self.open[0]
-            text = _tidy(parts)
+    def _close_block(self) -> None:
+        if self.block:
+            text = _tidy(self.block[1])
             if text:
-                self.blocks.append((tag, text, bool(self.main)))
-            self.open = []
+                self.blocks.append((self.block[0], text, self.block[2]))
+            self.block = None
 
-    def handle_data(self, data):
-        if self.skip:
-            return
-        if self.open:
-            self.open[0][1].append(data)
-        for level in self.ol[-1:]:
-            if level["text"] is not None:
-                level["text"].append(data)
+
+def _pick_region(page: _Page) -> set[str]:
+    """The first article with something in it, else the main part, else the whole page.
+    Later articles are usually links to other posts."""
+    regions = {r for *_, r in page.blocks} | {r for _, r in page.lists}
+    for n in range(1, page.articles + 1):
+        name = f"article {n}"
+        size = sum(len(items) for items, r in page.lists if r == name) + sum(t in ("h2", "h3") for t, _, r in page.blocks if r == name)
+        if size >= 2:
+            return {name}
+    return {"main"} if "main" in regions else regions
 
 
 def _clip(text: str, limit: int) -> str:
@@ -209,17 +250,16 @@ def draft_card(url: str, html: str) -> dict:
     The draft is a starting point for the user to edit. It does not claim to understand the page."""
     page = _Page()
     page.feed(html)
-    page.close()
-    page._close_block()
-    has_main = any(m for *_, m in page.blocks)
-    blocks = [(t, x) for t, x, m in page.blocks if m or not has_main]
+    page.finish()
+    where = _pick_region(page)
+    blocks = [(t, x) for t, x, r in page.blocks if r in where]
     title = page.meta.get("citation_title") or page.meta.get("og:title") or \
         next((x for t, x, _ in page.blocks if t == "h1"), "")
     if not title:
         title = re.split(r"\s[|\\]\s", next((x for t, x, _ in page.blocks if t == "title"), ""))[0]
     title = _clip(" ".join(title.split()) or urlsplit(url).hostname or "Untitled page", 110)
     intro = next((x for t, x in blocks if t == "p" and len(x) > 60), "")
-    lists = [[i for i in items if len(i) >= 8] for items, m in page.lists if m or not has_main]
+    lists = [[i for i in items if len(i) >= 8] for items, r in page.lists if r in where]
     best = max(lists, key=len, default=[])
     how = "ordered list"
     if len(best) < 3:

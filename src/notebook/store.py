@@ -91,7 +91,9 @@ def clean_line(value: Any, field: str, *, required: bool = True, limit: int = 20
     text = clean_text(value, field, required=required, limit=limit)
     if text is None:
         return None
-    text = " ".join(text.replace("<!--", "").replace("-->", "").split()).lstrip("#").strip()
+    while "<!--" in text or "-->" in text:  # removing one can assemble another
+        text = text.replace("<!--", "").replace("-->", "")
+    text = " ".join(text.split()).lstrip("#").strip()
     if not text and required:
         raise NotebookError(f"{field} is empty.")
     return text or None
@@ -319,6 +321,8 @@ class Notebook:
             merged["text"] = clean_text(merged["text"], "text")
             merged["why"] = clean_text(merged["why"], "why", required=False)
             merged["date"] = clean_date(merged["date"])
+            if current["kind"] == "deadline" and current["date"] and not merged["date"]:
+                raise NotebookError("a deadline needs a date.")
             if merged["state"] not in STATES:
                 raise NotebookError(f"state must be one of: {', '.join(STATES)}.")
             if all(merged[k] == current[k] for k in merged):

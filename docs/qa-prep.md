@@ -16,7 +16,7 @@ Every number is in `eval/results.md`. Sentences you may and must not say are at 
 
 **Can an AI poison the memory?** An AI can write an entry, and you see which AI wrote it. It cannot accept an import, approve a workflow, read an unapproved one, or delete anything over MCP. An AI with shell access on your computer can edit any file, including these. We do not claim to stop that.
 
-**Why does it cost more tokens?** Most of it is Codex listing every tool the account has, and more back-and-forth. The brief itself is under 1,500 tokens, checked on hostile text in `tests/test_review_1.py`.
+**Why does it cost more tokens?** Most of it is Codex listing every tool the account has, and more back-and-forth. The brief itself is under 1,500 tokens on ordinary text in 12 languages and on hostile ASCII (`tests/test_review_1.py`, `tests/test_review_2.py`); the demo project's is 882.
 
 **Is it agentic, or a CRUD app?** The agents do the work: they load the project, follow the workflow, record decisions and draft workflows through 14 tools. We have no chatbot. The handout names this pattern: tools and interfaces that let an existing agent work with the application.
 

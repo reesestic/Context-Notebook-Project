@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 
 from .store import Notebook, today
 from .workflows import Workflows
@@ -16,30 +17,68 @@ from .workflows import Workflows
 TOKEN_BUDGET = 1400  # target is under 1,500; the gap absorbs tokenizer differences
 _PIECE = re.compile(r"[a-z]+|[A-Z][a-z]+|[A-Z]+|[0-9]+|[^\sA-Za-z0-9]")
 _MIXED = re.compile(r"(?=\S*[0-9])(?=\S*[A-Za-z])[A-Za-z0-9+/=_-]{12,}|[A-Za-z0-9+/=_-]{25,}")
+_PAIRS = set(
+    "th he in er an re on at en nd ti es or te of ed is it al ar st to nt ng se ha as ou io le ve co me de hi "
+    "ri ro ic ne ea ra ce li ch ll be ma si om ur ca el ta la ns di fo ho pe ec pr no ct us ac ot il tr ly nc "
+    "et ut ss so rs un lo wa ge ie wh ee wi em ad ol rt po we na ul ni ts mo ow pa im mi ai sh ir su id os iv "
+    "ia am fi ci vi pl ig tu ev ld ry mp fe bl ab gh ty op wo sa ay ex ke fr oo av ag if ap gr od bo sp rd do "
+    "uc bu ei ov by rm ep tt oc fa ef cu rn sc gi da yo cr cl du ga qu ue ff ba ey ls va um pp ua up lu go ht "
+    "ru ug ds lt pi rc rr eg au ck ew mu br bi pt ak pu ui rg ib tl ny ki rk ys ob mm fu ph og ms ye ud mb ip "
+    "ub oi rl gu dr".split())
+
+
+def _char_cost(ch: str) -> float:
+    code = ord(ch)
+    if unicodedata.category(ch)[0] == "M":  # vowel signs and accents that sit on another letter
+        return 0.8 if code > 0x360 else 1.0
+    if not ch.isalpha():
+        return float(len(ch.encode()))  # emoji and symbols
+    if code < 0x250:
+        return 1.3  # accented Latin
+    if code < 0x2E80:
+        return 0.9  # Greek, Cyrillic, Hebrew, Arabic, Indic, Thai
+    for codec in ("gb2312", "shift_jis", "euc_kr"):  # everyday Chinese, Japanese and Korean characters
+        try:
+            ch.encode(codec)
+            return 1.4
+        except UnicodeEncodeError:
+            continue
+    return 3.0  # rare characters
+
+
+def _word_cost(word: str) -> float:
+    if len(word) < 4:
+        return 1.0
+    pairs = [word[i : i + 2] for i in range(len(word) - 1)]
+    familiar = sum(p in _PAIRS for p in pairs) / len(pairs)
+    # letters that do not go together as in English cost a tokenizer about one token for every two
+    if familiar >= 0.8:
+        return 1.2 if len(word) <= 7 else 1.8 if len(word) <= 11 else len(word) / 5
+    return max(1.0, len(word) / (2.4 if familiar >= 0.5 else 1.6))
 
 
 def estimate_tokens(text: str) -> int:
     """An estimate that runs high on purpose, with no tokenizer download.
 
-    Ordinary words cost about what they should. Hashes, keys, digits, capitals and
-    other scripts cost a tokenizer far more per character, so they are charged
-    close to the worst case. tests/test_context.py checks this on hostile text."""
-    total = text.count("\n")
+    Ordinary English costs about what it should. Hashes, digits, capitals, letter salad
+    and rare characters cost a tokenizer far more per character, so they are charged for it.
+    tests/test_context.py and test_review_1.py check it against a real tokenizer."""
+    total = float(text.count("\n"))
     for blob in _MIXED.findall(text):
-        total += math.ceil(len(blob) * 0.85)
+        total += len(blob) * 0.85
     for piece in _PIECE.findall(_MIXED.sub(" ", text)):
         first = piece[0]
         if not piece.isascii():
-            total += len(piece.encode())
+            total += _char_cost(piece)
         elif first.isdigit():
             total += math.ceil(len(piece) / 2)
-        elif first.isupper() and len(piece) > 1 and piece.isupper():
-            total += math.ceil(len(piece) / 1.6)
+        elif len(piece) > 1 and piece.isupper():
+            total += len(piece) / 1.6
         elif first.isalpha():
-            total += math.ceil(len(piece) / 5)
+            total += _word_cost(piece.lower())
         else:
             total += 1
-    return total
+    return math.ceil(total)
 
 
 def _fit(text: str, limit: int, max_tokens: int) -> str:
@@ -99,7 +138,7 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
     head = [f"# {_fit(info['name'], 120, 60)}", f"Project id: {info['id']}"]
     for kind, title, cap in (("summary", "What it is", 700), ("status", "Status", 500)):
         if by_kind.get(kind):
-            head.append(f"{title}: {_fit(by_kind[kind][0]['text'], cap, 240)}")
+            head.append(f"{title}: {_fit(by_kind[kind][0]['text'], cap, 340)}")
     foot = ["", "Record what you decide or finish with record_decision and add_entry, "
                 "so the next AI does not have to ask."]
 

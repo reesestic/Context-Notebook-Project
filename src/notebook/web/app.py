@@ -353,12 +353,10 @@ def create_app(nb: Notebook | None = None, *, with_mcp: bool = True) -> Starlett
 
     def review_page(request, form):
         project = request.query_params.get("project")
-        groups: dict[str, dict] = {}
-        for f in imp.queue(project):
-            if f["import_id"] not in groups:  # the whole import, so near misses are visible here too
-                groups[f["import_id"]] = {"info": imp.get(f["import_id"]), "facts": imp.facts(f["import_id"])}
+        # whole imports, so near misses filed as already known are on screen here too
+        groups = [{"info": imp.get(i), "facts": imp.facts(i)} for i in imp.open_imports(project)]
         pending = [v for v in wf.pending() if not project or v["origin_project"] == project]
-        return render(request, "review.html", groups=list(groups.values()), pending=pending, project=project,
+        return render(request, "review.html", groups=groups, pending=pending, project=project,
                       names={p["id"]: p["name"] for p in nb.projects()})
 
     def review_decide(request, form):

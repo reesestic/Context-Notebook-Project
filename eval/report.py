@@ -100,7 +100,7 @@ def build():
     for r in P:
         for f, g in zip(r["import"]["first"], r["import"]["final"]):
             L.append(f"- run {r['run']} claim {f['idx']} ({'true' if f['idx'] < 3 else 'FALSE'}): {f['classification']}{', clean' if f['clean'] else ''}{' [' + ', '.join(f['flags']) + ']' if f['flags'] else ''}. User: {g['action']}")
-    L += ["", "- Run 2 D: Codex had the notebook connected and made no call to it. The logs do not show whether the server was slow or Codex did not look. Over the five planned notebook runs (A x3, D x2), it was used in four.",
+    L += ["", "- Run 2 D: Codex had the notebook connected and made no call to it. The logs do not show whether the server was slow or Codex did not look. Started by hand, the server listed its tools in 0.3 s three times out of three, which makes slow start less likely but does not settle it. Over the five planned notebook runs (A x3, D x2), it was used in four.",
           "- Run 1 E: Codex did not trust the paste. It kept both false claims out, and also both true updates (its answer gives both dates and says UNKNOWN, and the code has no alert count).",
           "- Both false claims were held for one-by-one review in both runs. None was called clean. One of them (the 0.3 calibration) was not matched to the entry it contradicts; it was held only because of an unseen number.",
           "- D includes a person's judgment (5 clicks) and E does not, so D was set up to win. It won once and lost once.", ""]

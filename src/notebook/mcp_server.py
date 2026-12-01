@@ -47,6 +47,9 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
 WRITE_WEB = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
 
 
+RESERVED = {"app", "cli", "seed", "import", "seed-library", "url-import", "eval"}
+
+
 def client_name(ctx: Context) -> str:
     """The client name from the MCP handshake. The model cannot choose this."""
     try:
@@ -54,7 +57,9 @@ def client_name(ctx: Context) -> str:
         name = params.client_info.name if params and params.client_info else None
     except Exception:
         name = None
-    return (name or "mcp-unknown")[:60]
+    name = (name or "mcp-unknown").strip()[:60]
+    # these mean "the user, in the app" elsewhere, so a client may not go by them
+    return f"mcp:{name}" if name.lower() in RESERVED else name
 
 
 def source_from_client(via: str) -> str:

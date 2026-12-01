@@ -456,9 +456,10 @@ def _whole_characters(value: Any) -> Any:
 
 
 def _identical(fact: dict, entry: dict) -> bool:
-    """The same words in the same order, with the same values. Only these are safe to fold away."""
+    """Word for word the same, small words included. Only these are safe to fold away:
+    'opt in to' and 'opt out of' differ only in words the comparison ignores."""
     a, b = statement(fact), statement(entry)
-    return (a.order, a.numbers, a.times, a.neg) == (b.order, b.numbers, b.times, b.neg) and (
+    return re.findall(r"\w+", fact["text"].lower()) == re.findall(r"\w+", entry["text"].lower()) and (
         not a.dates or not b.dates or _same_date(a.dates, b.dates))
 
 
@@ -538,13 +539,14 @@ class Imports:
             raise NotebookError(f"no import '{import_id}'.")
         return dict(row)
 
-    def facts(self, import_id: str) -> list[dict]:
+    def facts(self, import_id: str, only: str | None = None) -> list[dict]:
         """Facts with their current state. Undecided ones are compared again with the notebook as
         it is now, because accepting one fact can turn the next one into a duplicate or conflict."""
         info = self.get(import_id)
         with self.nb.read() as conn:
             rows = [dict(r) for r in conn.execute(
-                "SELECT * FROM import_facts WHERE import_id=? ORDER BY idx", (import_id,))]
+                "SELECT * FROM import_facts WHERE import_id=? AND (? IS NULL OR id=?) ORDER BY idx",
+                (import_id, only, only))]
             actions = {r["fact_id"]: dict(r) for r in conn.execute(
                 "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
                 "WHERE f.import_id=? ORDER BY a.row_id", (import_id,))}
@@ -584,6 +586,12 @@ class Imports:
             "waiting": sum(f["needs_review"] for f in facts),
         }
 
+    def open_imports(self, project: str | None = None) -> list[str]:
+        """Imports with a claim still waiting, or one filed as known that nobody has looked at and is not identical."""
+        return [i for i in self._ids(project)
+                if any(f["needs_review"] or (f["classification"] == "duplicate" and not f["exact"] and not f["action"])
+                       for f in self.facts(i))]
+
     def queue(self, project: str | None = None) -> list[dict]:
         order = {"conflict": 0, "new": 1}
         rows = [f for i in self._ids(project) for f in self.facts(i) if f["needs_review"]]
@@ -598,9 +606,9 @@ class Imports:
 
     def fact(self, fact_id: str) -> dict:
         import_id = fact_id.rsplit("-", 1)[0]
-        for f in self.facts(import_id):
-            if f["id"] == fact_id:
-                return f
+        found = self.facts(import_id, only=fact_id)
+        if found:
+            return found[0]
         raise NotebookError(f"no imported fact '{fact_id}'.")
 
     # -- user choices (not reachable over MCP) ------------------------------
@@ -625,6 +633,10 @@ class Imports:
         source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
         new_text = text if text and text.strip() else fact["text"]
         new_date = date if date else fact["date"]
+        if action == "use_import":
+            new_date = new_date or fact["matched"]["date"]  # leaving a date out is not the same as saying there is none
+            if fact["classification"] == "duplicate" and not fact["why"]:
+                fact["why"] = fact["matched"]["why"]
         fields = dict(why=fact["why"], date=clean_date(new_date), source=source, via="import",
                       import_id=fact["import_id"])
         new_text = clean_text(new_text, "text")

@@ -85,8 +85,6 @@ CREATE TABLE IF NOT EXISTS review_actions (
     created_at TEXT NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS one_decision_per_fact ON review_actions(fact_id);
-
 CREATE TABLE IF NOT EXISTS workflow_versions (
     row_id INTEGER PRIMARY KEY AUTOINCREMENT,
     workflow_id TEXT NOT NULL,
@@ -131,10 +129,10 @@ CREATE TABLE IF NOT EXISTS activation_events (
 # Table, and the columns that identify a row. INSERT OR REPLACE would otherwise delete the
 # old row without firing the DELETE trigger, so an insert that collides is refused too.
 APPEND_ONLY = {
-    "projects": [("id",)],
+    "projects": [("rowid",), ("id",)],
     "entries": [("row_id",), ("entry_id", "version")],
-    "imports": [("id",)],
-    "import_facts": [("id",)],
+    "imports": [("rowid",), ("id",)],
+    "import_facts": [("rowid",), ("id",)],
     "review_actions": [("row_id",), ("fact_id",)],
     "workflow_versions": [("row_id",), ("workflow_id", "version")],
     "workflow_events": [("row_id",)],
@@ -142,22 +140,19 @@ APPEND_ONLY = {
 }
 
 
-def _triggers() -> str:
-    parts = []
+def _triggers() -> dict[str, str]:
+    out = {}
     for table, keys in APPEND_ONLY.items():
         same = " OR ".join("(" + " AND ".join(f"{c}=NEW.{c}" for c in cols) + ")" for cols in keys)
-        parts.append(
-            f"CREATE TRIGGER IF NOT EXISTS {table}_no_replace BEFORE INSERT ON {table} "
+        out[f"{table}_no_replace"] = (
+            f"CREATE TRIGGER {table}_no_replace BEFORE INSERT ON {table} "
             f"WHEN EXISTS (SELECT 1 FROM {table} WHERE {same}) BEGIN "
-            f"SELECT RAISE(ABORT, '{table} is append-only'); END;"
-        )
+            f"SELECT RAISE(ABORT, '{table} is append-only'); END")
         for op in ("UPDATE", "DELETE"):
-            parts.append(
-                f"CREATE TRIGGER IF NOT EXISTS {table}_no_{op.lower()} "
-                f"BEFORE {op} ON {table} BEGIN "
-                f"SELECT RAISE(ABORT, '{table} is append-only'); END;"
-            )
-    return "\n".join(parts)
+            out[f"{table}_no_{op.lower()}"] = (
+                f"CREATE TRIGGER {table}_no_{op.lower()} BEFORE {op} ON {table} BEGIN "
+                f"SELECT RAISE(ABORT, '{table} is append-only'); END")
+    return out
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -181,12 +176,27 @@ def initialize(path: Path) -> None:
             time.sleep(0.05)
 
 
+def _existing_triggers(conn: sqlite3.Connection) -> dict[str, str]:
+    rows = conn.execute("SELECT name, sql FROM sqlite_master WHERE type='trigger'")
+    return {r["name"]: r["sql"] for r in rows}
+
+
 def _initialize(path: Path) -> None:
     conn = connect(path)
     try:
         if conn.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
             conn.execute("PRAGMA journal_mode = WAL")
-        conn.executescript(SCHEMA + _triggers())
+        conn.executescript(SCHEMA)
+        wanted = _triggers()
+        if _existing_triggers(conn) != wanted:  # first start, or a notebook written by an earlier version
+            conn.execute("BEGIN IMMEDIATE")
+            have = _existing_triggers(conn)  # again, now that no other server can be doing the same
+            conn.execute("DROP INDEX IF EXISTS one_decision_per_fact")
+            for name in have:
+                conn.execute(f"DROP TRIGGER IF EXISTS {name}")
+            for sql in wanted.values():
+                conn.execute(sql)
+            conn.execute("COMMIT")
         conn.execute(
             "INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
             (str(SCHEMA_VERSION),),

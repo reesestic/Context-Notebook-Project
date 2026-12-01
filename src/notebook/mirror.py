@@ -189,6 +189,9 @@ def _load(nb: Notebook, source: Path) -> None:
             for row in data["facts"]:
                 _insert(conn, "import_facts", row)
             actions += data["actions"]
+            decided: set[str] = set()  # an early version could record two decisions for one fact; the first one counts
+            actions = [a for a in sorted(actions, key=lambda r: r["row_id"])
+                       if a["fact_id"] not in decided and not decided.add(a["fact_id"])]
             activation += json.loads((base / "activation.json").read_text(encoding="utf-8"))
         versions, events = [], []
         for path in sorted((source / "workflows").glob("*.json")):
