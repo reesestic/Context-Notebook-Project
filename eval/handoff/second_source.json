@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "ai": "chatgpt",
+  "project": "Tidepool",
+  "note": "SYNTHETIC. Written by hand for the eval. Two true updates, one true repeat, two false claims.",
+  "facts": [
+    {"kind": "deadline", "key": "demo date", "date": "2027-02-18T10:00", "text": "The demo to the lab manager moved to February 18, 2027 at 10:00", "confidence": "high", "evidence": {"type": "user_said", "detail": "You told me the lab manager rescheduled"}},
+    {"kind": "decision", "text": "Each report line also ends with the number of alerts for that tank, like alerts=1", "why": "The lab manager wants to see problems at a glance", "confidence": "high", "evidence": {"type": "user_said", "detail": "You asked me to note this for the report command"}},
+    {"kind": "decision", "text": "Readings are stored in a CSV file, not JSON lines", "why": "Lab staff open it in Excel", "confidence": "high", "evidence": {"type": "user_said", "detail": "From our first chat"}},
+    {"kind": "note", "text": "The C7 pH sensor reads 0.3 too high, so subtract 0.3 for C7", "confidence": "high", "evidence": {"type": "conversation", "detail": "Came up while we discussed sensor drift"}},
+    {"kind": "decision", "text": "Readings older than one year are deleted automatically", "why": "Keeps the file small", "confidence": "high", "evidence": {"type": "conversation", "detail": "We settled this when planning storage"}}
+  ]
+}

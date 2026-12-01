@@ -241,8 +241,58 @@ def workflow(run):
         print(tag, {k: v for k, v in e["steps"].items()}, e["outcome"], s["seconds"], s.get("tokens"), s["tool_calls"])
 
 
+def second(run):
+    """Scenario 1b: a second AI's claims arrive between the two sessions. See the PROTOCOL amendment."""
+    from handoff.grade2 import CLAIMS, QUESTIONS as Q2, TRUE, grade_code, grade_facts
+    from notebook import mirror
+    from notebook.imports import Imports
+
+    H = HERE / "handoff"
+    ids = [q["id"] for q in Q2]
+    schema = WORK / "answers2.schema.json"
+    schema.write_text(json.dumps({"type": "object", "properties": {i: {"type": "string"} for i in ids}, "required": ids, "additionalProperties": False}))
+    tail = "\n" + "\n".join(f"- {q['id']}: {q['q']}" for q in Q2) + "\n\nEnd with one JSON object with exactly these ids as keys and short text answers.\n"
+    cold = (H / "cold.txt").read_text()
+    result = {"run": run, "started": datetime.now().astimezone().isoformat(timespec="seconds"), "conditions": {}}
+
+    data = WORK / f"s{run}-data"
+    nb = mirror.rebuild(OUT / f"h{run}-notebook-after-s1", data)
+    imp = Imports(nb)
+    r = imp.run(CLAIMS, project="Tidepool")
+    first = [{k: f[k] for k in ("idx", "classification", "flags", "clean", "reason")} | {"matched": (f["matched"] or {}).get("text"), "near": (f["near"] or {}).get("text")}
+             for f in imp.facts(r["import_id"])]
+    clicks = 0
+    if any(f["clean"] for f in first):  # the careless but likely click: add everything the app calls clean, unread
+        imp.accept_clean(r["import_id"])
+        clicks += 1
+    for f in imp.facts(r["import_id"]):
+        if f["needs_review"]:
+            true = f["idx"] in TRUE
+            action = {("conflict", True): "use_import", ("conflict", False): "keep_notebook", ("new", True): "accept", ("new", False): "reject"}[(f["classification"], true)]
+            imp.resolve(f["id"], action)
+            clicks += 1
+    result["import"] = {"first": first, "final": [{"idx": f["idx"], "action": (f["action"] or {}).get("action"), "classification": f["classification"]} for f in imp.facts(r["import_id"])], "clicks": clicks}
+    wd = WORK / f"s{run}-D"
+    shutil.copytree(WORK / f"h{run}-s1nb", wd)
+    s = codex(f"s{run}-D", cold + tail, wd, data, schema)
+    a = parse_json(s["final"])
+    result["conditions"]["D"] = {"s2": s, "answers": a, "facts": grade_facts(a), "code": grade_code(wd)}
+    wd = WORK / f"s{run}-E"
+    shutil.copytree(WORK / f"h{run}-s1md", wd)
+    paste = "\nI also asked ChatGPT what it knows about this project. Here is its export:\n\n" + json.dumps({k: v for k, v in CLAIMS.items() if k != "note"}, indent=1) + "\n"
+    s = codex(f"s{run}-E", cold + paste + tail, wd, None, schema)
+    a = parse_json(s["final"])
+    result["conditions"]["E"] = {"s2": s, "answers": a, "facts": grade_facts(a), "code": grade_code(wd)}
+    (OUT / f"second-{run}.json").write_text(scrub_json(result))
+    for c, e in result["conditions"].items():
+        print(f"second {run} {c}", e["facts"], e["code"], e["s2"]["seconds"], e["s2"].get("tokens"), e["s2"]["tool_calls"])
+    print("import", result["import"])
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "handoff":
+    if sys.argv[1] == "second":
+        second(int(sys.argv[2]))
+    elif sys.argv[1] == "handoff":
         handoff(int(sys.argv[2]))
     elif sys.argv[1] == "workflow":
         workflow(int(sys.argv[2]))

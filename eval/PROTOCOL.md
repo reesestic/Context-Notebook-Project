@@ -42,3 +42,16 @@ This checks that an active workflow reaches the AI and is followed in both tools
 ## 3. Import check
 
 No model calls. `eval/imports/score.py` on a dev set written with the classifier, and on held-out sets written by subagents that did not see the classifier. First run on a frozen tag is the headline number.
+
+## Amendment 1 (written after handoff run 1, before any scenario 1b run)
+
+Why: run 1 showed A and C both at 14/14. Scenario 1 is the case AGENTS.md is best at: one tidy session, one source. It does not test what the notebook adds, which is taking in claims from another AI. So scenario 1b starts from the same session 1 folders and adds one thing: ChatGPT's export about the project (`eval/handoff/second_source.json`, synthetic), with 2 true updates, 1 true repeat and 2 false claims, all marked high confidence.
+
+- D notebook: the notebook from session 1, the export imported, then reviewed by a scripted user. The script first clicks "add all clean" without reading, then decides the rest correctly. So a false claim the classifier calls clean gets in. Codex has code + notebook.
+- E paste: the AGENTS.md folder from session 1, and the raw export pasted into the same cold message. Codex has code + AGENTS.md + the paste.
+
+Measures: 5 facts (right, mixed, false, wrong, unknown) and 4 code checks. No follow-up turns. Review clicks are counted, because D costs the user effort that E does not: D is expected to be better partly because a person did work.
+3 runs if the budget of 30 allows, otherwise as many as fit.
+This scenario was designed by us after seeing a tie, to show a strength. Read it that way.
+
+Code changed while runs were going: web templates, CSS, `web/app.py`, `demo.py`, and phase matching in `propose.py`. None of it is used by the eval sessions. `context.py`, `store.py`, `workflows.py`, `imports.py` and `mcp_server.py` stayed the same from the first run to the last.
