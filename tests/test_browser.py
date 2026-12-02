@@ -503,3 +503,103 @@ def test_a_link_to_the_drafts_shows_the_drafts(demo_page):
     demo_page.goto(demo_page.base + "/review#drafts")
     sync_api.expect(demo_page.locator("#drafts")).to_be_visible()
     sync_api.expect(demo_page.get_by_role("link", name="Read it")).to_be_visible()
+
+
+# what the third round of reviewers found
+
+
+def test_a_switch_takes_focus_back_only_if_nothing_else_has_it(demo_page):
+    page, nb = demo_page, demo_page.nb
+    on = lambda: sorted(c["workflow_id"] for c in Workflows(nb).active_for("cs-598-final-project"))  # noqa: E731
+    page.goto(page.base + "/p/cs-598-final-project")
+    page.get_by_text("Change", exact=True).click()
+    page.wait_for_timeout(SETTLE)
+    with page.expect_navigation():
+        page.get_by_role("switch", name="Turn on Context habits for long work").click()
+    after = on()
+    assert "context-habits" in after
+    search = page.get_by_label("Search the notebook")
+    search.click()  # the reader moves on before the switch wakes
+    page.keyboard.type("demo")
+    page.wait_for_timeout(SETTLE + 300)
+    assert page.evaluate("document.activeElement.name") == "q"
+    with page.expect_navigation():
+        page.keyboard.press("Enter")  # a search, not a switch
+    assert "/search?q=demo" in page.url and on() == after
+    page.goto(page.base + "/p/cs-598-final-project")  # with the keyboard, focus stays on the switch it used
+    page.get_by_text("Change", exact=True).click()
+    page.wait_for_timeout(SETTLE)
+    page.get_by_role("switch", name="Turn off Context habits for long work").focus()
+    with page.expect_navigation():
+        page.keyboard.press("Space")
+    page.wait_for_timeout(SETTLE + 300)
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "Turn on Context habits for long work"
+
+
+def test_decide_later_twice_shows_the_next_question(demo_page):
+    page = demo_page
+    page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    twice(page, page.get_by_role("button", name="Decide later").locator("visible=true"), gap=150)
+    sync_api.expect(page.get_by_role("heading", name="Add this to your notebook?")).to_be_visible()
+    assert page.locator(".ask-card:visible .choice").first.evaluate("b => getComputedStyle(b).opacity") == "0.5"  # faded at once, no flash
+
+
+def test_buttons_are_held_before_the_page_script_runs(demo_page):
+    from notebook.imports import Imports
+
+    page, nb = demo_page, demo_page.nb
+    imp = Imports(nb)
+    page.route("**/static/app.js", lambda route: route.abort())  # the worst case: the script is slow or never comes
+    page.goto(page.base + "/review", wait_until="domcontentloaded")
+    choice = page.locator(".choice").first
+    box = choice.bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.wait_for_timeout(SETTLE)
+    assert not any(f["action"] for f in imp.facts(page.iid))
+    assert choice.evaluate("b => getComputedStyle(b).pointerEvents") == "auto"  # and the hold ends without the script
+    with page.expect_navigation():
+        choice.click()
+    assert any(f["action"] for f in imp.facts(page.iid))
+
+
+def test_keys_work_after_coming_back(demo_page):
+    page = demo_page
+    page.goto(page.base + "/review")
+    page.get_by_role("link", name="Workflows").focus()
+    page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")  # Back restores the page as it was left
+    page.wait_for_timeout(SETTLE)
+    page.keyboard.press("l")
+    sync_api.expect(page.get_by_role("heading", name="Add this to your notebook?")).to_be_visible()
+
+
+def test_focus_stays_in_the_list_after_skip_and_mark_done(demo_page):
+    page = demo_page
+    page.goto(page.base + "/review")
+    for _ in range(3):
+        page.wait_for_timeout(SETTLE)
+        page.keyboard.press("l")
+    page.get_by_text("See them first").click()
+    page.wait_for_timeout(SETTLE)
+    page.locator(".fineline").first.get_by_role("button", name="Skip").focus()
+    with page.expect_navigation():
+        page.keyboard.press("Enter")
+    page.wait_for_timeout(SETTLE + 300)
+    assert page.evaluate("!!document.activeElement.closest('.fineline')")  # the next item, not the top of the page
+    page.goto(page.base + "/p/cs-598-final-project")
+    page.wait_for_timeout(SETTLE)
+    page.locator(".tick").first.focus()
+    with page.expect_navigation():
+        page.keyboard.press("Space")
+    page.wait_for_timeout(SETTLE + 300)
+    assert page.evaluate("document.activeElement.matches('.tick')")
+
+
+def test_the_date_question_does_not_contradict_itself(demo_page):
+    page = demo_page
+    page.goto(page.base + "/review")
+    page.get_by_text("Why is this here?").locator("visible=true").click()
+    fold = page.locator(".ask-card:visible .why-here").inner_text()
+    assert "does not have" not in fold and "says it is sure" in fold
+    page.goto(f"{page.base}/imports/{page.iid}")
+    assert page.locator(".bar").inner_text().endswith("Import from ChatGPT")  # one count on screen: the card's "3 left"

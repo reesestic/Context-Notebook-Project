@@ -87,7 +87,7 @@ def test_import_review_flow(web, nb, project):
               '{"kind":"goal","text":"Be clear","confidence":"high","evidence":{"type":"user_said","detail":"chat"}},'
               '{"kind":"note","text":"Invented","confidence":"low"}]}')
     r = web.post("/import", data={"json": export})
-    assert "3 items from" in r.text and "Which date is right?" in r.text and "1 more looks fine: a goal." in r.text
+    assert "Import from ChatGPT" in r.text and "items from" not in r.text and "Which date is right?" in r.text and "1 more looks fine: a goal." in r.text
     imp = Imports(nb)
     iid = imp.imports()[0]["id"]
     assert "Nothing was chosen" in web.post(f"/imports/{iid}/accept-clean").text and nb.entries(project, kind="goal") == []
@@ -111,7 +111,7 @@ def test_bad_import_keeps_what_was_pasted(web, project):
 def test_import_by_file(web, project):
     body = '{"schema_version":"1.0","ai":"gemini","project":"Demo Project","facts":[{"kind":"goal","text":"g","confidence":"high"}]}'
     r = web.post("/import", files={"file": ("x.json", body, "application/json")}, data={"json": ""})
-    assert "1 item from" in r.text
+    assert "Import from Gemini" in r.text
 
 
 def test_workflow_pages(web, nb, project):

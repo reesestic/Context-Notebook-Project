@@ -18,13 +18,37 @@ Lenses: the brief and mockup, safety regressions, a new user who read no code, a
 | `/review#drafts` hid the workflow drafts behind the questions | major | The link jumps past the questions (`test_a_link_to_the_drafts_shows_the_drafts`) |
 | Counter went 1 of 3, 1 of 2, nothing | minor | Counts down: 3 left, 2 left, 1 left |
 | Invented facts shown as a statement | minor | "Add this to your notebook?" with the claim under it |
-| Ticks and off switches below 3:1 contrast; 18 px tick target | minor | Darker `--edge`; 30 px hit area |
+| Ticks and off switches below 3:1 contrast; 18 px tick target | minor | Darker `--edge`; 30 px hit area, 44 px on touch screens |
 | Green focus box around each new question; counts read twice by screen readers | minor | No ring on focus moved by the script; dots are `aria-hidden` |
 | Demo script: the Timeline dot was already there in step 3; no way back to the Overview named; Draft button below the fold | minor | Script reworded; Draft button first under Change; `scripts/rehearse.py` now clicks the script's exact path |
 
 ## Round 2
 
-Fresh reviewers re-attacked the fixes, ran the updated demo script at human speed, and tried the app as a new user on desktop and phone. Results are in the last section of this file.
+Three fresh reviewers. The demo script passed 64 of 64 checks at 1280 and 760 px. The new user imported and reviewed without help on desktop and on a phone. The attacker broke my fix: the "same spot" click guard let a third click through (three clicks on Decide later added ChatGPT's invented study), silently swallowed a slow reader's real click with no time limit, and did not cover Skip both, the list's Skip or the workflow switches. A stray Enter could still add everything that looked fine.
+
+Replaced, not patched: one visible rule. After a page loads or a new question shows, every button on the page that decides something stays faded and off for 0.8 s, and keys wait the same time; held keys never repeat. Decide later moved to the question's top line, the same spot on every card. Enter no longer adds anything by itself. Lists and menus stay open after an action. Tests: `test_nothing_is_decided_before_it_is_seen`, `test_a_double_click_in_a_list_or_menu_acts_once`, `test_a_stray_enter_adds_nothing`; the first two fail with the rule turned off.
+
+## Round 3
+
+A fresh attacker on the new rule and a presenter on the updated script, including a 6x slower CPU.
+
+The presenter followed `docs/demo-script.md` four times (1280 px, 760 px, 1280 with keys, 1280 with the CPU 6x slower), with raw mouse clicks 1.5 s apart: every sentence and button name matched, no click landed on a held button, no console errors. No blockers, no majors.
+
+The attacker could not get a click or key through the 0.8 s rule at 1x, 6x or 20x CPU, with JavaScript off, or from a second tab. It found one major and five minors outside the rule. The presenter added three minors.
+
+| Finding | Severity | Fixed by |
+|---|---|---|
+| After a switch reloads the page, focus jumped back to the switch 0.8 s later even if the user had moved to Search, so Enter or Space flipped the workflow | major | Focus goes back only if nothing else has it (`test_a_switch_takes_focus_back_only_if_nothing_else_has_it`) |
+| The hold started when the deferred `app.js` ran; at 20x CPU a click before that reached a live button | minor | `theme.js` (a blocking script in the head) holds the same buttons from the first paint, and lets go on its own if `app.js` never loads (`test_buttons_are_held_before_the_page_script_runs`) |
+| A double click on Decide later skipped a question unseen | minor | Decide later is held like the answers (`test_decide_later_twice_shows_the_next_question`) |
+| After Back, keys did nothing because focus stayed on the nav link | minor | Focus moves to the current question (`test_keys_work_after_coming_back`) |
+| Focus went to the top of the page after Skip in "See them first" and after Mark done | minor | Focus goes to the next item or tick (`test_focus_stays_in_the_list_after_skip_and_mark_done`) |
+| Buttons flashed at full strength, then faded | minor | Fading in is instant; only waking up is animated. The first try missed: `form[data-keep-scroll] button` outranked `[data-settling]`, which the new test caught |
+| "6 items from ChatGPT" above "3 left" | minor | The bar says "Import from ChatGPT"; the card's count is the only count |
+| "Why is this here?" on the date question said "A date your notebook does not have." (on main too) | minor | Left out when the question is already about that date, number, link or name (`test_the_date_question_does_not_contradict_itself`) |
+| Turning a switch off says only "Workflow turned off." | minor | Not fixed: the message comes from `app.py`, outside this pass |
+
+The five new tests that cover JS or CSS fail with the round 2 `app.js`, `app.css` and `theme.js` and pass with the fixes.
 
 ## Judged and left
 
@@ -32,5 +56,7 @@ Fresh reviewers re-attacked the fixes, ran the updated demo script at human spee
 - **The waiting row cannot say "3 things from ChatGPT; one date disagrees".** The Overview only gets a count of everything waiting, so it says "6 things from an import wait for you". Splitting it needs an engine change, which this pass did not allow.
 - **Author colour** is #687169, not the brief's #8a938c, which fails 4.5:1 for 13 px text.
 - **Single-key shortcuts** (1, 2, L, n) cannot be turned off. They are named with `aria-keyshortcuts` and never fire while typing.
+- **Enter on the end screen** was in the brief. It is gone: a stray Enter added every item that looked fine, unseen, with no undo. Enter still works on a focused Add them button, as on any button.
+- **"Added 3." has no Undo.** Same as main; a bulk undo needs an engine change.
 - **The toast** (Undo, Add it anyway) is unchanged from main and is the darkest thing on screen while it shows.
 - No person outside the team has used the new screens. The "new user" reviewers are AI agents.

@@ -92,8 +92,9 @@ body:has(main.wide) .foot { max-width: 1060px; }
 /* controls: one filled button per view, the rest outline or plain text */
 button, .btn { font: 500 15px/1.2 var(--sans); padding: 9px 15px; border-radius: 8px; border: 1px solid var(--edge); background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
 button:hover, .btn:hover { background: var(--sunk); }
-.choice, form[data-keep-scroll] button, .end form button { transition: opacity .25s; }
-[data-settling] { opacity: .5; cursor: default; }
+:is(.choice, form[data-keep-scroll] button, .end form button, [data-later]):not([data-settling]) { transition: opacity .25s; }
+[data-settling], .settling :is(.choice, form[data-keep-scroll] button, .end form button) { opacity: .5; cursor: default; }
+.settling :is(.choice, form[data-keep-scroll] button, .end form button) { pointer-events: none; }
 .primary, .primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .primary:hover { filter: brightness(1.08); }
 .sm { padding: 6px 11px; font-size: 14px; }

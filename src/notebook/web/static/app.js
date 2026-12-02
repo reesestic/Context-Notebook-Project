@@ -169,21 +169,33 @@ try {
 
 // Review: one question at a time. 1 and 2 choose, L leaves it for later.
 // Nothing can be decided before it is seen: after a page loads or a new question shows, every button that decides
-// something on the page stays faded and off for a moment, and key presses wait the same moment. Held keys never repeat.
+// something on the page, and Decide later, stays faded and off for a moment, and key presses wait the same moment.
+// Held keys never repeat. theme.js covers the instant before this script runs.
 const asks = [...document.querySelectorAll(".ask-card")];
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 const SETTLE = 800;
-const DECIDES = ".choice, form[data-keep-scroll] button, .end form button";
+const DECIDES = ".choice, form[data-keep-scroll] button, .end form button, [data-later]";
 let current = 0, ready = 0, waking = 0;
 const settle = () => {
   ready = performance.now() + SETTLE;
   const off = [...document.querySelectorAll(DECIDES)].filter((b) => !b.disabled);
   off.forEach((b) => { b.disabled = true; b.dataset.settling = "1"; });
   clearTimeout(waking);
-  waking = setTimeout(() => document.querySelectorAll("[data-settling]").forEach((b) => { b.disabled = false; delete b.dataset.settling; }), SETTLE);
+  waking = setTimeout(() => {
+    document.documentElement.classList.remove("settling");
+    document.querySelectorAll("[data-settling]").forEach((b) => { b.disabled = false; delete b.dataset.settling; });
+  }, SETTLE);
 };
 const endTitle = () => document.querySelector(".end h2.ask:not([hidden])");
 const look = (el) => { if (el) { el.tabIndex = -1; el.focus({ preventScroll: true }); } };
+// Focus a button now, or once it wakes if it is held, unless the reader has put focus somewhere else by then
+const regain = (el) => {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  if (document.activeElement !== el) setTimeout(() => {
+    if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
+  }, SETTLE + 20);
+};
 const showAsk = (i, focus) => {
   current = i;
   const end = document.querySelector(".end[data-after]");
@@ -197,7 +209,11 @@ const showAsk = (i, focus) => {
   settle();
 };
 settle();
-addEventListener("pageshow", (ev) => ev.persisted && settle()); // coming back with the Back button
+addEventListener("pageshow", (ev) => { // coming back with the Back button
+  if (!ev.persisted) return;
+  settle();
+  if (asks.length && document.activeElement?.closest(".top")) look(current < asks.length ? asks[current].querySelector(".ask") : endTitle());
+});
 if (asks.length) {
   document.body.classList.add("focus");
   document.querySelectorAll("[data-later]").forEach((b) => {
@@ -226,7 +242,7 @@ try {
       const facts = [...document.querySelectorAll(".fact[id]")], here = facts.indexOf(f.closest(".fact"));
       const flow = f.querySelector("[name=workflow]")?.value;
       sessionStorage.setItem(key, JSON.stringify([scrollY, here >= 0 ? (facts[here + 1] || {}).id || "" : "", f.closest("details[id]")?.id || "",
-        flow ? `${f.getAttribute("action")}|${flow}` : ""]));
+        flow ? `${f.getAttribute("action")}|${flow}` : "", [...document.querySelectorAll("form[data-keep-scroll]")].indexOf(f)]));
     }));
   const was = JSON.parse(sessionStorage.getItem(key) || "null");
   if (was) {
@@ -234,15 +250,14 @@ try {
     const box = was[2] && document.getElementById(was[2]);
     if (box) box.open = true; // the list or menu you were in stays open
     const switched = was[3] && [...document.querySelectorAll("form.wf")].find((f) => `${f.getAttribute("action")}|${f.querySelector("[name=workflow]").value}` === was[3]);
-    if (asks.length && box && box.closest(".end")) { showAsk(asks.length, false); scrollTo(0, was[0]); } // still at the end, in the list
+    const kept = [...document.querySelectorAll("form[data-keep-scroll]")];
+    // the same switch; else the next item in the list; else whatever now sits where the used button was (the next tick)
+    const spot = switched ? switched.querySelector(".switch") : was[1] ? document.getElementById(was[1])?.querySelector("button, summary")
+      : was[4] >= 0 && kept.length ? kept[Math.min(was[4], kept.length - 1)].querySelector("button") : null;
+    if (asks.length && box && box.closest(".end")) { showAsk(asks.length, false); scrollTo(0, was[0]); regain(spot); } // still at the end, in the list
     else if (asks.length) showAsk(0, true); // the next question is the first one left
     else if (!box && endTitle()) look(endTitle());
-    else {
-      scrollTo(0, was[0]);
-      const next = switched ? switched.querySelector(".switch") : was[1] && document.getElementById(was[1])?.querySelector("button, summary");
-      next?.focus({ preventScroll: true });
-      if (switched) setTimeout(() => next.focus({ preventScroll: true }), SETTLE + 20); // a switch is off for a moment, then takes focus back
-    }
+    else { scrollTo(0, was[0]); regain(spot); }
   }
 } catch (e) {}
 
