@@ -47,3 +47,10 @@
 - Three designs, then two rounds of reviewers who did not write the code. Round 1: 106 findings, 56 technical ones tried by a second reviewer, 53 confirmed. Round 2 found two more critical ones; the engine part was rewritten as one pass. What was judged and left is in `docs/reviews/simplify-review.md`.
 - 1,850 random sessions on the final engine: 0 problems.
 - Counts that changed on purpose: the sample import of 6 projects now shows 21 that look fine and 8 that need you (was 22 ready, 5 waiting, 2 known). "Add all 21" adds 21.
+
+## Dec 2: quiet UI (branch `quiet-ui`)
+- Ro: "It looks good, but it's not intuitive. Everything seems too important." Brief and mockup kept out of git (`data/ui-redesign-brief.md`).
+- Templates, CSS and page script only. Author is a grey word, rows have no boxes, at most one filled button per page and none on Overview or Timeline, Review asks one question at a time (keys 1, 2, L, Enter), Timeline has one Show menu, Import shows one step at a time.
+- `tests/test_browser.py::test_one_thing_matters_per_screen` checks the button and colour rules on 16 pages plus the Review end screen, light and dark.
+- Five reviewers plus skeptics, then a second round: `docs/reviews/quiet-ui-review.md`. The blocker they found (a double press answered the next question unseen) is fixed and tested.
+- Demo script on the new labels. Rehearsed on a throwaway copy, steps 1 to 5, with the real CLIs: Claude 12 s, Codex 20 s. The clicks of steps 1, 2 and 5 were done by a script, so human times are not measured. Screenshots retaken, with a before/after pair of the Overview (`docs/screenshots/18-overview-*.png`).
