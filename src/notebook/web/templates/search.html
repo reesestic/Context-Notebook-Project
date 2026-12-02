@@ -3,7 +3,7 @@
 {% block title %}Search{% endblock %}
 {% block main %}
 <div class="head"><div><h1>{{ 'Search' if not q else 'Results for "' ~ q ~ '"' }}</h1></div></div>
-{% if cards %}<section class="sec"><header><h2>Workflows</h2><span class="n">{{ cards|length }}</span></header><div class="panel">{% for c in cards %}<div class="wf"><div class="t"><a href="/w/{{ c.workflow_id }}">{{ c.name }}</a></div></div>{% endfor %}</div></section>{% endif %}
-{% for pid, rows in hits|groupby('project_id') %}<section class="sec"><header><h2><a href="/p/{{ pid }}">{{ names[pid] }}</a></h2><span class="n">{{ rows|length }}</span></header><ul class="entries">{% for e in rows %}{{ parts.entry(e, show_kind=True) }}{% endfor %}</ul></section>{% endfor %}
+{% if cards %}<section class="sec"><h2>Workflows</h2><ul class="list">{% for c in cards %}<li><a class="item" href="/w/{{ c.workflow_id }}"><span class="t"><span class="name">{{ c.name }}</span></span></a></li>{% endfor %}</ul></section>{% endif %}
+{% for pid, rows in hits|groupby('project_id') %}<section class="sec"><h2><a href="/p/{{ pid }}">{{ names[pid] }}</a></h2><ul class="entries">{% for e in rows %}{{ parts.entry(e, show_kind=True) }}{% endfor %}</ul></section>{% endfor %}
 {% if q and not hits and not cards %}<div class="empty"><h2>Nothing found</h2></div>{% elif not q %}<div class="empty"><h2>Type something above</h2></div>{% endif %}
 {% endblock %}

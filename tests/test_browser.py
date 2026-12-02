@@ -76,6 +76,7 @@ def test_typed_text_comes_back_after_an_error(page):
 
 def test_a_rejected_import_keeps_what_the_server_sent_back(page):
     page.goto(f"{page.base}/import")
+    page.get_by_role("button", name="I already have its reply").click()
     page.locator("input[type=file]").set_input_files({"name": "x.json", "mimeType": "application/json", "buffer": b'{"oops": 1}'})
     page.get_by_role("button", name="Check it").click()
     sync_api.expect(page.locator(".notice.bad")).to_be_visible()
@@ -119,6 +120,7 @@ def test_picking_projects(page):
     reply = {"ai": "chatgpt", "projects": [{"name": n, "facts": [{"kind": "note", "text": f"{n} is a thing", "confidence": "high",
                                             "evidence": {"type": "user_said", "detail": "chat"}}]} for n in ("Alpha", "Beta", "Demo Project")]}
     page.goto(page.base + "/import/all")
+    page.get_by_role("button", name="I already have its reply").click()
     page.get_by_label("The AI's answer").fill(json.dumps(reply))
     page.get_by_role("button", name="Find my projects").click()
     go = page.locator("#pick-go")
@@ -192,13 +194,16 @@ def test_import_and_review_without_reading_any_help(page):
         {"kind": "note", "text": "Tulips go in the front bed", "confidence": "high", "evidence": {"type": "user_said", "detail": "chat"}},
         {"kind": "note", "text": "Maybe add a pond", "confidence": "low", "evidence": {"type": "inferred"}}]}]}
     page.goto(page.base + "/import/all")
+    page.get_by_role("button", name="I already have its reply").click()
     page.get_by_label("The AI's answer").fill(json.dumps(reply))
     page.get_by_role("button", name="Find my projects").click()
     page.get_by_role("button", name="Import 1 project").click()
-    needs, fine = page.locator("#needs"), page.locator("#fine")
-    sync_api.expect(needs).to_contain_text("Maybe add a pond")
-    sync_api.expect(fine).to_contain_text("Tulips go in the front bed")
-    needs.get_by_role("button", name="Skip").click()
+    sync_api.expect(page.get_by_role("heading", name="Maybe add a pond")).to_be_visible()
+    sync_api.expect(page.locator("#fine")).to_be_hidden()  # one thing at a time: what looks fine comes after the question
+    page.get_by_role("button", name="No, leave it out").click()
+    sync_api.expect(page.get_by_text("1 looks fine: a note.")).to_be_visible()
+    page.get_by_text("See it first").click()
+    sync_api.expect(page.locator("#fine")).to_contain_text("Tulips go in the front bed")
     page.get_by_role("button", name="Add it").click()
     sync_api.expect(page.get_by_text("Nothing to review")).to_be_visible()
     assert [e["text"] for e in page.nb.entries("garden")] == ["Tulips go in the front bed"]
@@ -208,7 +213,9 @@ def test_choosing_another_ai_loses_nothing_and_names_are_copied_as_they_are(page
     page.nb.create_project("Save $$ plan $& more")
     page.goto(page.base + "/import")
     page.get_by_label("Project").select_option("save-plan-more")
+    page.get_by_role("button", name="I already have its reply").click()
     page.get_by_label("The AI's answer").fill("half a reply")
+    page.get_by_role("button", name="Back to step 1").click()
     prompt = page.locator("#prompt")
     assert "Project: Save $$ plan $& more" in prompt.text_content() and '"ai": "chatgpt"' in prompt.text_content()
     page.get_by_role("link", name="Claude").click()
@@ -226,10 +233,11 @@ def test_selecting_text_on_a_card_decides_nothing(page):
     Imports(page.nb).run({"schema_version": "1.0", "ai": "chatgpt", "project": "Demo Project", "facts": [
         {"kind": "deadline", "text": "Talk", "date": "2099-12-04", "key": "talk", "confidence": "high", "evidence": {"type": "user_said", "detail": "x"}}]})
     page.goto(page.base + "/review")
-    page.locator(".box .tx").first.click()
-    page.locator(".box .d").last.click()
+    for words in (".from", ".ask", ".subject"):
+        page.locator(words).first.click()
+    page.get_by_text("Why is this here?").click()
     assert Imports(page.nb).queue() and page.url.endswith("/review")
-    page.get_by_role("button", name="Keep Dec 3").press("Enter")
+    page.keyboard.press("1")  # the first choice: what the notebook says
     page.get_by_text("Nothing to review").wait_for()
     assert page.nb.entries("demo-project", kind="deadline")[0]["date"] == "2099-12-03"
 
@@ -250,3 +258,137 @@ def test_no_page_is_wider_than_the_window(page, width):
     page.locator("details.help summary").first.click()
     box = page.locator("details.help .pop").first.bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= width
+
+
+# ---- the quiet UI (data/ui-redesign-brief.md): one thing matters per screen ----
+
+QUIET = """() => {
+  const probe = document.createElement("i");
+  probe.style.background = "var(--accent)";
+  document.body.append(probe);
+  const accent = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const seen = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest(".toast");
+  };
+  const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+  const neutral = (c) => { const [r, g, b, a = 1] = rgb(c); return a === 0 || Math.max(r, g, b) - Math.min(r, g, b) <= 40; };
+  const AUTHORS = ["#a34a24", "#4c55c4", "#13806a", "#2a72c8", "#e08a62", "#98a0ff", "#52c2a5", "#72b0f5"].map((h) => {
+    const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; });
+  const out = { filled: [], authors: [], loud: [], accent: [] };
+  for (const el of document.querySelectorAll("body *")) {
+    if (!seen(el)) continue;
+    const s = getComputedStyle(el), name = el.tagName + "." + el.className + " " + (el.textContent || "").trim().slice(0, 30);
+    const colors = [s.color, s.backgroundColor, ...["Top", "Left"].filter((k) => parseFloat(s[`border${k}Width`]) > 0).map((k) => s[`border${k}Color`])];
+    if (el.matches("button, a, input[type=submit]") && s.backgroundColor === accent) out.filled.push(name);
+    if (colors.some((c) => AUTHORS.includes(c))) out.authors.push(name);
+    if (colors.some((c) => !neutral(c) && c !== accent)) out.loud.push(name + " " + colors.join(" "));
+    if (colors.includes(accent) && !el.matches(".dot") && !(el.parentElement && el.parentElement.closest("button, a"))) out.accent.push(name);
+  }
+  return out;
+}"""
+
+
+@pytest.fixture
+def demo_page(chrome, tmp_path):
+    from notebook import demo
+    from notebook.imports import Imports
+
+    demo.reset(tmp_path / "d")
+    nb = Notebook(tmp_path / "d")
+    iid = Imports(nb).run((demo.ROOT / "demo" / "imports" / "chatgpt_export.json").read_text(), project="cs-598-final-project")["import_id"]
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(create_app(nb, with_mcp=False), host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.02)
+    ctx = chrome.new_context(viewport={"width": 1280, "height": 860})
+    pg = ctx.new_page()
+    pg.base, pg.nb, pg.iid, pg.ctx = f"http://127.0.0.1:{port}", nb, iid, ctx
+    yield pg
+    ctx.close()
+    server.should_exit = True
+    thread.join(5)
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_one_thing_matters_per_screen(demo_page, scheme):
+    from notebook import propose
+
+    page, nb = demo_page, demo_page.nb
+    draft = propose.save_proposal(nb, "cs-598-final-project", source="claude", via="claude-code")
+    wid = next(c["workflow_id"] for c in Workflows(nb).all() if c["state"] == "active")
+    entry = nb.entries("cs-598-final-project", kind="decision")[0]["entry_id"]
+    page.emulate_media(color_scheme=scheme)
+    pages = {"/p/cs-598-final-project": 0, "/p/cs-598-final-project/timeline": 0, "/": 1, "/p/cs-598-final-project/brief": 1,
+             "/p/cs-598-final-project/imports": 1, "/review": 1, f"/imports/{page.iid}": 1, "/import": 1, "/import/all": 1,
+             "/workflows": 1, f"/w/{wid}": 1, f"/w/{draft['workflow_id']}?v={draft['version']}": 1, "/connect": 1,
+             f"/e/{entry}": 1, "/search?q=demo": 1}
+    for path, most in pages.items():
+        page.goto(page.base + path)
+        found = page.evaluate(QUIET)
+        assert len(found["filled"]) <= most, (path, found["filled"])
+        assert found["authors"] == [], (path, found["authors"])  # who wrote it is a quiet word, never a colour
+        assert found["loud"] == [], (path, found["loud"])  # the only colour at rest is the accent
+        assert len(found["accent"]) <= 1, (path, found["accent"])  # one action or one link, plus small dots
+    from notebook.imports import Imports
+
+    imp = Imports(nb)
+    for f in imp.facts(page.iid):
+        if f["open"] and not f["fine"]:
+            imp.resolve(f["id"], "reject", shown=f["shown"]) if not (f["rival"] or f["same_slot"] or f["classification"] == "conflict") else imp.resolve(f["id"], "keep_notebook", shown=f["shown"])
+    page.goto(page.base + "/review")  # the end: what looks fine, with the page's one filled button
+    found = page.evaluate(QUIET)
+    assert [x.split(" ", 1)[1] for x in found["filled"]] == ["Add them"] and found["loud"] == [] and found["authors"] == []
+
+
+def test_review_asks_one_question_at_a_time(demo_page):
+    page, nb = demo_page, demo_page.nb
+    page.goto(page.base + "/review")
+    cards = page.locator(".ask-card")
+    assert cards.count() == 3 and page.locator(".ask-card:visible").count() == 1
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 3")
+    page.keyboard.press("l")  # later
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("2 of 3")
+    page.get_by_role("button", name="Decide later").locator("visible=true").click()
+    page.get_by_role("button", name="Decide later").locator("visible=true").click()
+    sync_api.expect(page.get_by_text("That’s all for now.")).to_be_visible()
+    sync_api.expect(page.get_by_text("3 left for later.")).to_be_visible()
+    assert page.locator(".ask-card:visible").count() == 0
+    page.get_by_role("button", name="Go back to them").click()
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 3")
+    before = {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")}
+    page.keyboard.press("1")  # keep what the notebook says
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 2")
+    page.keyboard.press("1")  # leave ChatGPT's guess out
+    sync_api.expect(page.get_by_role("heading", name="Which wording should stay?")).to_be_visible()
+    page.keyboard.press("1")
+    sync_api.expect(page.get_by_text("That’s everything that needed you.")).to_be_visible()
+    assert {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")} == before
+    page.keyboard.press("Enter")  # add what looks fine
+    page.get_by_text("Nothing to review").wait_for()
+    assert len(nb.entries("cs-598-final-project")) == len(before) + 3
+
+
+def test_keys_menus_and_steps(page):
+    page.nb.add_entry("demo-project", "deadline", "Talk", date="2099-12-03")
+    page.goto(f"{page.base}/p/demo-project")
+    page.keyboard.press("n")
+    assert page.locator("#add").evaluate("e => e.open")
+    page.goto(f"{page.base}/p/demo-project/timeline")
+    assert not page.get_by_role("button", name="Show").is_visible()  # the menu needs no button
+    page.get_by_label("Show").select_option("deadline")
+    page.wait_for_url("**/timeline?kind=deadline")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.goto(f"{page.base}/import")
+    paste = page.get_by_label("The AI's answer")
+    assert not paste.is_visible()
+    page.get_by_label("Project").select_option("demo-project")
+    page.get_by_role("button", name="Copy the prompt").click()
+    sync_api.expect(paste).to_be_visible()  # once the prompt is copied, the next step is pasting its reply
+    sync_api.expect(page.get_by_text("Step 2 of 2 · Prompt copied")).to_be_visible()
+    assert not page.get_by_role("button", name="Copy the prompt").is_visible()

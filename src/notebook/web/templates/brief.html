@@ -2,8 +2,8 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}What an AI sees, {{ p.name }}{% endblock %}
 {% block main %}
-<div class="head"><div><h1>{{ p.name }}</h1></div></div>
+{{ parts.project_head(p) }}
 {{ parts.tabs(p, tab) }}
 <div class="row spread"><p class="muted">The exact text an AI gets.</p>{{ parts.help('A connected AI gets this from get_session_context. About ' ~ brief.estimated_tokens ~ ' tokens by our estimate, which runs high.' ~ (' Left out to stay short: ' ~ brief.omitted.items()|map('join', ' ')|join(', ') ~ '.' if brief.omitted else '') ~ ' For an AI that cannot connect, copy it and paste it.') }}</div>
-<div class="panel copybox mt"><pre class="brief" id="brief">{{ brief.text }}</pre><button type="button" class="sm" data-copy="brief">Copy</button></div>
+<div class="copybox mt"><pre class="brief" id="brief">{{ brief.text }}</pre><button type="button" class="sm" data-copy="brief">Copy</button></div>
 {% endblock %}

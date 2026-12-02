@@ -536,7 +536,7 @@ def test_the_whole_way_through(web, nb, project):
     assert "4 projects from ChatGPT" in page.text and "Boat &amp; oar" in page.text and "Boat%20%26%20oar" in page.text
     assert {p["id"] for p in nb.projects()} == {"demo-project"} and Imports(nb).imports() == []
     done = web.post(f"/import/all/{sid}", data={"pick_0": "1", "target_0": "demo-project", "pick_1": "1", "name_1": "Garden", "pick_3": "1", "name_3": "The band"})
-    assert done.url.path == "/review" and "3 projects, 2 new. Now pick what to add." in done.text and "Add all 3" in done.text and 'class="count">4<' in done.text
+    assert done.url.path == "/review" and "3 projects, 2 new. Now pick what to add." in done.text and "3 more look fine" in done.text and "(4 waiting)" in done.text
     assert not any(b"hush" in f.read_bytes() for f in nb.dir.rglob("*") if f.is_file())
     again = web.post(f"/import/all/{sid}", data={"pick_0": "1"})  # a second click
     assert again.url.path == "/review" and "already imported these" in again.text and len(Imports(nb).imports()) == 3
@@ -589,7 +589,7 @@ def test_large_import_is_quick_and_survives_a_rebuild(web, nb, tmp_path):
     page = web.post("/import/all", data={"ai": "chatgpt", "json": json.dumps(body)})
     start = time.time()
     done = web.post(page.url.path, data={f"pick_{n}": "1" for n in range(25)} | {f"name_{n}": f"Project {n}" for n in range(25)})
-    assert "25 projects, 25 new." in done.text and 'class="count">375<' in done.text and time.time() - start < 15
+    assert "25 projects, 25 new." in done.text and "(375 waiting)" in done.text and time.time() - start < 15
     ids = " ".join(f["id"] for i in Imports(nb).imports() for f in Imports(nb).facts(i["id"]) if f["clean"])
     start = time.time()
     web.post("/review/accept-ready", data={"facts": ids})

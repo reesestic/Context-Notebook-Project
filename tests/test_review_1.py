@@ -383,4 +383,4 @@ def test_near_misses_are_shown_side_by_side_not_folded(web, nb, project):
     page = web.get(f"/imports/{iid}").text
     for f in imp.facts(iid):
         if f["classification"] == "duplicate":
-            assert "Nearly the same" in page and f["text"] in page.split("already in your notebook")[0]
+            assert "Which wording should stay?" in page and f["text"] in page.split("already in your notebook")[0]

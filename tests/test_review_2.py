@@ -211,7 +211,7 @@ def test_near_misses_stay_on_review_after_the_last_waiting_fact(web, nb, project
     assert labels == ["duplicate", "new"]
     imp.resolve(f"{iid}-1", "reject")
     page = web.get("/review").text
-    assert "Nearly the same" in page and "Nothing to review" not in page
+    assert "Which wording should stay?" in page and "Nothing to review" not in page
     imp.resolve(f"{iid}-0", "keep_both")
     assert "Nothing to review" in web.get("/review").text
 

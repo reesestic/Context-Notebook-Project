@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Notebook{% endblock %}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='11' height='14' rx='2' fill='%231c6a50'/%3E%3Crect x='1' y='3' width='3' height='2' fill='%23b9572f'/%3E%3Crect x='1' y='7' width='3' height='2' fill='%234c55c4'/%3E%3Crect x='1' y='11' width='3' height='2' fill='%232a72c8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='11' height='14' rx='2' fill='%231c6a50'/%3E%3Crect x='1' y='3' width='3' height='2' fill='%235a645d'/%3E%3Crect x='1' y='7' width='3' height='2' fill='%235a645d'/%3E%3Crect x='1' y='11' width='3' height='2' fill='%235a645d'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/theme.js"></script>
 <script src="/static/app.js" defer></script>
 </head>
 <body>
-<div class="top"><div class="in">
-  <a class="brand" href="/">Project Notebook</a>{% if is_demo %}<span class="label dim demo">Demo<span> data</span></span>{% endif %}
+<header class="top"><div class="in">
+  <a class="brand" href="/">Project Notebook</a>
   <nav class="nav" aria-label="Main">
     <a href="/" {% if path == "/" or path.startswith("/p/") or path.startswith("/e/") %}aria-current="page"{% endif %}>Projects</a>
-    <a href="/review" {% if path.startswith("/review") or path.startswith("/imports") %}aria-current="page"{% endif %}>Review{% if waiting %} <span class="count">{{ waiting }}</span>{% endif %}</a>
+    <a href="/review" {% if path.startswith("/review") or path.startswith("/imports") %}aria-current="page"{% endif %}>Review{% if waiting %} <span class="dot" title="{{ waiting }} waiting"></span><span class="sr">({{ waiting }} waiting)</span>{% endif %}</a>
     <a href="/workflows" {% if path.startswith("/w") %}aria-current="page"{% endif %}>Workflows</a>
     <a href="/import" {% if path == "/import" or path.startswith("/import/") %}aria-current="page"{% endif %}>Import</a>
     <a href="/connect" {% if path == "/connect" %}aria-current="page"{% endif %}>Connect</a>
   </nav>
   <form action="/search" role="search"><input name="q" type="search" placeholder="Search" aria-label="Search the notebook" value="{{ q or '' }}"></form>
-  <button class="theme" type="button" aria-label="Switch between light and dark"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button>
-</div></div>
-<main>{% block main %}{% endblock %}</main>
+</div></header>
+<main class="{% block width %}{% endblock %}">{% block main %}{% endblock %}</main>
+<footer class="foot"><button class="theme link" type="button" aria-label="Switch between light and dark">Light or dark</button>{% if is_demo %}<span>Demo data</span>{% endif %}</footer>
 {% if toast.text %}<div class="toast {{ toast.kind }}" role="status" id="toast"><span>{{ toast.text }}</span>{% if toast.undo %}<form method="post" action="/e/{{ toast.undo }}/edit"><input type="hidden" name="state" value="{{ toast.state }}"><input type="hidden" name="shown" value="{{ toast.shown }}"><input type="hidden" name="undoing" value="1"><button class="sm">Undo</button></form>{% endif %}{% if toast.link %}<a class="btn sm" href="{{ toast.link }}">Add it anyway</a>{% endif %}<button type="button" class="x" aria-label="Close">&times;</button></div>{% endif %}
 </body>
 </html>

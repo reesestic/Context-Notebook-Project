@@ -2,9 +2,10 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Imports, {{ p.name }}{% endblock %}
 {% block main %}
-<div class="head"><div><h1>{{ p.name }}</h1></div><a class="btn" href="/import?project={{ p.id }}">Import from an AI</a></div>
+{{ parts.project_head(p) }}
 {{ parts.tabs(p, tab) }}
+<p class="then"><a href="/import?project={{ p.id }}">Import from an AI</a></p>
 {% if imports %}<ul class="entries">{% for i in imports %}
-<li class="entry s-{{ i.ai if i.ai in SOURCE_LABEL else 'other' }}"><div class="body"><div class="t">{{ i.created_at|day }}<span class="muted"> {{ n_of(i.facts, 'item') }}</span></div>{% if i.waiting %}<span class="due">{{ i.waiting }} to review</span>{% else %}<span class="muted">Done{% if i.added %}, {{ i.added }} added{% endif %}{% if i.skipped %}, {{ i.skipped }} skipped{% endif %}</span>{% endif %}{{ parts.chip(i.ai if i.ai in SOURCE_LABEL else 'other') }}<a class="open" href="/imports/{{ i.id }}" aria-label="Open this import">&rsaquo;</a></div></li>
+<li class="entry"><div class="t">{{ i.created_at|day }}<span class="muted"> · {{ n_of(i.facts, 'item') }}</span></div>{% if i.waiting %}<span class="due"><span class="dot"></span> {{ i.waiting }} to review</span>{% else %}<span class="meta">Done{% if i.added %}, {{ i.added }} added{% endif %}{% if i.skipped %}, {{ i.skipped }} skipped{% endif %}</span>{% endif %}{{ parts.chip(i.ai if i.ai in SOURCE_LABEL else 'other') }}<a class="open" href="/imports/{{ i.id }}" aria-label="Open this import">&rsaquo;</a></li>
 {% endfor %}</ul>{% else %}<div class="empty"><h2>No imports yet</h2></div>{% endif %}
 {% endblock %}

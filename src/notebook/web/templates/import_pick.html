@@ -3,27 +3,27 @@
 {% block title %}Pick projects{% endblock %}
 {% block main %}
 {% set total = namespace(n=0) %}{% for r in rows %}{% set total.n = total.n + r.facts|length %}{% endfor %}
-<p class="crumb"><a href="/import/all">Import</a></p>
+<p class="crumb"><a href="/import/all">&larr; Import</a></p>
 <div class="head"><div><h1>{{ n_of(rows|length, 'project') }} from {{ SOURCE_LABEL.get(found.ai, 'your AI') if found.ai != 'other' else 'your AI' }}</h1><p class="lede">{{ n_of(total.n, 'item') }}. Nothing is saved yet.</p></div></div>
 {% if found.cut_off %}<div class="notice"><b>The reply was cut off.</b> The complete projects are below.</div>{% endif %}
 {% set who = SOURCE_LABEL.get(found.ai, 'Your AI') if found.ai != 'other' else 'Your AI' %}{% if found.left_out %}<div class="notice"><b>{{ who }} did not send:</b> {{ found.left_out|join(', ') }}. <a href="/import/all?ai={{ found.ai }}&amp;more={{ found.left_out|join(', ')|urlencode }}" target="_blank">Ask for {{ 'it' if found.left_out|length == 1 else 'them' }}</a></div>{% endif %}
-{% if found.problems %}<details class="fold notice plain"><summary>{{ n_of(found.problems|length, 'note') }}</summary><ul class="cleanlist">{% for x in found.problems %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+{% if found.problems %}<details class="fold notice"><summary>{{ n_of(found.problems|length, 'note') }}</summary><ul class="cleanlist">{% for x in found.problems %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
 <form method="post" action="/import/all/{{ sid }}" id="picker">
-  <div class="panel">
+  <div class="picks">
     {% if rows|length > 1 %}<div class="pick headrow"><label class="tick"><input type="checkbox" id="pick-all" checked> <span>All</span></label></div>{% endif %}
     {% for r in rows %}{% set i = loop.index0 %}
     <div class="pick">
       <label class="tick"><input type="checkbox" name="pick_{{ i }}" value="1" checked aria-label="Import {{ r.name }}"></label>
-      <div class="t"><h3>{{ r.name }}</h3><details class="fold"><summary class="small">{{ n_of(r.facts|length, 'item') }}</summary><ul class="cleanlist">{% for f in r.facts %}<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }}{% if f.why %} <span class="muted">{{ f.why }}</span>{% endif %}</li>{% endfor %}</ul></details></div>
+      <div class="t"><h3>{{ r.name }}</h3><details class="fold"><summary class="meta">{{ n_of(r.facts|length, 'item') }}</summary><ul class="cleanlist">{% for f in r.facts %}<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }}{% if f.why %} <span class="muted">{{ f.why }}</span>{% endif %}</li>{% endfor %}</ul></details></div>
       <div class="where">
         <details class="fold" {% if r.target and not r.exact %}open{% endif %}><summary>Into: <span data-dest>{{ (all_projects|selectattr('id', 'equalto', r.target)|map(attribute='name')|first) if r.target else 'New project' }}</span></summary>
         <label><span class="sr">Put it in</span><select name="target_{{ i }}" data-target><option value="">New project</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == r.target %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
         <label data-name {% if r.target %}hidden{% endif %}><span class="sr">Name</span><input name="name_{{ i }}" value="{{ r.name }}" maxlength="120"></label></details>
-        {% if r.target and not r.exact %}<p class="small due">Same project?</p>{% endif %}
+        {% if r.target and not r.exact %}<p class="due"><span class="dot"></span> Same project?</p>{% endif %}
       </div>
     </div>
     {% endfor %}
   </div>
-  <div class="savebar actions mt"><button class="primary" id="pick-go">Import {{ n_of(rows|length, 'project') }}</button><a class="btn" href="/import/all">Cancel</a><span class="muted small" id="pick-note" {% if rows|selectattr('target')|list|length == rows|length %}hidden{% endif %}>New projects cannot be deleted.</span></div>
+  <div class="savebar actions mt"><button class="primary" id="pick-go">Import {{ n_of(rows|length, 'project') }}</button><a class="link" href="/import/all">Cancel</a><span class="meta" id="pick-note" {% if rows|selectattr('target')|list|length == rows|length %}hidden{% endif %}>New projects cannot be deleted.</span></div>
 </form>
 {% endblock %}

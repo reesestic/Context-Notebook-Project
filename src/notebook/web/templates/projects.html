@@ -2,25 +2,23 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Projects{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Projects</h1></div><div class="actions"><a class="btn {{ 'primary' if not projects }}" href="/import/all">Import my projects</a><a class="btn" href="#new">New project</a></div></div>
+<div class="head"><div><h1>Projects</h1></div><div class="actions"><a class="{{ 'btn primary' if not projects else 'link' }}" href="/import/all">Import my projects</a><a class="plus" href="#new" aria-label="New project" title="New project">+</a></div></div>
 <details class="add" id="new">
   <summary hidden>New project</summary>
-  <form class="panel pad fields sec" method="post" action="/projects">
+  <form class="panel fields sec" method="post" action="/projects">
     <label>Name<input name="name" required maxlength="120"></label>
     <label>What is it?<textarea name="summary" maxlength="4000"></textarea></label>
-    <div class="actions"><button class="primary">Create project</button><button type="button" data-close="new">Cancel</button></div>
+    <div class="actions"><button class="primary">Create project</button><button type="button" class="link" data-close="new">Cancel</button></div>
   </form>
 </details>
 {% if projects %}
-<div class="grid two">
+<ul class="list">
 {% for p in projects %}
-  <a class="card panel" href="/p/{{ p.id }}">
-    <h2>{{ p.name }}</h2>
-    {% if p.next_deadline %}<div class="next">{{ p.next_deadline|day }} <span>{{ p.next_deadline|until }}</span></div>{% endif %}
-    <p>{{ p.status or p.summary or '' }}</p>
-    <div class="foot">{% for s in p.writers %}{{ parts.chip(s) }}{% endfor %}{% if p.waiting %}<span class="due">{{ p.waiting }} to review</span>{% endif %}</div>
-  </a>
+  <li><a class="item" href="/p/{{ p.id }}">
+    <span class="t"><span class="name">{{ p.name }}</span><span class="sub">{{ p.status or p.summary or '' }}</span></span>
+    <span class="side">{% if p.waiting %}<span class="due"><span class="dot"></span> {{ p.waiting }} to review</span>{% endif %}{% if p.next_deadline %}<span class="meta">{{ p.next_deadline|day }} · {{ p.next_deadline|until }}</span>{% endif %}</span>
+  </a></li>
 {% endfor %}
-</div>
+</ul>
 {% else %}<div class="empty"><h2>No projects yet</h2></div>{% endif %}
 {% endblock %}

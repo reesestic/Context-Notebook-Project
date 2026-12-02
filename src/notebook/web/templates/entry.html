@@ -1,23 +1,24 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts with context %}
 {% block title %}{{ KIND_LABEL[e.kind] }}, {{ p.name }}{% endblock %}
+{% block width %}wide{% endblock %}
 {% block main %}
-<p class="crumb"><a href="/p/{{ p.id }}">{{ p.name }}</a></p>
+<p class="crumb"><a href="/p/{{ p.id }}">&larr; {{ p.name }}</a></p>
 <div class="head"><div><h1>{{ KIND_LABEL[e.kind] }}</h1></div></div>
 <div class="cols"><div>
-  <form class="panel pad fields" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="shown" value="{{ e.version }}">
+  <form class="panel fields" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="shown" value="{{ e.version }}">
     <label>Text<textarea name="text" required maxlength="4000">{{ e.text }}</textarea></label>
     {% if e.kind == 'decision' or e.why %}<label>Why<textarea name="why" maxlength="4000">{{ e.why or '' }}</textarea></label>{% endif %}
     <div class="row">
       {% if e.kind in ('deadline', 'event', 'decision') or e.date %}<label>Date<input name="date" type="date" value="{{ (e.date or '')[:10] }}"></label>{% if e.kind in ('deadline', 'event') or 'T' in (e.date or '') %}<label>Time<input name="time" type="time" value="{{ (e.date or '')[11:16] }}"></label>{% endif %}{% endif %}
       {% if e.kind not in ('summary', 'status') or e.state != 'active' %}<label>State<select name="state">{% for s, label in [('active', 'Open' if e.kind == 'question' else 'Not done' if e.kind in ('deadline', 'goal') else 'In use'), ('done', 'Answered' if e.kind == 'question' else 'Done'), ('retracted', 'Removed')] %}<option value="{{ s }}" {% if e.state == s %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
     </div>
-    <div class="actions"><button class="primary">Save</button><a class="btn" href="/p/{{ p.id }}">Cancel</a></div>
+    <div class="actions"><button class="primary">Save</button><a class="link" href="/p/{{ p.id }}">Cancel</a></div>
   </form>
 </div><aside class="side">
-  <section class="sec"><header><h2>History</h2></header>
-  <ul class="entries">{% for h in history %}<li class="entry s-{{ (h|writer)[0] }}">{% if h.ticked %}<div class="t">{{ {'done': 'Marked answered' if e.kind == 'question' else 'Marked done', 'retracted': 'Removed', 'active': 'Put back'}[h.state] }}</div>{% else %}<div class="t">{% if h.date %}<b>{{ h.date|day }}</b> {% endif %}{{ h.text|linkify }}</div>{% if h.why %}<div class="why">{{ h.why }}</div>{% endif %}{% endif %}
+  <section class="sec"><h2>History</h2>
+  <ul class="entries">{% for h in history %}<li class="hist">{% if h.ticked %}<div class="t">{{ {'done': 'Marked answered' if e.kind == 'question' else 'Marked done', 'retracted': 'Removed', 'active': 'Put back'}[h.state] }}</div>{% else %}<div class="t">{% if h.date %}<b>{{ h.date|day }}</b> {% endif %}{{ h.text|linkify }}</div>{% if h.why %}<div class="why">{{ h.why }}</div>{% endif %}{% endif %}
   <div class="meta">{{ parts.wrote(h) }}<span>version {{ h.version }}, {{ h.created_at|day }}, {{ h.created_at|clock }}</span>{% if h|hand %}<span>your words, {{ h|channel }}</span>{% elif h|channel %}<span>{{ h|channel }}</span>{% endif %}{% if h.state != 'active' and not h.ticked %}<span>{{ 'removed' if h.state == 'retracted' else 'answered' if e.kind == 'question' else 'done' }}</span>{% endif %}</div></li>{% endfor %}</ul></section>
-  {% if fact %}<p class="small muted">{{ fact|source_line(SOURCE_LABEL.get(fact.ai, 'The AI')) }} <a href="/imports/{{ fact.import_id }}">The import</a></p>{% endif %}
+  {% if fact %}<p class="meta">{{ fact|source_line(SOURCE_LABEL.get(fact.ai, 'The AI')) }} <a href="/imports/{{ fact.import_id }}">The import</a></p>{% endif %}
 </aside></div>
 {% endblock %}

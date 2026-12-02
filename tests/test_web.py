@@ -87,14 +87,15 @@ def test_import_review_flow(web, nb, project):
               '{"kind":"goal","text":"Be clear","confidence":"high","evidence":{"type":"user_said","detail":"chat"}},'
               '{"kind":"note","text":"Invented","confidence":"low"}]}')
     r = web.post("/import", data={"json": export})
-    assert "3 items from" in r.text and "Different date" in r.text and "Looks fine" in r.text
+    assert "3 items from" in r.text and "Which date is right?" in r.text and "1 more looks fine: a goal." in r.text
     imp = Imports(nb)
     iid = imp.imports()[0]["id"]
     assert "Nothing was chosen" in web.post(f"/imports/{iid}/accept-clean").text and nb.entries(project, kind="goal") == []
     r = web.post(f"/imports/{iid}/accept-clean", data={"fact": [f"{iid}-1"]})
     assert "Added 1." in r.text
     r = web.get("/review")
-    assert "Keep Dec 3, 2099" in r.text and "Use Dec 4, 2099" in r.text
+    keep, use = r.text.split('value="keep_notebook"')[1].split("</button>")[0], r.text.split('value="use_date"')[1].split("</button>")[0]
+    assert "Dec 3, 2099" in keep and "your notebook" in keep and "Dec 4, 2099" in use and "ChatGPT" in use
     assert "Reload the page" in web.post(f"/review/{iid}-0", data={"action": "use_date"}).text
     web.post(f"/review/{iid}-0", data={"action": "use_date", "shown": imp.fact(f"{iid}-0")["shown"]})
     web.post(f"/review/{iid}-2", data={"action": "reject", "shown": imp.fact(f"{iid}-2")["shown"]})
@@ -166,6 +167,7 @@ def test_big_project_renders(web, nb, project):
 def test_claimed_user_text_shows_which_ai_wrote_it(web, nb, project):
     nb.record_decision(project, "Ship it", "ready", source="user", via="codex-mcp-client")
     page = web.get(f"/p/{project}/timeline").text
-    assert 'class="who s-codex">Codex' in page and 'class="who s-user"' not in page.split("Ship it")[1].split("</li>")[0]
+    row = page.split("Ship it")[1].split("</li>")[0]
+    assert 'class="who">Codex<' in row and ">You<" not in row
     e = nb.entries(project, kind="decision")[0]
     assert "your words, through Codex" in web.get(f"/e/{e['entry_id']}").text

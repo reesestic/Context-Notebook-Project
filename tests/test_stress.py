@@ -153,10 +153,10 @@ def test_the_imports_tab_and_the_badge_count_what_the_page_lists(web, nb, projec
     imp.resolve(f"{iid}-1", "reject")
     assert "1 to review" in web.get(f"/p/{project}/imports").text and ">Done" not in web.get(f"/p/{project}/imports").text
     page = web.get("/review").text
-    assert 'class="count">1<' in page and page.count('class="fact') == 1
-    assert "1 to review" in web.get("/").text and "1 to review" in web.get(f"/p/{project}").text
+    assert "(1 waiting)" in page and page.count('class="fact') == 1
+    assert "1 to review" in web.get("/").text and "1 thing from an import needs a look" in web.get(f"/p/{project}").text
     imp.resolve(f"{iid}-0", "keep_notebook")
-    assert "Done, 2 skipped" in web.get(f"/p/{project}/imports").text and 'class="count"' not in web.get("/review").text
+    assert "Done, 2 skipped" in web.get(f"/p/{project}/imports").text and "waiting)" not in web.get("/review").text
 
 
 def test_every_list_adds_up_to_the_badge(tmp_path):
@@ -171,7 +171,7 @@ def test_every_list_adds_up_to_the_badge(tmp_path):
     found = bulk.read_reply((demo.ROOT / "demo" / "imports" / "all_projects.json").read_text(), "chatgpt")
     ids = bulk.apply(nb, Imports(nb), found, [(n, bulk.suggest(p["name"], nb.projects())[0], p["name"]) for n, p in enumerate(found.projects)])["imports"]
     page = web.get("/review").text
-    assert 'class="count">29<' in page and page.count('class="fact') == 29 and "Add all 21" in page
+    assert "(29 waiting)" in page and page.count('class="fact') == 29 and "21 more look fine" in page and ">Add them<" in page
     for i in ids:
         for f in Imports(nb).facts(i):
             assert not f["fine"] or (f["clean"] and not f["action"] and f["classification"] == "new" and not f["flags"])
@@ -189,7 +189,8 @@ def test_mark_done_can_be_undone_and_keeps_its_author(web, nb, project):
     e = nb.add_entry(project, "question", "Which room?", source="codex", via="codex-mcp-client")
     page = web.post(f"/e/{e['entry_id']}/edit", data={"state": "done", "shown": "1"}).text
     assert "Answered." in page and ">Undo<" in page and "new, just now" not in page
-    assert 'class="entry s-codex done ' in web.get(f"/p/{project}/timeline").text  # done, and not marked fresh
+    row = next(x for x in web.get(f"/p/{project}/timeline").text.split("<li ") if "Which room?" in x)
+    assert "done" in row.split(">")[0] and "fresh" not in row.split(">")[0] and ">Codex<" in row  # done, and not marked fresh
     assert "[codex e_" not in context.build(nb, project)["text"]
     assert "Put back." in web.post(f"/e/{e['entry_id']}/edit", data={"state": "active", "shown": "2", "undoing": "1"}).text
     assert f"Which room? [codex {e['entry_id']}]" in context.build(nb, project)["text"]
@@ -253,7 +254,8 @@ def test_the_overview_shows_four_things(tmp_path):
     page = web.get("/p/cs-598-final-project").text
     import re
 
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Status", "Next deadline", "Open questions", "Workflows"]
+    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Next", "Open questions", "How every AI works on this"]
+    assert 'class="status-line"' in page and "Rehearsing the live demo next" in page.split('class="status-line"')[1].split("</p>")[0]
     timeline = web.get("/p/cs-598-final-project/timeline").text
     assert all(k in timeline for k in ("Keep the notebook in local files", "MCP documentation", "Team of three", "Cut re-explaining", "Store times in UTC"))
     only = web.get("/p/cs-598-final-project/timeline?kind=deadline").text
@@ -383,7 +385,7 @@ def test_a_demo_reset_with_the_server_running_hides_nothing(tmp_path):
     reply = (demo.ROOT / "demo" / "imports" / "chatgpt_export.json").read_text()
     for _ in range(3):
         page = web.post("/import", data={"json": reply}).text
-        assert "Add all 3" in page and 'class="count">6<' in page
+        assert "3 more look fine" in page and "(6 waiting)" in page
         demo.reset(tmp_path / "d")
 
 
@@ -413,7 +415,7 @@ def test_review_has_one_group_per_project_and_always_names_it(web, nb, project):
     for ai, text in (("chatgpt", "Wild guess one"), ("gemini", "Another guess two")):
         run(nb, project, {"kind": "note", "text": text, "confidence": "low"}, ai=ai)
     page = web.get("/review").text
-    assert page.count("<summary>Demo Project") == 1 and page.count('class="fact') == 2
+    assert page.count(" · Demo Project · ") == 2 and page.count('class="fact') == 2  # every question says where it goes
 
 
 def test_many_imports_of_one_project_stay_quick(nb):
@@ -590,7 +592,7 @@ def test_each_side_of_a_pair_names_its_own_ai(web, nb):
     run(nb, "A", deadline("Launch party", "2099-01-18"), ai="gemini")
     _, second = run(nb, "A", deadline("Launch party", "2099-01-25"))
     page = web.get(f"/imports/{second}").text
-    assert "Gemini said" in page and "ChatGPT said" in page and "also said" not in page
+    assert "What Gemini says" in page and "What ChatGPT says" in page and "also says" not in page
     assert "Add it" not in web.get("/review").text  # neither date is on offer by itself
 
 
@@ -599,7 +601,7 @@ def test_a_project_name_with_dollar_signs_and_a_decision_with_a_date(web, nb, pr
     imp, i = run(nb, project, {"kind": "decision", "text": "Store data in Postgres for the notebook", "date": "2026-11-05", "confidence": "high",
                                "evidence": {"type": "user_said", "detail": "c"}})
     page = web.get(f"/imports/{i}").text
-    assert "Use ChatGPT&#39;s" in page and "use_date" not in page
+    assert 'value="use_import"' in page and "What ChatGPT says" in page and "use_date" not in page
     f = imp.facts(i)[0]
     imp.resolve(f["id"], "use_import", shown=f["shown"])
     assert nb.entry(d["entry_id"])["text"] == "Store data in Postgres for the notebook"

@@ -84,6 +84,7 @@ document.addEventListener("click", async (ev) => {
   try {
     await navigator.clipboard.writeText(source.textContent);
     btn.textContent = "Copied";
+    if (btn.dataset.then) setTimeout(() => showStep(btn.dataset.then, "Prompt copied"), 900); // the next step is pasting its reply
   } catch (e) {
     const range = document.createRange();
     range.selectNodeContents(source);
@@ -165,21 +166,83 @@ try {
   }
 } catch (e) {}
 
+// Review: one question at a time. 1 and 2 choose, L leaves it for later, Enter adds what looks fine at the end
+const asks = [...document.querySelectorAll(".ask-card")];
+const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+let current = 0;
+const showAsk = (i, focus) => {
+  current = i;
+  const end = document.querySelector(".end[data-after]");
+  asks.forEach((c, k) => c.classList.toggle("current", k === i));
+  end?.classList.toggle("current", i >= asks.length);
+  const left = Math.min(i, asks.length);
+  const title = end?.querySelector("[data-end-title]"), note = end?.querySelector("[data-later-note]");
+  if (title) title.hidden = i < asks.length;
+  if (note) { note.hidden = i < asks.length; note.textContent = `${left} left for later. They wait here.`; }
+  const again = end?.querySelector("[data-again]");
+  if (again) again.hidden = i < asks.length;
+  const target = i < asks.length ? asks[i].querySelector(".ask") : title;
+  if (focus && target) { target.tabIndex = -1; target.focus({ preventScroll: true }); scrollTo(0, 0); }
+};
+if (asks.length) {
+  document.body.classList.add("focus");
+  document.querySelectorAll("[data-later]").forEach((b) => {
+    b.hidden = false;
+    b.addEventListener("click", () => showAsk(current + 1, true));
+  });
+  document.querySelector("[data-again]")?.addEventListener("click", () => showAsk(0, true));
+  showAsk(0, false);
+}
+document.addEventListener("keydown", (ev) => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || typing(ev.target)) return;
+  if (ev.key === "n" && document.getElementById("add") && openBox("add")) { ev.preventDefault(); return; } // a new entry
+  const card = asks[current];
+  if (card && (ev.key === "1" || ev.key === "2")) { card.querySelector(`[data-key="${ev.key}"]`)?.click(); ev.preventDefault(); }
+  else if (card && (ev.key === "l" || ev.key === "L")) { showAsk(current + 1, true); ev.preventDefault(); }
+  else if (!card && ev.key === "Enter" && !ev.target.closest("button, a, summary, details")) document.querySelector("[data-enter]")?.click(); // the end: add what looks fine
+});
+
 // Keep the reader's place, and the keyboard's, after a decision
 try {
   const key = "scroll:" + location.pathname + location.search;
   document.querySelectorAll("form[data-keep-scroll]").forEach((f) =>
     f.addEventListener("submit", () => {
       const facts = [...document.querySelectorAll(".fact[id]")], here = facts.indexOf(f.closest(".fact"));
-      sessionStorage.setItem(key, JSON.stringify([scrollY, here >= 0 ? (facts[here + 1] || {}).id || "" : ""]));
+      sessionStorage.setItem(key, JSON.stringify([scrollY, here >= 0 ? (facts[here + 1] || {}).id || "" : "", !!f.closest(".see")]));
     }));
   const was = JSON.parse(sessionStorage.getItem(key) || "null");
   if (was) {
     sessionStorage.removeItem(key);
-    scrollTo(0, was[0]);
-    if (was[1]) document.getElementById(was[1])?.querySelector("button, summary")?.focus({ preventScroll: true });
+    if (was[2]) document.querySelector(".see")?.setAttribute("open", ""); // skipping one of the fine ones keeps the list open
+    if (asks.length) showAsk(0, true); // the next question is the first one left
+    else {
+      scrollTo(0, was[0]);
+      if (was[1]) document.getElementById(was[1])?.querySelector("button, summary")?.focus({ preventScroll: true });
+    }
   }
 } catch (e) {}
+
+// The timeline's one menu shows its choice at once
+document.querySelectorAll("select[data-auto]").forEach((sel) => sel.addEventListener("change", () => sel.form.submit()));
+document.querySelectorAll("[data-noscript]").forEach((el) => (el.hidden = true));
+
+// Import: one step at a time. Back and forth keeps what was typed
+function showStep(to, said) {
+  const ask = document.querySelector("#ask.step"), paste = document.querySelector("#paste.step");
+  if (!ask || !paste) return;
+  ask.hidden = to !== "ask";
+  paste.hidden = to !== "paste";
+  const of = document.getElementById(`${to}-of`);
+  if (of) of.textContent = of.textContent.split(" · ")[0] + (said ? ` · ${said}` : "");
+  if (said !== undefined) (to === "paste" ? paste.querySelector("textarea") : ask.querySelector("select, .seg a"))?.focus();
+}
+if (document.querySelector("#ask.step") && document.querySelector("#paste.step")) {
+  document.querySelectorAll("[data-show]").forEach((b) => {
+    b.hidden = false;
+    b.addEventListener("click", () => showStep(b.dataset.show, ""));
+  });
+  showStep("done" in document.querySelector("#ask.step").dataset ? "paste" : "ask");
+}
 
 // Picking projects to import
 const picker = document.querySelector("#picker");

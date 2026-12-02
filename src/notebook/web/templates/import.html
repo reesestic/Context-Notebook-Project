@@ -5,17 +5,20 @@
 <div class="head"><div><h1>Import</h1></div></div>
 {{ parts.import_tabs('one') }}
 {% if error %}<div class="notice bad" role="alert"><b>{{ plain or error }}</b>{% if plain and plain != error %}<details class="fold small"><summary>Details</summary>{{ error }}</details>{% endif %}</div>{% endif %}
-<section class="sec"><h2 class="stepname"><span>1</span> Ask your AI</h2>
+<section class="sec step" id="ask" {% if error or pasted %}data-done{% endif %}>
+{{ parts.step(1, 'Ask your AI', 'ask') }}
 {{ parts.ai_choice('/import', ai, AIS, '&project=' ~ chosen if chosen else '') }}
 <label class="which">Project<select name="project" id="import-project" form="import-form"><option value="">Pick a project</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
-{{ parts.prompt(ai, prompts, '[PUT YOUR PROJECT NAME HERE]') }}</section>
-<form class="sec" id="import-form" method="post" action="/import" enctype="multipart/form-data">
+{{ parts.prompt(ai, prompts, '[PUT YOUR PROJECT NAME HERE]') }}
+<p class="then"><button type="button" class="link" data-show="paste" hidden>I already have its reply</button></p></section>
+<section class="sec step" id="paste">
+{{ parts.step(2, 'Paste its reply', 'paste') }}
+<form id="import-form" method="post" action="/import" enctype="multipart/form-data">
   <input type="hidden" name="ai" value="{{ ai }}">
-  <h2 class="stepname"><span>2</span> Paste its reply</h2>
-  <div class="panel pad fields">
+  <div class="fields">
     <label><span class="sr">The AI's answer</span><textarea class="code paste" name="json" placeholder="Paste here" spellcheck="false">{{ pasted }}</textarea></label>
-    <label>Or a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
-    <div class="actions"><button class="primary">Check it</button></div>
+    <label class="file">Or a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
+    <div class="actions"><button class="primary">Check it</button><button type="button" class="link" data-show="ask" hidden>Back to step 1</button></div>
   </div>
-</form>
+</form></section>
 {% endblock %}

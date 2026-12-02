@@ -2,32 +2,36 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}{{ p.name }}{% endblock %}
 {% block main %}{% set get = request.query_params %}
-<div class="head"><div><h1>{{ p.name }}</h1></div><a class="btn" href="#add">Add an entry</a></div>
+{{ parts.project_head(p) }}
+{% if current %}<p class="status-line">{% if current|fresh(fresh_after) %}{{ parts.new_dot() }}{% endif %}<a href="/e/{{ current.entry_id }}">{{ current.text }}</a> {{ parts.wrote(current) }}</p>{% elif not empty %}<p class="status-line"><a href="/p/{{ p.id }}?kind=status#add">Say where it stands</a></p>{% endif %}
 {{ parts.tabs(p, tab) }}
 {{ parts.add_form(p, get) }}
-{% if waiting_here or proposals %}<div class="notice slim">{% if waiting_here %}<span><b>{{ waiting_here }} to review</b> <a class="btn sm" href="/review?project={{ p.id }}">Review</a></span>{% endif %}{% for v in proposals %}<span><b>Workflow draft</b> <a class="btn sm" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read it</a></span>{% endfor %}</div>{% endif %}
-{% if empty %}<div class="empty sec"><h2>Nothing here yet</h2><p class="actions center"><a class="btn primary" href="/import?project={{ p.id }}">Import from an AI</a><a class="btn" href="#add">Add an entry</a></p></div>{% endif %}
+{% if waiting_here %}<a class="waiting" href="/review?project={{ p.id }}"><span><b>{{ waiting_here }} {{ 'thing from an import needs' if waiting_here == 1 else 'things from an import need' }} a look.</b></span><span class="go">Review &rarr;</span></a>{% endif %}
+{% if empty %}<div class="empty sec"><h2>Nothing here yet</h2><p class="actions center"><a class="btn primary" href="/import?project={{ p.id }}">Import from an AI</a><a class="link" href="#add">Add an entry</a></p></div>{% endif %}
 <div class="board">
-{% if not empty %}  <section class="sec"><header><h2>Status</h2></header>
-  {% if current %}<ul class="entries big"><li class="entry s-{{ (current|writer)[0] }} {{ 'fresh' if current|fresh(fresh_after) }}"><div class="body"><div class="t"><div class="tx">{{ current.text|linkify }}</div></div>{{ parts.wrote(current) }}<a class="open" href="/e/{{ current.entry_id }}" aria-label="Open this status">&rsaquo;</a></div></li></ul>
-  {% else %}<p class="muted">None yet. <a href="/p/{{ p.id }}?kind=status#add">Set it</a></p>{% endif %}</section>
-
-  <section class="sec"><header><h2>Next deadline</h2></header>
+{% if not empty %}
+  <section class="sec next"><h2>Next</h2>
   {% set d = (deadlines or [none])[0] %}
-  {% if d %}<ul class="entries"><li class="entry s-{{ (d|writer)[0] }} {{ 'fresh' if d|fresh(fresh_after) }}"><div class="body"><div class="t"><div class="bigdate ">{{ d.date|day if d.date else 'No date' }} <span>{{ d.date|until }}</span></div><div class="tx">{{ d.text|linkify }}</div></div>{{ parts.wrote(d) }}{{ parts.tick(d, 'Mark done') }}<a class="open" href="/e/{{ d.entry_id }}" aria-label="Open this deadline">&rsaquo;</a></div></li></ul>
-  {% else %}<p class="muted">None</p>{% endif %}
-  {% if overdue or deadlines|length > 1 %}<p class="small more-links">{% if overdue %}<a class="late" href="/p/{{ p.id }}/timeline?kind=deadline">{{ overdue }} overdue</a>{% endif %}{% if deadlines|length > 1 %}<a href="/p/{{ p.id }}/timeline?kind=deadline">{{ deadlines|length - 1 }} more</a>{% endif %}</p>{% endif %}</section>
+  {% if d %}<ul class="entries"><li class="entry {{ 'fresh' if d|fresh(fresh_after) }}">{{ parts.tick(d, 'Mark done') }}<div class="t"><div class="bigdate">{% if d|fresh(fresh_after) %}{{ parts.new_dot() }}{% endif %}{{ d.date|day if d.date else 'No date' }}{% if d.date %} <span class="until">{{ d.date|until }}</span>{% endif %}</div><div class="tx">{{ d.text|linkify }}</div></div>{{ parts.wrote(d) }}<a class="open" href="/e/{{ d.entry_id }}" aria-label="Open this deadline">&rsaquo;</a></li></ul>
+  {% else %}<p class="muted">No deadline. <a href="/p/{{ p.id }}?kind=deadline#add">Add one</a></p>{% endif %}
+  {% if deadlines|length > 1 or overdue %}<p class="then">{% if deadlines|length > 1 %}{% set t = deadlines[1] %}Then {{ t.date|day if t.date else 'no date' }}, {{ t.text|truncate(60) }}{% if deadlines|length > 2 %} · <a href="/p/{{ p.id }}/timeline?kind=deadline">{{ deadlines|length - 2 }} more</a>{% endif %}{% endif %}{% if overdue %}{{ ' · ' if deadlines|length > 1 }}<a href="/p/{{ p.id }}/timeline?kind=deadline"><span class="dot"></span> {{ overdue }} overdue</a>{% endif %}</p>{% endif %}</section>
 
-  {% if questions %}<section class="sec"><header><h2>Open questions</h2><span class="n">{{ questions|length }}</span></header>
+  {% if questions %}<section class="sec"><h2>Open questions</h2>
   <ul class="entries">{% for e in questions[:5] %}{{ parts.entry(e, act='Mark answered') }}{% endfor %}</ul>
-  {% if questions|length > 5 %}<a class="small" href="/p/{{ p.id }}/timeline?kind=question">{{ questions|length - 5 }} more</a>{% endif %}</section>{% endif %}
-
+  {% if questions|length > 5 %}<p class="then"><a href="/p/{{ p.id }}/timeline?kind=question">{{ questions|length - 5 }} more</a></p>{% endif %}</section>{% endif %}
 {% endif %}
-  <section class="sec" id="workflows"><header><h2>Workflows</h2>{{ parts.help('Every AI that opens this project gets the steps of the workflows that are on.') }}</header>
-  <div class="panel flow">
-    {% for c in active %}{% call parts.switch(p, c, True) %}<a href="/w/{{ c.workflow_id }}">{{ c.name }}</a><details class="fold small"><summary>{{ n_of(c.steps|length, 'step') }}</summary><ol class="mini-steps">{% for s in c.steps %}<li>{{ s.do }}</li>{% endfor %}</ol></details>{% endcall %}{% else %}<p class="muted none">None on{% if not inactive %}. <a href="/workflows">Get some</a>{% endif %}</p>{% endfor %}
-    {% if inactive %}<details class="fold more-wf"><summary>Turn on another</summary>{% for c in inactive %}{% call parts.switch(p, c, False) %}<a href="/w/{{ c.workflow_id }}" title="{{ c.purpose }}">{{ c.name }}</a><details class="fold small"><summary>{{ n_of(c.steps|length, 'step') }}</summary><ol class="mini-steps">{% for s in c.steps %}<li>{{ s.do }}</li>{% endfor %}</ol></details>{% endcall %}{% endfor %}</details>{% endif %}
-  </div>
-  {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="mt"><button>Draft a workflow from this project</button></form>{% endif %}</section>
+
+  <section class="sec" id="workflows"><h2>How every AI works on this</h2>
+  <details class="change"><summary>{% if active %}<span>{{ active|map(attribute='name')|join(' and ') }}<span class="faint"> · {{ n_of(active|sum(attribute='steps', start=[])|length, 'step') }}</span></span>{% else %}<span class="muted">No workflow is on.</span>{% endif %} <span class="link">Change</span></summary>
+  <div class="flows">
+    {% for c in active %}{% call parts.switch(p, c, True) %}<a href="/w/{{ c.workflow_id }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
+    {% for c in inactive %}{% call parts.switch(p, c, False) %}<a href="/w/{{ c.workflow_id }}" title="{{ c.purpose }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
+    {% if not active and not inactive %}<p class="muted"><a href="/workflows">Get some</a></p>{% endif %}
+    {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="mt"><button class="sm">Draft one from this project</button></form>{% endif %}
+  </div></details>
+  {% for v in proposals %}<p class="then">A workflow draft from this project waits for you. <a href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read it</a></p>{% endfor %}
+  </section>
+
+  {% if not empty %}<p class="then"><a class="quiet-link" href="/p/{{ p.id }}/timeline">Everything else is in the timeline &rarr;</a></p>{% endif %}
 </div>
 {% endblock %}

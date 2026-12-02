@@ -5,16 +5,19 @@
 <div class="head"><div><h1>Import</h1></div></div>
 {{ parts.import_tabs('all') }}
 {% if error %}<div class="notice bad" role="alert"><b>{{ error }}</b></div>{% endif %}
-<section class="sec"><h2 class="stepname"><span>1</span> {{ 'Ask in the same chat' if more else 'Ask your AI' }}</h2>
+<section class="sec step" id="ask" {% if error or pasted %}data-done{% endif %}>
+{{ parts.step(1, 'Ask in the same chat' if more else 'Ask your AI', 'ask') }}
 {% if not more %}{{ parts.ai_choice('/import/all', ai, AIS) }}{% endif %}
-{{ parts.prompt(ai, prompts, '', 'Now these, in the same JSON shape and with the same rules: ' ~ more if more else '') }}</section>
-<form class="sec" method="post" action="/import/all" enctype="multipart/form-data">
+{{ parts.prompt(ai, prompts, '', 'Now these, in the same JSON shape and with the same rules: ' ~ more if more else '') }}
+<p class="then"><button type="button" class="link" data-show="paste" hidden>I already have its reply</button></p></section>
+<section class="sec step" id="paste">
+{{ parts.step(2, 'Paste its reply', 'paste') }}
+<form method="post" action="/import/all" enctype="multipart/form-data">
   <input type="hidden" name="ai" value="{{ ai }}">
-  <h2 class="stepname"><span>2</span> Paste its reply</h2>
-  <div class="panel pad fields">
+  <div class="fields">
     <label><span class="sr">The AI's answer</span><textarea class="code paste" name="json" placeholder="Paste here" spellcheck="false">{{ pasted }}</textarea></label>
-    <label><span data-file data-claude="Or your Claude export (ZIP)" data-other="Or a file">{{ 'Or your Claude export (ZIP)' if ai == 'claude' else 'Or a file' }}</span><input type="file" name="file" multiple accept=".zip,.json,.txt,application/json,application/zip"></label>
-    <div class="actions"><button class="primary">Find my projects</button></div>
+    <label class="file"><span data-file data-claude="Or your Claude export (ZIP)" data-other="Or a file">{{ 'Or your Claude export (ZIP)' if ai == 'claude' else 'Or a file' }}</span><input type="file" name="file" multiple accept=".zip,.json,.txt,application/json,application/zip"></label>
+    <div class="actions"><button class="primary">Find my projects</button><button type="button" class="link" data-show="ask" hidden>Back to step 1</button></div>
   </div>
-</form>
+</form></section>
 {% endblock %}

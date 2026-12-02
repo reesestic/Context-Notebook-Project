@@ -1,25 +1,26 @@
 {% extends "base.html" %}
+{% block width %}wide{% endblock %}
 {% block title %}{{ 'New workflow' if mode == 'new' else 'Edit ' ~ card.name }}{% endblock %}
 {% block main %}
 {% set rewrite = card and needs_rewrite(card) %}
 {% set turns_on = card and card.state == 'pending' and card.source_type == 'learned' and card.origin_project %}
-{% if card %}<p class="crumb"><a href="/workflows">Workflows</a> / <a href="/w/{{ card.workflow_id }}?v={{ card.version }}">{{ card.name }}</a></p>{% endif %}
+{% if card %}<p class="crumb"><a href="/w/{{ card.workflow_id }}?v={{ card.version }}">&larr; {{ card.name }}</a></p>{% endif %}
 <div class="head"><div><h1>{{ 'New workflow' if mode == 'new' else 'Edit workflow' }}</h1>{% if rewrite %}<p class="lede">Put these in your own words. They are copied from the page.</p>{% endif %}</div></div>
 <form class="fields" method="post" action="{{ '/workflows' if mode == 'new' else '/w/' ~ card.workflow_id ~ '/tweak' }}">
   {% if card %}<input type="hidden" name="from_version" value="{{ card.version }}"><input type="hidden" name="latest" value="{{ latest }}">{% if turns_on %}<input type="hidden" name="from_draft" value="1">{% endif %}{% endif %}
-  <div class="panel pad"><label>Name <span class="req">(required)</span><input name="name" required maxlength="120" value="{{ card.name if card else '' }}"></label></div>
-  <div class="panel pad">
+  <div class="panel"><label>Name <span class="req">(required)</span><input name="name" required maxlength="120" value="{{ card.name if card else '' }}"></label></div>
+  <div class="panel">
     <div class="editstep heads"><span></span><b>What to do</b><b>Done when</b><span></span></div>
     <div id="steps">{% for s in (card.steps if card else [{}, {}, {}]) %}
-      <div class="editstep"><span class="num">{{ loop.index }}</span><input type="hidden" name="step_ev" value="{{ (s.evidence or [])|join(' ') }}"><input type="hidden" name="step_from" value="{{ s.done_when_from or '' }}"><textarea name="step_do" aria-label="What to do" placeholder="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" placeholder="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="sm" data-act="remove">Remove</button></span></div>
+      <div class="editstep"><span class="num">{{ loop.index }}</span><input type="hidden" name="step_ev" value="{{ (s.evidence or [])|join(' ') }}"><input type="hidden" name="step_from" value="{{ s.done_when_from or '' }}"><textarea name="step_do" aria-label="What to do" placeholder="What to do" maxlength="400">{{ s.do or '' }}</textarea><textarea name="step_done" aria-label="Done when" placeholder="Done when" maxlength="300">{{ s.done_when or '' }}</textarea><span class="actions"><button type="button" class="sm" data-act="up" aria-label="Move up">&uarr;</button><button type="button" class="sm" data-act="down" aria-label="Move down">&darr;</button><button type="button" class="link" data-act="remove">Remove</button></span></div>
     {% endfor %}</div>
     <button type="button" class="sm mt" id="add-step">Add a step</button>
   </div>
-  <div class="panel pad fields">
+  <div class="panel fields">
     <label>What it is for <span class="req">(required)</span><input name="purpose" required maxlength="300" value="{{ card.purpose if card and not rewrite else '' }}"></label>
     <details class="fold"><summary>More</summary><div class="fields mt"><label>When to use it<input name="when_to_use" maxlength="500" value="{{ card.when_to_use if card and not rewrite else '' }}"></label>
     <label>Tags<input name="tags" value="{{ card.tags|reject('equalto', 'from-url')|join(', ') if card else '' }}"></label></div></details>
   </div>
-  <div class="actions savebar"><button class="primary">{{ 'Save and turn on' if turns_on else 'Save' }}</button>{% if card %}<button class="quiet" name="fork" value="1">Save as a copy</button>{% endif %}<a class="btn" href="{{ '/w/' ~ card.workflow_id ~ '?v=' ~ card.version if card else '/workflows' }}">Cancel</a></div>
+  <div class="actions savebar"><button class="primary">{{ 'Save and turn on' if turns_on else 'Save' }}</button>{% if card %}<button name="fork" value="1">Save as a copy</button>{% endif %}<a class="link" href="{{ '/w/' ~ card.workflow_id ~ '?v=' ~ card.version if card else '/workflows' }}">Cancel</a></div>
 </form>
 {% endblock %}

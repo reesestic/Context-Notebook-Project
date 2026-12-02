@@ -2,21 +2,30 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Review{% endblock %}
 {% block main %}
-{% set n = namespace(needs=0, fine=0, ids=[]) %}{% for g in groups %}{% set n.needs = n.needs + g.needs|length %}{% set n.fine = n.fine + g.fine|length %}{% set n.ids = n.ids + g.fine|map(attribute='id')|list %}{% endfor %}
-{% if one %}<p class="crumb"><a href="/p/{{ project }}">{{ project_name }}</a></p>{% elif project %}<p class="crumb"><a href="/review">All reviews</a></p>{% endif %}
-<div class="head"><div><h1>{{ n_of(n.needs + n.fine, 'item') ~ ' from' if one and (n.needs or n.fine) and one.info.ai in SOURCE_LABEL else 'Review ' ~ project_name if project else 'Review' }}{% if one and one.info.ai in SOURCE_LABEL %} {{ parts.chip(one.info.ai) }}{% endif %}</h1></div>{% if n.needs and n.fine %}<a href="#fine">See the {{ n.fine }} that look{{ 's' if n.fine == 1 }} fine</a>{% endif %}</div>
-{% if not n.needs and not n.fine and not pending %}<div class="empty"><h2>{{ 'All done' if one else 'Nothing to review' }}</h2><p class="actions center">{% if one %}<a class="btn primary" href="/p/{{ project }}">Open {{ project_name }}</a>{% elif all_projects %}<a class="btn primary" href="/">See my projects</a>{% else %}<a class="btn primary" href="/import/all">Import my projects</a>{% endif %}</p></div>{% endif %}
-{% if n.needs %}<section class="sec" id="needs"><header><h2>Needs you</h2><span class="n">{{ n.needs }}</span></header>
-{% for g in groups if g.needs %}
-  {% if not one and not project %}<details class="group" open><summary>{{ g.name }} <span class="n">{{ g.needs|length }}</span></summary>{% endif %}
-  <div class="panel">{% for f in g.needs %}{{ parts.card(f) }}{% endfor %}</div>
-  {% if not one and not project %}</details>{% endif %}
-{% endfor %}</section>{% endif %}
-{% if pending %}{{ parts.drafts(pending) }}{% endif %}
-{% if n.fine %}<section class="sec" id="fine"><header><h2>Looks fine</h2><span class="n">{{ n.fine }}</span>
-  <form class="right" method="post" action="/review/accept-ready" data-keep-scroll><input type="hidden" name="facts" value="{{ n.ids|join(' ') }}"><button class="primary">{{ 'Add it' if n.fine == 1 else 'Add all ' ~ n.fine }}</button></form></header>
-<p class="unchecked">We cannot check that these are true.</p>
-{% for g in groups if g.fine %}{% if not one and not project %}<form class="gname" method="post" action="/review/accept-ready" data-keep-scroll><h3>{{ g.name }}</h3><input type="hidden" name="facts" value="{{ g.fine|map(attribute='id')|join(' ') }}">{% if groups|selectattr('fine')|list|length > 1 %}<button class="sm">Add {{ 'it' if g.fine|length == 1 else 'these ' ~ g.fine|length }}</button>{% endif %}</form>{% endif %}<ul class="panel finelist">{% for f in g.fine %}{{ parts.fine(f) }}{% endfor %}</ul>{% endfor %}</section>{% endif %}
-{% if one and (one.done or one.known or one.twice) %}<div class="sec">{% if one.twice %}<details class="fold"><summary>{{ one.twice|length }} said twice</summary><ul class="cleanlist">{% for f in one.twice %}<li>{{ f.text }}</li>{% endfor %}</ul></details>{% endif %}{% if one.known %}<details class="fold"><summary>{{ one.known|length }} already in your notebook</summary><ul class="cleanlist">{% for f in one.known %}<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }}</li>{% endfor %}</ul></details>{% endif %}
+{% set n = namespace(needs=0, fine=0, ids=[], all=[]) %}{% for g in groups %}{% set n.needs = n.needs + g.needs|length %}{% set n.fine = n.fine + g.fine|length %}{% set n.ids = n.ids + g.fine|map(attribute='id')|list %}{% set n.all = n.all + g.fine %}{% endfor %}
+{% set name_it = not one and not project %}
+<h1 class="sr">Review{{ ' ' ~ project_name if project }}</h1>
+{% if project or one %}<p class="bar">{% if one %}<a href="/p/{{ project }}">&larr; {{ project_name }}</a>{% if n.needs or n.fine %}<span class="meta">{{ n_of(n.needs + n.fine, 'item') }} from {{ SOURCE_LABEL[one.info.ai] if one.info.ai in SOURCE_LABEL and one.info.ai not in ('other', 'import') else 'your AI' }}</span>{% endif %}{% else %}<a href="/p/{{ project }}">&larr; {{ project_name }}</a><a class="meta" href="/review">All reviews</a>{% endif %}</p>{% endif %}
+{% if not n.needs and not n.fine and not pending %}<div class="empty"><h2>{{ 'All done' if one else 'Nothing to review' }}</h2><p class="actions center">{% if one %}<a class="btn" href="/p/{{ project }}">Open {{ project_name }}</a>{% elif all_projects %}<a class="btn" href="/">See my projects</a>{% else %}<a class="btn primary" href="/import/all">Import my projects</a>{% endif %}</p></div>{% endif %}
+{% if n.needs %}<div id="needs" class="asks">{% set k = namespace(i=0) %}
+{% for g in groups if g.needs %}{% for f in g.needs %}{% set k.i = k.i + 1 %}{{ parts.card(f, k.i, n.needs, g.name if name_it else '') }}{% endfor %}{% endfor %}
+</div>{% endif %}
+{% if n.fine or pending or n.needs %}
+<section class="end" {% if n.fine %}id="fine"{% endif %} {% if n.needs %}data-after{% endif %}>
+  {% if n.needs %}<h2 class="ask" data-end-title hidden>That&rsquo;s all for now.</h2><p class="subject"><span data-later-note hidden></span> <button type="button" class="link" data-again hidden>Go back to them</button></p>
+  {% elif n.fine %}<h2 class="ask">That&rsquo;s everything that needed you.</h2>{% endif %}
+  {% if n.fine %}
+  <div class="endcard"><span>{{ n.fine }} {{ 'more ' if n.needs }}look{{ 's' if n.fine == 1 }} fine: {{ parts.kinds_of(n.all) }}.</span>
+    <form method="post" action="/review/accept-ready" data-keep-scroll><input type="hidden" name="facts" value="{{ n.ids|join(' ') }}"><button class="primary" data-enter>{{ 'Add it' if n.fine == 1 else 'Add them' }}</button></form></div>
+  <details class="see"><summary>See {{ 'it' if n.fine == 1 else 'them' }} first</summary>
+  {% set several = groups|selectattr('fine')|list|length > 1 %}
+  {% for g in groups if g.fine %}{% if name_it %}<form class="gname" method="post" action="/review/accept-ready" data-keep-scroll><h3>{{ g.name }}</h3><input type="hidden" name="facts" value="{{ g.fine|map(attribute='id')|join(' ') }}">{% if several %}<button class="link">Add {{ 'it' if g.fine|length == 1 else 'these ' ~ g.fine|length }}</button>{% endif %}</form>{% endif %}
+  <ul class="finelist">{% for f in g.fine %}{{ parts.fine(f) }}{% endfor %}</ul>{% endfor %}
+  </details>
+  {% endif %}
+  {% if pending %}{{ parts.drafts(pending) }}{% endif %}
+</section>
+{% endif %}
+{% if one and (one.done or one.known or one.twice) %}<div class="sec settled">{% if one.twice %}<details class="fold"><summary>{{ one.twice|length }} said twice</summary><ul class="cleanlist">{% for f in one.twice %}<li>{{ f.text }}</li>{% endfor %}</ul></details>{% endif %}{% if one.known %}<details class="fold"><summary>{{ one.known|length }} already in your notebook</summary><ul class="cleanlist">{% for f in one.known %}<li>{% if f.date %}<span class="when">{{ f.date|day }}</span> {% endif %}{{ f.text }}</li>{% endfor %}</ul></details>{% endif %}
 {% if one.done %}<details class="fold"><summary>{{ one.done|length }} done</summary><ul class="cleanlist">{% for f in one.done %}{{ parts.settled(f, project, f.id in one.gone) }}{% endfor %}</ul></details>{% endif %}</div>{% endif %}
 {% endblock %}
