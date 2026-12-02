@@ -69,12 +69,14 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: problems.append(str(e)))
         for name, path in PAGES.items():
             page.goto(main + path)
+            page.wait_for_timeout(900)  # past the 0.8 s hold on deciding buttons
             wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
             if wide > 0:
                 problems.append(f"{name} {theme}: {wide}px too wide")
             page.screenshot(path=out / f"{name}-{theme}.png", full_page=True)
         for name, path in (("16-empty-projects", "/"), ("17-empty-review", "/review")):
             page.goto(blank + path)
+            page.wait_for_timeout(900)  # past the 0.8 s hold on deciding buttons
             page.screenshot(path=out / f"{name}-{theme}.png")
         ctx.close()
     for label, width in (("phone", 390), ("half", 760), ("960", 960)):  # half: side by side with a terminal
@@ -82,6 +84,7 @@ with sync_playwright() as p:
         page = ctx.new_page()
         for name, path in PAGES.items():
             page.goto(main + path)
+            page.wait_for_timeout(900)  # past the 0.8 s hold on deciding buttons
             wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
             if wide > 0:
                 problems.append(f"{name} {label}: {wide}px too wide")
@@ -95,6 +98,7 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme=theme)
         page = ctx.new_page()
         page.goto(main + "/review")
+        page.wait_for_timeout(900)  # past the 0.8 s hold on deciding buttons
         page.screenshot(path=out / f"07-review-end-{theme}.png", full_page=True)
         ctx.close()
     browser.close()
