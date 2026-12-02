@@ -629,17 +629,55 @@ def test_focus_moves_only_for_the_keyboard(demo_page):
     assert done() == after and page.evaluate("document.activeElement === document.body")  # the next entry is not marked too
 
 
-def test_a_late_page_script_does_not_hold_the_page_again(demo_page):
+def test_a_late_page_script_holds_the_page_while_it_changes_it(demo_page):
+    """If app.js comes late, it still holds the buttons as it switches Review to one question, so a click aimed before the switch decides nothing."""
     page = demo_page
     held = []
     page.route("**/static/app.js", lambda route: held.append(route))
     page.goto(page.base + "/review", wait_until="commit")
-    page.wait_for_timeout(2000)  # awake without its script
-    assert held
+    page.wait_for_timeout(2000)  # awake without its script: every question shows
+    assert held and page.locator(".ask-card:visible").count() == 3
     held[0].continue_()
-    page.wait_for_function("document.body.classList.contains('focus')")  # the script ran
-    page.wait_for_timeout(100)
-    assert page.locator(".ask-card:visible .choice").first.evaluate("b => !b.disabled && getComputedStyle(b).opacity === '1'")
+    page.wait_for_function("document.body.classList.contains('focus')")
+    assert page.locator(".ask-card:visible .choice").first.evaluate("b => b.disabled")  # what is now under the pointer is held
+    page.wait_for_timeout(SETTLE)
+    assert page.locator(".ask-card:visible .choice").first.evaluate("b => !b.disabled")
+
+
+def test_the_page_never_takes_focus_the_reader_put_somewhere(demo_page):
+    from notebook.imports import Imports
+
+    page = demo_page
+    imp = Imports(page.nb)
+    held, hold = [], [False]
+    page.route("**/static/app.js", lambda route: held.append(route) if hold[0] else route.continue_())
+    page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    hold[0] = True  # the next page's script comes late
+    with page.expect_navigation(wait_until="commit"):
+        page.get_by_role("button", name="Dec 3, 2:00 PM").click()
+    search = page.get_by_label("Search the notebook")
+    search.click()
+    page.keyboard.type("plan")
+    page.wait_for_timeout(300)
+    held[0].continue_()
+    page.wait_for_function("document.body.classList.contains('focus')")
+    page.keyboard.type(" for 2 l")
+    assert search.input_value() == "plan for 2 l" and len([f for f in imp.facts(page.iid) if f["action"]]) == 1
+    page.unroute("**/static/app.js")
+    on = lambda: sorted(c["workflow_id"] for c in Workflows(page.nb).active_for("cs-598-final-project"))  # noqa: E731
+    page.goto(page.base + "/p/cs-598-final-project")  # a keyboard switch, then the reader scrolls before it wakes
+    page.get_by_text("Change", exact=True).click()
+    page.wait_for_timeout(SETTLE)
+    page.get_by_role("switch", name="Turn on Context habits for long work").focus()
+    with page.expect_navigation():
+        page.keyboard.press("Space")
+    after = on()
+    page.keyboard.press("PageDown")
+    page.wait_for_timeout(SETTLE + 300)
+    page.keyboard.press("Space")  # still scrolling: focus was not put back on the switch
+    page.wait_for_timeout(SETTLE)
+    assert on() == after and "context-habits" in after
 
 
 def test_the_date_question_does_not_contradict_itself(demo_page):

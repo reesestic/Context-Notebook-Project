@@ -68,6 +68,18 @@ Tests: `test_focus_moves_only_for_the_keyboard`, `test_a_late_page_script_does_n
 
 Lesson for the team: every round of "put focus back where it was" added a new way for a stray key to decide something. Focus now moves after a reload only for keyboard readers, who expect it.
 
+## Round 5
+
+A fresh attacker on the round 4 commit (`071ba5d`), then a skeptic per serious finding. The three round 4 regressions are fixed: mouse and touch Mark done, Skip and switches leave focus alone, keyboard focus goes only to the same switch or the next list item, and Back from Search keeps the typing. Demo step 2 passed as written with raw clicks at 1000 px, at 760 px with the CPU 6x slower, and with 1 s gaps. A click 1 s after a page or question appeared was never ignored. The attacker listed every place `app.js` moves focus; the other targets are text boxes and headings, where no key changes data.
+
+| Finding | Skeptic | Fixed by |
+|---|---|---|
+| If `app.js` arrives more than 0.8 s late, the switch to one question at a time puts another question's button under the cursor with no hold; a click meant for the third question moved the deadline to Dec 4. Caused by my round 4 "no second hold" change | reproduced, minor: needs `app.js` over 0.8 s late; on localhost it ran 30 to 65 ms after the page | Reverted: `app.js` always holds for 0.8 s when it runs (`test_a_late_page_script_holds_the_page_while_it_changes_it`) |
+| If `app.js` is late after a decision, the restore code moves focus out of Search, so the typed query answers a question or flips a switch | reproduced, minor, same precondition; also in older versions | Focus is moved for the reader only when focus is on nothing (`test_the_page_never_takes_focus_the_reader_put_somewhere`) |
+| After a keyboard switch, the delayed focus fires even if the reader scrolled or clicked during the 0.8 s, so the next Space flips the switch back | minor, also in round 3 | The delayed focus is cancelled by the reader's first key or click (same test; it fails with the cancel removed) |
+
+Both new tests fail with the round 4 files and pass with the fixes. The round 4 minor "a late `app.js` holds an awake page again" is back on purpose: that second hold is what keeps the layout switch safe.
+
 ## Judged and left
 
 - **Rule 6, three font sizes.** Pages have 6 to 8 sizes. The mockup itself has 8 (13 to 40 px). Followed the mockup.
@@ -75,6 +87,7 @@ Lesson for the team: every round of "put focus back where it was" added a new wa
 - **Author colour** is #687169, not the brief's #8a938c, which fails 4.5:1 for 13 px text.
 - **Single-key shortcuts** (1, 2, L, n) cannot be turned off. They are named with `aria-keyshortcuts` and never fire while typing.
 - **Enter on the end screen** was in the brief. It is gone: a stray Enter added every item that looked fine, unseen, with no undo. Enter still works on a focused Add them button, as on any button.
+- **A late `app.js` holds the page a second time** (visible fade, 0.8 s). It only happens when the script arrives over 0.8 s late; the second hold stops a click landing on a question that just moved under the cursor (round 5).
 - **Focus after the last tick or the last Skip** goes to the top of the page, as on main. Moving it to a neighbour made a stray Space act on that neighbour (round 4).
 - **"Added 3." has no Undo.** Same as main; a bulk undo needs an engine change.
 - **The toast** (Undo, Add it anyway) is unchanged from main and is the darkest thing on screen while it shows.
