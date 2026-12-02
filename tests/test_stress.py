@@ -154,7 +154,7 @@ def test_the_imports_tab_and_the_badge_count_what_the_page_lists(web, nb, projec
     assert "1 to review" in web.get(f"/p/{project}/imports").text and ">Done" not in web.get(f"/p/{project}/imports").text
     page = web.get("/review").text
     assert "(1 waiting)" in page and page.count('class="fact') == 1
-    assert "1 to review" in web.get("/").text and "1 thing from an import needs a look" in web.get(f"/p/{project}").text
+    assert "1 to review" in web.get("/").text and "1 thing from an import waits for you" in web.get(f"/p/{project}").text
     imp.resolve(f"{iid}-0", "keep_notebook")
     assert "Done, 2 skipped" in web.get(f"/p/{project}/imports").text and "waiting)" not in web.get("/review").text
 

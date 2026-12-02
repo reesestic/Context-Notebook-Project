@@ -198,11 +198,14 @@ def test_import_and_review_without_reading_any_help(page):
     page.get_by_label("The AI's answer").fill(json.dumps(reply))
     page.get_by_role("button", name="Find my projects").click()
     page.get_by_role("button", name="Import 1 project").click()
-    sync_api.expect(page.get_by_role("heading", name="Maybe add a pond")).to_be_visible()
+    sync_api.expect(page.get_by_role("heading", name="Add this to your notebook?")).to_be_visible()
+    sync_api.expect(page.locator(".ask-card:visible .claim")).to_have_text("Maybe add a pond")
     sync_api.expect(page.locator("#fine")).to_be_hidden()  # one thing at a time: what looks fine comes after the question
+    page.wait_for_timeout(SETTLE)
     page.get_by_role("button", name="No, leave it out").click()
     sync_api.expect(page.get_by_text("1 looks fine: a note.")).to_be_visible()
     page.get_by_text("See it first").click()
+    page.wait_for_timeout(SETTLE)
     sync_api.expect(page.locator("#fine")).to_contain_text("Tulips go in the front bed")
     page.get_by_role("button", name="Add it").click()
     sync_api.expect(page.get_by_text("Nothing to review")).to_be_visible()
@@ -237,6 +240,7 @@ def test_selecting_text_on_a_card_decides_nothing(page):
         page.locator(words).first.click()
     page.get_by_text("Why is this here?").click()
     assert Imports(page.nb).queue() and page.url.endswith("/review")
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("1")  # the first choice: what the notebook says
     page.get_by_text("Nothing to review").wait_for()
     assert page.nb.entries("demo-project", kind="deadline")[0]["date"] == "2099-12-03"
@@ -261,6 +265,8 @@ def test_no_page_is_wider_than_the_window(page, width):
 
 
 # ---- the quiet UI (data/ui-redesign-brief.md): one thing matters per screen ----
+
+SETTLE = 600  # a person takes longer than this to read a new question; keys and clicks before it do nothing
 
 QUIET = """() => {
   const probe = document.createElement("i");
@@ -323,10 +329,11 @@ def test_one_thing_matters_per_screen(demo_page, scheme):
     draft = propose.save_proposal(nb, "cs-598-final-project", source="claude", via="claude-code")
     wid = next(c["workflow_id"] for c in Workflows(nb).all() if c["state"] == "active")
     entry = nb.entries("cs-598-final-project", kind="decision")[0]["entry_id"]
+    nb.create_project("Empty one")
     page.emulate_media(color_scheme=scheme)
     pages = {"/p/cs-598-final-project": 0, "/p/cs-598-final-project/timeline": 0, "/": 1, "/p/cs-598-final-project/brief": 1,
              "/p/cs-598-final-project/imports": 1, "/review": 1, f"/imports/{page.iid}": 1, "/import": 1, "/import/all": 1,
-             "/workflows": 1, f"/w/{wid}": 1, f"/w/{draft['workflow_id']}?v={draft['version']}": 1, "/connect": 1,
+             "/workflows": 1, f"/w/{wid}": 1, f"/w/{draft['workflow_id']}?v={draft['version']}": 1, "/connect": 1, "/p/empty-one": 0,
              f"/e/{entry}": 1, "/search?q=demo": 1}
     for path, most in pages.items():
         page.goto(page.base + path)
@@ -351,24 +358,30 @@ def test_review_asks_one_question_at_a_time(demo_page):
     page.goto(page.base + "/review")
     cards = page.locator(".ask-card")
     assert cards.count() == 3 and page.locator(".ask-card:visible").count() == 1
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 3")
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("3 left")
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("l")  # later
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("2 of 3")
-    page.get_by_role("button", name="Decide later").locator("visible=true").click()
-    page.get_by_role("button", name="Decide later").locator("visible=true").click()
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("2 left")
+    for _ in range(2):
+        page.wait_for_timeout(SETTLE)
+        page.get_by_role("button", name="Decide later").locator("visible=true").click()
     sync_api.expect(page.get_by_text("That’s all for now.")).to_be_visible()
     sync_api.expect(page.get_by_text("3 left for later.")).to_be_visible()
     assert page.locator(".ask-card:visible").count() == 0
     page.get_by_role("button", name="Go back to them").click()
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 3")
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("3 left")
     before = {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")}
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("1")  # keep what the notebook says
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 2")
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("2 left")
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("1")  # leave ChatGPT's guess out
     sync_api.expect(page.get_by_role("heading", name="Which wording should stay?")).to_be_visible()
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("1")
     sync_api.expect(page.get_by_text("That’s everything that needed you.")).to_be_visible()
     assert {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")} == before
+    page.wait_for_timeout(SETTLE)
     page.keyboard.press("Enter")  # add what looks fine
     page.get_by_text("Nothing to review").wait_for()
     assert len(nb.entries("cs-598-final-project")) == len(before) + 3
@@ -392,3 +405,64 @@ def test_keys_menus_and_steps(page):
     sync_api.expect(paste).to_be_visible()  # once the prompt is copied, the next step is pasting its reply
     sync_api.expect(page.get_by_text("Step 2 of 2 · Prompt copied")).to_be_visible()
     assert not page.get_by_role("button", name="Copy the prompt").is_visible()
+
+
+def test_nothing_is_decided_before_it_is_seen(demo_page):
+    """A double press, a held key or a second click on the same spot must not decide the next question."""
+    from notebook.imports import Imports
+
+    page, nb = demo_page, demo_page.nb
+    imp = Imports(nb)
+    decided = lambda: [f["action"]["action"] for f in imp.facts(page.iid) if f["action"]]  # noqa: E731
+    page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    page.keyboard.press("2")
+    page.wait_for_timeout(180)
+    page.keyboard.press("2")  # a double press: the second lands on the next question as it appears
+    page.wait_for_timeout(SETTLE * 2)
+    assert decided() == ["use_date"]
+    page.keyboard.down("2")  # a held key repeats, and repeats decide nothing
+    page.wait_for_timeout(400)
+    page.keyboard.up("2")
+    page.wait_for_timeout(SETTLE)
+    assert decided() in (["use_date"], ["use_date", "accept"])  # at most the one press that was meant
+    before = decided()
+    page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    later = page.get_by_role("button", name="Decide later").locator("visible=true")
+    box = later.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.click(x, y)
+    page.wait_for_timeout(SETTLE * 2)
+    page.mouse.click(x, y)  # the same spot, without moving: whatever is under it now is not chosen
+    page.wait_for_timeout(SETTLE)
+    assert decided() == before
+
+
+def test_enter_adds_what_looks_fine_only_from_the_end(demo_page):
+    from notebook.imports import Imports
+
+    page, nb = demo_page, demo_page.nb
+    imp = Imports(nb)
+    page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    page.keyboard.press("Enter")  # on a question, Enter adds nothing
+    page.wait_for_timeout(SETTLE)
+    assert not any(f["action"] for f in imp.facts(page.iid))
+    for f in imp.facts(page.iid):
+        if f["open"] and not f["fine"]:
+            imp.resolve(f["id"], "keep_notebook" if f["classification"] == "conflict" else "reject", shown=f["shown"])
+    page.goto(page.base + "/review")  # arriving from elsewhere: nothing is focused, so Enter adds nothing
+    page.wait_for_timeout(SETTLE)
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(SETTLE)
+    assert not any(f["action"] and f["action"]["action"] == "accept" for f in imp.facts(page.iid))
+
+
+def test_a_link_to_the_drafts_shows_the_drafts(demo_page):
+    from notebook import propose
+
+    propose.save_proposal(demo_page.nb, "cs-598-final-project", source="claude", via="claude-code")
+    demo_page.goto(demo_page.base + "/review#drafts")
+    sync_api.expect(demo_page.locator("#drafts")).to_be_visible()
+    sync_api.expect(demo_page.get_by_role("link", name="Read it")).to_be_visible()

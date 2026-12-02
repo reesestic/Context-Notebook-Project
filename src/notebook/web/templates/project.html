@@ -6,8 +6,8 @@
 {% if current %}<p class="status-line">{% if current|fresh(fresh_after) %}{{ parts.new_dot() }}{% endif %}<a href="/e/{{ current.entry_id }}">{{ current.text }}</a> {{ parts.wrote(current) }}</p>{% elif not empty %}<p class="status-line"><a href="/p/{{ p.id }}?kind=status#add">Say where it stands</a></p>{% endif %}
 {{ parts.tabs(p, tab) }}
 {{ parts.add_form(p, get) }}
-{% if waiting_here %}<a class="waiting" href="/review?project={{ p.id }}"><span><b>{{ waiting_here }} {{ 'thing from an import needs' if waiting_here == 1 else 'things from an import need' }} a look.</b></span><span class="go">Review &rarr;</span></a>{% endif %}
-{% if empty %}<div class="empty sec"><h2>Nothing here yet</h2><p class="actions center"><a class="btn primary" href="/import?project={{ p.id }}">Import from an AI</a><a class="link" href="#add">Add an entry</a></p></div>{% endif %}
+{% if waiting_here %}<a class="waiting" href="/review?project={{ p.id }}"><span><b>{{ waiting_here }} {{ 'thing from an import waits' if waiting_here == 1 else 'things from an import wait' }} for you.</b></span><span class="go">Review &rarr;</span></a>{% endif %}
+{% if empty %}<div class="empty sec"><h2>Nothing here yet</h2><p class="actions center"><a class="btn" href="/import?project={{ p.id }}">Import from an AI</a><a class="link" href="#add">Add an entry</a></p></div>{% endif %}
 <div class="board">
 {% if not empty %}
   <section class="sec next"><h2>Next</h2>
@@ -22,12 +22,11 @@
 {% endif %}
 
   <section class="sec" id="workflows"><h2>How every AI works on this</h2>
-  <details class="change"><summary>{% if active %}<span>{{ active|map(attribute='name')|join(' and ') }}<span class="faint"> · {{ n_of(active|sum(attribute='steps', start=[])|length, 'step') }}</span></span>{% else %}<span class="muted">No workflow is on.</span>{% endif %} <span class="link">Change</span></summary>
+  <details class="change" id="change"><summary>{% if active %}<span>{{ active|map(attribute='name')|join(' and ') }}<span class="faint"> · {{ n_of(active|sum(attribute='steps', start=[])|length, 'step') }}</span></span>{% else %}<span class="muted">No workflow is on.</span>{% endif %} <span class="link">Change</span></summary>
   <div class="flows">
-    {% for c in active %}{% call parts.switch(p, c, True) %}<a href="/w/{{ c.workflow_id }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
-    {% for c in inactive %}{% call parts.switch(p, c, False) %}<a href="/w/{{ c.workflow_id }}" title="{{ c.purpose }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
+    {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="drafter"><button class="sm">Draft one from this project</button></form>{% endif %}
+    {% set on = active|map(attribute='workflow_id')|list %}{% for c in (active + inactive)|sort(attribute='name') %}{% call parts.switch(p, c, c.workflow_id in on) %}<a href="/w/{{ c.workflow_id }}" title="{{ c.purpose }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
     {% if not active and not inactive %}<p class="muted"><a href="/workflows">Get some</a></p>{% endif %}
-    {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="mt"><button class="sm">Draft one from this project</button></form>{% endif %}
   </div></details>
   {% for v in proposals %}<p class="then">A workflow draft from this project waits for you. <a href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read it</a></p>{% endfor %}
   </section>

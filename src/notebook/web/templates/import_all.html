@@ -11,7 +11,7 @@
 {{ parts.prompt(ai, prompts, '', 'Now these, in the same JSON shape and with the same rules: ' ~ more if more else '') }}
 <p class="then"><button type="button" class="link" data-show="paste" hidden>I already have its reply</button></p></section>
 <section class="sec step" id="paste">
-{{ parts.step(2, 'Paste its reply', 'paste') }}
+{{ parts.step(2, 'Paste its reply', 'paste') }}<p class="lede steplede">Give the prompt to <span data-ai-name>{{ AIS[ai] if ai != 'other' else 'your AI' }}</span>, then paste what it sends back.</p>
 <form method="post" action="/import/all" enctype="multipart/form-data">
   <input type="hidden" name="ai" value="{{ ai }}">
   <div class="fields">

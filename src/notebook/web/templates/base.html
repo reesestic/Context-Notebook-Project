@@ -14,7 +14,7 @@
   <a class="brand" href="/">Project Notebook</a>
   <nav class="nav" aria-label="Main">
     <a href="/" {% if path == "/" or path.startswith("/p/") or path.startswith("/e/") %}aria-current="page"{% endif %}>Projects</a>
-    <a href="/review" {% if path.startswith("/review") or path.startswith("/imports") %}aria-current="page"{% endif %}>Review{% if waiting %} <span class="dot" title="{{ waiting }} waiting"></span><span class="sr">({{ waiting }} waiting)</span>{% endif %}</a>
+    <a href="/review" {% if path.startswith("/review") or path.startswith("/imports") %}aria-current="page"{% endif %}>Review{% if waiting %} <span class="dot" aria-hidden="true" title="{{ waiting }} waiting"></span><span class="sr">({{ waiting }} waiting)</span>{% endif %}</a>
     <a href="/workflows" {% if path.startswith("/w") %}aria-current="page"{% endif %}>Workflows</a>
     <a href="/import" {% if path == "/import" or path.startswith("/import/") %}aria-current="page"{% endif %}>Import</a>
     <a href="/connect" {% if path == "/connect" %}aria-current="page"{% endif %}>Connect</a>
