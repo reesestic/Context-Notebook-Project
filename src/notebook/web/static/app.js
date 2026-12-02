@@ -176,19 +176,23 @@ const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$
 const SETTLE = 800;
 const DECIDES = ".choice, form[data-keep-scroll] button, .end form button, [data-later]";
 let current = 0, ready = 0, waking = 0;
-const settle = () => {
-  ready = performance.now() + SETTLE;
+const settle = (ms = SETTLE) => {
+  ready = performance.now() + ms;
+  clearTimeout(waking);
+  if (ms <= 0) { document.documentElement.classList.remove("settling"); return; }
   const off = [...document.querySelectorAll(DECIDES)].filter((b) => !b.disabled);
   off.forEach((b) => { b.disabled = true; b.dataset.settling = "1"; });
-  clearTimeout(waking);
   waking = setTimeout(() => {
     document.documentElement.classList.remove("settling");
     document.querySelectorAll("[data-settling]").forEach((b) => { b.disabled = false; delete b.dataset.settling; });
-  }, SETTLE);
+  }, ms);
 };
+// The first hold only finishes the one theme.js began, so a script that arrives late never holds a page that is already awake
+const firstHold = typeof window.notebookHeldUntil === "number" ? Math.min(SETTLE, window.notebookHeldUntil - performance.now()) : SETTLE;
 const endTitle = () => document.querySelector(".end h2.ask:not([hidden])");
 const look = (el) => { if (el) { el.tabIndex = -1; el.focus({ preventScroll: true }); } };
-// Focus a button now, or once it wakes if it is held, unless the reader has put focus somewhere else by then
+// Focus a button now, or once it wakes if it is held, unless the reader has put focus somewhere else by then.
+// Only for a reader on the keyboard: a mouse or touch reader's next Space or Enter must not land on a button.
 const regain = (el) => {
   if (!el) return;
   el.focus({ preventScroll: true });
@@ -196,7 +200,7 @@ const regain = (el) => {
     if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
   }, SETTLE + 20);
 };
-const showAsk = (i, focus) => {
+const showAsk = (i, focus, ms = SETTLE) => {
   current = i;
   const end = document.querySelector(".end[data-after]");
   asks.forEach((c, k) => c.classList.toggle("current", k === i));
@@ -206,13 +210,14 @@ const showAsk = (i, focus) => {
   if (note) { note.hidden = i < asks.length; note.textContent = `${asks.length} left for later. They wait here.`; }
   if (again) again.hidden = i < asks.length;
   if (focus) { look(i < asks.length ? asks[i].querySelector(".ask") : title); scrollTo(0, 0); }
-  settle();
+  settle(ms);
 };
-settle();
+settle(firstHold);
 addEventListener("pageshow", (ev) => { // coming back with the Back button
   if (!ev.persisted) return;
   settle();
-  if (asks.length && document.activeElement?.closest(".top")) look(current < asks.length ? asks[current].querySelector(".ask") : endTitle());
+  const was = document.activeElement; // a link left focused in the header would swallow the keys; a search box keeps what is typed
+  if (asks.length && was?.closest(".top") && !typing(was)) look(current < asks.length ? asks[current].querySelector(".ask") : endTitle());
 });
 if (asks.length) {
   document.body.classList.add("focus");
@@ -221,7 +226,7 @@ if (asks.length) {
     b.addEventListener("click", () => showAsk(current + 1, true));
   });
   document.querySelector("[data-again]")?.addEventListener("click", () => showAsk(0, true));
-  showAsk(location.hash === "#drafts" ? asks.length : 0, false); // a link to the drafts goes past the questions
+  showAsk(location.hash === "#drafts" ? asks.length : 0, false, firstHold); // a link to the drafts goes past the questions
 }
 document.addEventListener("keydown", (ev) => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey || typing(ev.target) || ev.target.closest?.(".top")) return;
@@ -234,7 +239,10 @@ document.addEventListener("keydown", (ev) => {
   else card.querySelector(`[data-key="${key}"]`)?.click();
 });
 
-// Keep the reader's place, and the keyboard's, after a decision
+// Keep the reader's place after a decision, and the keyboard's place for a reader on the keyboard
+let keyed = false;
+addEventListener("keydown", () => (keyed = true), true);
+addEventListener("pointerdown", () => (keyed = false), true);
 try {
   const key = "scroll:" + location.pathname + location.search;
   document.querySelectorAll("form[data-keep-scroll]").forEach((f) =>
@@ -242,7 +250,7 @@ try {
       const facts = [...document.querySelectorAll(".fact[id]")], here = facts.indexOf(f.closest(".fact"));
       const flow = f.querySelector("[name=workflow]")?.value;
       sessionStorage.setItem(key, JSON.stringify([scrollY, here >= 0 ? (facts[here + 1] || {}).id || "" : "", f.closest("details[id]")?.id || "",
-        flow ? `${f.getAttribute("action")}|${flow}` : "", [...document.querySelectorAll("form[data-keep-scroll]")].indexOf(f)]));
+        flow ? `${f.getAttribute("action")}|${flow}` : "", keyed]));
     }));
   const was = JSON.parse(sessionStorage.getItem(key) || "null");
   if (was) {
@@ -250,12 +258,10 @@ try {
     const box = was[2] && document.getElementById(was[2]);
     if (box) box.open = true; // the list or menu you were in stays open
     const switched = was[3] && [...document.querySelectorAll("form.wf")].find((f) => `${f.getAttribute("action")}|${f.querySelector("[name=workflow]").value}` === was[3]);
-    const kept = [...document.querySelectorAll("form[data-keep-scroll]")];
-    // the same switch; else the next item in the list; else whatever now sits where the used button was (the next tick)
-    const spot = switched ? switched.querySelector(".switch") : was[1] ? document.getElementById(was[1])?.querySelector("button, summary")
-      : was[4] >= 0 && kept.length ? kept[Math.min(was[4], kept.length - 1)].querySelector("button") : null;
-    if (asks.length && box && box.closest(".end")) { showAsk(asks.length, false); scrollTo(0, was[0]); regain(spot); } // still at the end, in the list
-    else if (asks.length) showAsk(0, true); // the next question is the first one left
+    // on the keyboard: the same switch, or the next item in the list; never some other item's button
+    const spot = was[4] !== true ? null : switched ? switched.querySelector(".switch") : was[1] ? document.getElementById(was[1])?.querySelector("summary, button") : null;
+    if (asks.length && box && box.closest(".end")) { showAsk(asks.length, false, firstHold); scrollTo(0, was[0]); regain(spot); } // still at the end, in the list
+    else if (asks.length) showAsk(0, true, firstHold); // the next question is the first one left
     else if (!box && endTitle()) look(endTitle());
     else { scrollTo(0, was[0]); regain(spot); }
   }

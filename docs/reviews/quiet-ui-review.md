@@ -41,14 +41,32 @@ The attacker could not get a click or key through the 0.8 s rule at 1x, 6x or 20
 | After a switch reloads the page, focus jumped back to the switch 0.8 s later even if the user had moved to Search, so Enter or Space flipped the workflow | major | Focus goes back only if nothing else has it (`test_a_switch_takes_focus_back_only_if_nothing_else_has_it`) |
 | The hold started when the deferred `app.js` ran; at 20x CPU a click before that reached a live button | minor | `theme.js` (a blocking script in the head) holds the same buttons from the first paint, and lets go on its own if `app.js` never loads (`test_buttons_are_held_before_the_page_script_runs`) |
 | A double click on Decide later skipped a question unseen | minor | Decide later is held like the answers (`test_decide_later_twice_shows_the_next_question`) |
-| After Back, keys did nothing because focus stayed on the nav link | minor | Focus moves to the current question (`test_keys_work_after_coming_back`) |
-| Focus went to the top of the page after Skip in "See them first" and after Mark done | minor | Focus goes to the next item or tick (`test_focus_stays_in_the_list_after_skip_and_mark_done`) |
+| After Back, keys did nothing because focus stayed on the nav link | minor | Focus moves to the current question (`test_keys_work_after_coming_back`); round 4 narrowed it to links |
+| Focus went to the top of the page after Skip in "See them first" and after Mark done | minor | Focus went to the next item or tick. Round 4 showed this was wrong; see below |
 | Buttons flashed at full strength, then faded | minor | Fading in is instant; only waking up is animated. The first try missed: `form[data-keep-scroll] button` outranked `[data-settling]`, which the new test caught |
-| "6 items from ChatGPT" above "3 left" | minor | The bar says "Import from ChatGPT"; the card's count is the only count |
+| "6 items from ChatGPT" above "3 left" | minor | The bar has no count; the card's count is the only count. Its label became "ChatGPT’s import" in round 4 |
 | "Why is this here?" on the date question said "A date your notebook does not have." (on main too) | minor | Left out when the question is already about that date, number, link or name (`test_the_date_question_does_not_contradict_itself`) |
 | Turning a switch off says only "Workflow turned off." | minor | Not fixed: the message comes from `app.py`, outside this pass |
 
 The five new tests that cover JS or CSS fail with the round 2 `app.js`, `app.css` and `theme.js` and pass with the fixes.
+
+## Round 4
+
+A fresh attacker on the round 3 commit only (`33d6b1d`), then a skeptic re-ran each serious finding from scratch and compared with the round 2 files. The demo path held: step 2 ran four times (1x and 6x CPU, keys, 760 px) with no failure, every page woke within 0.8 s, and a click 1 s after a page or question appeared always worked.
+
+My round 3 focus changes caused three regressions. In each, a key meant for something else changed data. None is on the demo path, and none happens with the round 2 files:
+
+| Finding | Skeptic | Fixed by |
+|---|---|---|
+| After Mark done with the mouse, focus went to another entry's tick (on the Timeline often off screen), so Space meant to scroll marked a second entry done | reproduced, major | Focus goes back after a reload only when the action came from the keyboard, and only to the same switch or the next item in a Review list. The "tick at the same position" fallback is gone |
+| After Skip on the last "See them first" item, focus went to the previous item's Skip, so Space or Enter skipped a second item | reproduced, minor (the attacker said major) | Same rule |
+| Back to Review took focus out of the Search box, so typing a query answered questions; typing "plan for 2 people" added ChatGPT's invented user study | reproduced, major | On Back, focus moves to the question only from a header link, never from a box being typed in |
+
+Three minors: a slow `app.js` held a page again after `theme.js` had already woken it (fixed: the first hold only finishes what `theme.js` began); "Import from ChatGPT" read like a button (now "ChatGPT’s import"); after the last tick on the project page focus went nowhere (same as main, left).
+
+Tests: `test_focus_moves_only_for_the_keyboard`, `test_a_late_page_script_does_not_hold_the_page_again`, and stricter `test_keys_work_after_coming_back` and `test_a_switch_takes_focus_back_only_if_nothing_else_has_it` (a mouse click on a switch no longer puts focus back, so Space scrolls). All four fail with the round 3 files and pass with the fixes.
+
+Lesson for the team: every round of "put focus back where it was" added a new way for a stray key to decide something. Focus now moves after a reload only for keyboard readers, who expect it.
 
 ## Judged and left
 
@@ -57,6 +75,7 @@ The five new tests that cover JS or CSS fail with the round 2 `app.js`, `app.css
 - **Author colour** is #687169, not the brief's #8a938c, which fails 4.5:1 for 13 px text.
 - **Single-key shortcuts** (1, 2, L, n) cannot be turned off. They are named with `aria-keyshortcuts` and never fire while typing.
 - **Enter on the end screen** was in the brief. It is gone: a stray Enter added every item that looked fine, unseen, with no undo. Enter still works on a focused Add them button, as on any button.
+- **Focus after the last tick or the last Skip** goes to the top of the page, as on main. Moving it to a neighbour made a stray Space act on that neighbour (round 4).
 - **"Added 3." has no Undo.** Same as main; a bulk undo needs an engine change.
 - **The toast** (Undo, Add it anyway) is unchanged from main and is the darkest thing on screen while it shows.
 - No person outside the team has used the new screens. The "new user" reviewers are AI agents.

@@ -518,6 +518,15 @@ def test_a_switch_takes_focus_back_only_if_nothing_else_has_it(demo_page):
         page.get_by_role("switch", name="Turn on Context habits for long work").click()
     after = on()
     assert "context-habits" in after
+    page.wait_for_timeout(SETTLE + 300)  # with the mouse, focus is not put back: Space scrolls
+    page.keyboard.press("Space")
+    page.wait_for_timeout(SETTLE)
+    assert on() == after and page.evaluate("document.activeElement === document.body")
+    with page.expect_navigation():
+        page.get_by_role("switch", name="Turn off Context habits for long work").click()
+    with page.expect_navigation():
+        page.get_by_role("switch", name="Turn on Context habits for long work").click(delay=0)
+    after = on()
     search = page.get_by_label("Search the notebook")
     search.click()  # the reader moves on before the switch wakes
     page.keyboard.type("demo")
@@ -564,8 +573,18 @@ def test_buttons_are_held_before_the_page_script_runs(demo_page):
 
 
 def test_keys_work_after_coming_back(demo_page):
+    from notebook.imports import Imports
+
     page = demo_page
     page.goto(page.base + "/review")
+    page.wait_for_timeout(SETTLE)
+    search = page.get_by_label("Search the notebook")
+    search.click()
+    page.keyboard.type("dead")
+    page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")  # Back to a search box: it keeps the typing
+    page.wait_for_timeout(SETTLE)
+    page.keyboard.type("line 2 l")
+    assert search.input_value() == "deadline 2 l" and not any(f["action"] for f in Imports(page.nb).facts(page.iid))
     page.get_by_role("link", name="Workflows").focus()
     page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")  # Back restores the page as it was left
     page.wait_for_timeout(SETTLE)
@@ -573,8 +592,13 @@ def test_keys_work_after_coming_back(demo_page):
     sync_api.expect(page.get_by_role("heading", name="Add this to your notebook?")).to_be_visible()
 
 
-def test_focus_stays_in_the_list_after_skip_and_mark_done(demo_page):
-    page = demo_page
+def test_focus_moves_only_for_the_keyboard(demo_page):
+    """After a reload, focus goes back only for a reader on the keyboard, and never to some other item's button."""
+    from notebook.imports import Imports
+
+    page, nb = demo_page, demo_page.nb
+    imp = Imports(nb)
+    fine = lambda: sum(1 for f in imp.facts(page.iid) if f["fine"] and f["open"])  # noqa: E731
     page.goto(page.base + "/review")
     for _ in range(3):
         page.wait_for_timeout(SETTLE)
@@ -586,13 +610,36 @@ def test_focus_stays_in_the_list_after_skip_and_mark_done(demo_page):
         page.keyboard.press("Enter")
     page.wait_for_timeout(SETTLE + 300)
     assert page.evaluate("!!document.activeElement.closest('.fineline')")  # the next item, not the top of the page
+    before = fine()
+    with page.expect_navigation():
+        page.locator(".fineline").last.get_by_role("button", name="Skip").click()  # the last one, with the mouse
+    page.wait_for_timeout(SETTLE + 300)
+    page.keyboard.press("Space")  # meant to scroll
+    page.wait_for_timeout(SETTLE)
+    assert fine() == before - 1 and page.evaluate("document.activeElement === document.body")
+    done = lambda: len(nb.entries("cs-598-final-project", include_done=True)) - len(nb.entries("cs-598-final-project"))  # noqa: E731
     page.goto(page.base + "/p/cs-598-final-project")
     page.wait_for_timeout(SETTLE)
-    page.locator(".tick").first.focus()
     with page.expect_navigation():
-        page.keyboard.press("Space")
+        page.locator(".tick").first.click()  # Mark done with the mouse
+    after = done()
     page.wait_for_timeout(SETTLE + 300)
-    assert page.evaluate("document.activeElement.matches('.tick')")
+    page.keyboard.press("Space")
+    page.wait_for_timeout(SETTLE)
+    assert done() == after and page.evaluate("document.activeElement === document.body")  # the next entry is not marked too
+
+
+def test_a_late_page_script_does_not_hold_the_page_again(demo_page):
+    page = demo_page
+    held = []
+    page.route("**/static/app.js", lambda route: held.append(route))
+    page.goto(page.base + "/review", wait_until="commit")
+    page.wait_for_timeout(2000)  # awake without its script
+    assert held
+    held[0].continue_()
+    page.wait_for_function("document.body.classList.contains('focus')")  # the script ran
+    page.wait_for_timeout(100)
+    assert page.locator(".ask-card:visible .choice").first.evaluate("b => !b.disabled && getComputedStyle(b).opacity === '1'")
 
 
 def test_the_date_question_does_not_contradict_itself(demo_page):
@@ -602,4 +649,4 @@ def test_the_date_question_does_not_contradict_itself(demo_page):
     fold = page.locator(".ask-card:visible .why-here").inner_text()
     assert "does not have" not in fold and "says it is sure" in fold
     page.goto(f"{page.base}/imports/{page.iid}")
-    assert page.locator(".bar").inner_text().endswith("Import from ChatGPT")  # one count on screen: the card's "3 left"
+    assert page.locator(".bar").inner_text().endswith("ChatGPT’s import")  # one count on screen: the card's "3 left"
