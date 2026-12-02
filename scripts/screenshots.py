@@ -87,6 +87,16 @@ with sync_playwright() as p:
                 problems.append(f"{name} {label}: {wide}px too wide")
             if name in ("01-projects", "02-project", "06-import-result", "10-proposal", "12-tweak") and label != "960":
                 page.screenshot(path=out / f"{name}-{label}.png", full_page=True)
+    for f in imp.queue():  # the end of Review: what looks fine, and the page's one filled button
+        if not f["fine"]:
+            imp.resolve(f["id"], "keep_notebook" if f["rival"] or f["same_slot"] or f["classification"] == "conflict" else "reject", shown=f["shown"]) \
+                if not f["rival"] else imp.pick(f["id"], "this", shown=f["shown"])
+    for theme in ("light", "dark"):
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme=theme)
+        page = ctx.new_page()
+        page.goto(main + "/review")
+        page.screenshot(path=out / f"07-review-end-{theme}.png", full_page=True)
+        ctx.close()
     browser.close()
 print(f"{len(list(out.glob('*.png')))} screenshots in {out}")
 print("problems:", problems or "none")

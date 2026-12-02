@@ -13,7 +13,7 @@
 {% if n.fine or pending or n.needs %}
 <section class="end" {% if n.fine %}id="fine"{% endif %} {% if n.needs %}data-after{% endif %}>
   {% if n.needs %}<h2 class="ask" data-end-title hidden>That&rsquo;s all for now.</h2><p class="subject"><span data-later-note hidden></span> <button type="button" class="link" data-again hidden>Go back to them</button></p>
-  {% elif n.fine %}<h2 class="ask">That&rsquo;s everything that needed you.</h2>{% endif %}
+  {% elif n.fine %}<h2 class="ask">{{ 'That&rsquo;s every question.'|safe if pending else 'That&rsquo;s everything that needed you.'|safe }}</h2>{% endif %}
   {% if n.fine %}
   <div class="endcard"><span>{{ n.fine }} {{ 'more ' if n.needs }}look{{ 's' if n.fine == 1 }} fine: {{ parts.kinds_of(n.all) }}.</span>
     <form method="post" action="/review/accept-ready" data-keep-scroll><input type="hidden" name="facts" value="{{ n.ids|join(' ') }}"><button class="primary" data-enter>{{ 'Add it' if n.fine == 1 else 'Add them' }}</button></form></div>

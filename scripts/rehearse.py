@@ -38,27 +38,59 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
 
+    lap, times = time.time(), {}
+
+    def done(step):
+        global lap
+        times[step], lap = time.time() - lap, time.time()
+
     page.goto(url)
     page.screenshot(path=OUT / "1-projects.png")
     page.get_by_role("link", name="CS 598 Final Project").click()
+    expect(page.locator(".status-line .who")).to_have_text("Claude")  # one quiet word says who wrote it
     page.screenshot(path=OUT / "1-project.png")
+    done("1 the problem")
 
     page.get_by_role("link", name="Import", exact=True).click()
+    page.get_by_role("button", name="I already have its reply").click()
     page.get_by_label("The AI's answer").fill((ROOT / "demo" / "imports" / "chatgpt_export.json").read_text())
     page.get_by_role("button", name="Check it").click()
-    expect(page.get_by_role("heading", name="6 items from")).to_be_visible()
-    assert page.locator("#needs .n").inner_text() == "3" and page.locator("#fine .n").inner_text() == "3"
+    expect(page.get_by_text("6 items from ChatGPT")).to_be_visible()
+    expect(page.get_by_role("heading", name="Which date is right?")).to_be_visible()
+    expect(page.locator(".ask-card:visible .of")).to_have_text("1 of 3")
     page.screenshot(path=OUT / "2-import.png", full_page=True)
-    page.get_by_role("button", name="Keep Dec 3").click()
+    page.locator(".choice:visible", has_text="What your notebook says").click()
     expect(page.get_by_text("Kept Dec 3, 2:00 PM.")).to_be_visible()
-    page.locator(".fact", has_text="user study").get_by_role("button", name="Skip").click()
+    expect(page.get_by_text("ChatGPT guessed this.")).to_be_visible()
+    page.get_by_role("button", name="No, leave it out").click()
     expect(page.get_by_text("Skipped.", exact=True)).to_be_visible()
-    page.get_by_role("button", name="Add all 3").click()
+    expect(page.get_by_role("heading", name="Which wording should stay?")).to_be_visible()
+    page.locator(".choice:visible", has_text="What your notebook says").click()
+    expect(page.get_by_text("That’s everything that needed you.")).to_be_visible()
+    expect(page.get_by_text("3 look fine:")).to_be_visible()
+    page.get_by_role("button", name="Add them").click()
     expect(page.get_by_text("Added 3.")).to_be_visible()
     page.screenshot(path=OUT / "2-import-done.png", full_page=True)
+    done("2 bring in what ChatGPT knows")
 
+    nb.record_decision("cs-598-final-project", "Show the AGENTS.md baseline on a slide", "People will ask about it", source="user", via="claude-code")
+    page.goto(f"{url}/p/cs-598-final-project")  # what step 3 shows after Claude writes, without running Claude
+    page.locator(".tabs").get_by_role("link", name="Timeline").click()
+    row = page.locator(".entry", has_text="AGENTS.md baseline")
+    expect(row.locator(".dot")).to_be_visible()
+    expect(row.locator(".who")).to_have_text("Claude")
+    row.get_by_role("link").last.click()
+    expect(page.get_by_text("your words, through Claude Code")).to_be_visible()
+    done("3 Claude picks it up (browser part)")
+
+    nb.add_entry("cs-598-final-project", "status", "Baseline slide goes in next", source="codex", via="codex-mcp-client")
     page.goto(f"{url}/p/cs-598-final-project")
-    page.get_by_role("button", name="Draft a workflow from this project").click()
+    expect(page.locator(".status-line")).to_contain_text("Baseline slide goes in next")
+    expect(page.locator(".status-line .who")).to_have_text("Codex")
+    done("4 Codex continues (browser part)")
+
+    page.get_by_text("Change", exact=True).click()
+    page.get_by_role("button", name="Draft one from this project").click()
     expect(page.get_by_text("No AI gets it until you keep it")).to_be_visible()
     expect(page.get_by_text("From your timeline").first).to_be_visible()
     page.screenshot(path=OUT / "5-proposal.png", full_page=True)
@@ -69,13 +101,15 @@ with sync_playwright() as p:
     page.get_by_label("Done when").last.fill("Two timed runs under the limit")
     page.get_by_role("button", name="Save and turn on").click()
     expect(page.get_by_text("How we ship a class project is on.")).to_be_visible()
+    expect(page.locator(".change summary")).to_contain_text("How we ship a class project")
     page.screenshot(path=OUT / "5-tweaked.png", full_page=True)
-    page.goto(f"{url}/p/cs-598-final-project")
-    expect(page.locator(".wf", has_text="How we ship a class project")).to_be_visible()
     page.goto(f"{url}/p/cs-598-final-project/brief")
     expect(page.locator("#brief")).to_contain_text("Rehearse it out loud")
     page.screenshot(path=OUT / "5-ai-sees.png", full_page=True)
+    done("5 the workflow you used")
     browser.close()
 on = [c["name"] for c in Workflows(nb).active_for("cs-598-final-project")]
 assert not errors, errors
 print(f"rehearsal passed in {time.time() - start:.1f}s; workflows on: {on}; screenshots in demo/fallback")
+for step, secs in times.items():
+    print(f"  step {step}: {secs:.1f}s of clicks")

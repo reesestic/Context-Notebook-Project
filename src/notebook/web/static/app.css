@@ -60,6 +60,7 @@ main { max-width: 760px; margin: 0 auto; padding: 44px 28px 72px; }
 main.wide { max-width: 1060px; }
 .foot { max-width: 760px; margin: 0 auto; padding: 0 28px 36px; display: flex; gap: 18px; font-size: 13px; color: var(--faint); }
 .foot .theme { font-size: 13px; color: var(--faint); }
+body:has(main.wide) .foot { max-width: 1060px; }
 
 /* titles */
 .head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -304,6 +305,7 @@ form.fields > .panel + .panel { margin-top: 0; }
 .dr.same { color: var(--muted); }
 
 /* connect, entry */
+.connect { margin-top: 32px; }
 .connect .sec { margin-bottom: 30px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-bottom: 28px; }
 .hist { padding: 10px 0; }
