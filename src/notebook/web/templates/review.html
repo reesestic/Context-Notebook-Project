@@ -17,7 +17,7 @@
   {% if n.fine %}
   {% set where = groups|selectattr('fine')|map(attribute='name')|list %}
   <div class="endcard"><span>{{ n.fine }} {{ 'more ' if n.needs }}look{{ 's' if n.fine == 1 }} fine{% if name_it and where|length > 1 %} in {{ where[:-1]|join(', ') }} and {{ where[-1] }}{% endif %}: {{ parts.kinds_of(n.all) }}.</span>
-    <form method="post" action="/review/accept-ready" data-keep-scroll><input type="hidden" name="facts" value="{{ n.ids|join(' ') }}"><button class="primary" data-enter>{{ 'Add it' if n.fine == 1 else 'Add them' }}</button></form></div>
+    <form method="post" action="/review/accept-ready" data-keep-scroll><input type="hidden" name="facts" value="{{ n.ids|join(' ') }}"><button class="primary">{{ 'Add it' if n.fine == 1 else 'Add them' }}</button></form></div>
   <details class="see" id="see"><summary>See {{ 'it' if n.fine == 1 else 'them' }} first</summary>
   {% set several = groups|selectattr('fine')|list|length > 1 %}
   {% for g in groups if g.fine %}{% if name_it %}<form class="gname" method="post" action="/review/accept-ready" data-keep-scroll><h3>{{ g.name }}</h3><input type="hidden" name="facts" value="{{ g.fine|map(attribute='id')|join(' ') }}">{% if several %}<button class="link">Add {{ 'it' if g.fine|length == 1 else 'these ' ~ g.fine|length }}</button>{% endif %}</form>{% endif %}

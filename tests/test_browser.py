@@ -266,7 +266,7 @@ def test_no_page_is_wider_than_the_window(page, width):
 
 # ---- the quiet UI (data/ui-redesign-brief.md): one thing matters per screen ----
 
-SETTLE = 600  # a person takes longer than this to read a new question; keys and clicks before it do nothing
+SETTLE = 1000  # Review's buttons and keys wake 0.8 s after a question appears; a person reading takes longer
 
 QUIET = """() => {
   const probe = document.createElement("i");
@@ -360,8 +360,9 @@ def test_review_asks_one_question_at_a_time(demo_page):
     assert cards.count() == 3 and page.locator(".ask-card:visible").count() == 1
     sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("3 left")
     page.wait_for_timeout(SETTLE)
-    page.keyboard.press("l")  # later
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("2 left")
+    page.keyboard.press("l")  # later: nothing was decided, so still 3 left
+    sync_api.expect(page.get_by_role("heading", name="Add this to your notebook?")).to_be_visible()
+    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("3 left")
     for _ in range(2):
         page.wait_for_timeout(SETTLE)
         page.get_by_role("button", name="Decide later").locator("visible=true").click()
@@ -369,7 +370,7 @@ def test_review_asks_one_question_at_a_time(demo_page):
     sync_api.expect(page.get_by_text("3 left for later.")).to_be_visible()
     assert page.locator(".ask-card:visible").count() == 0
     page.get_by_role("button", name="Go back to them").click()
-    sync_api.expect(page.locator(".ask-card:visible .of")).to_have_text("3 left")
+    sync_api.expect(page.get_by_role("heading", name="Which date is right?")).to_be_visible()
     before = {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")}
     page.wait_for_timeout(SETTLE)
     page.keyboard.press("1")  # keep what the notebook says
@@ -382,7 +383,7 @@ def test_review_asks_one_question_at_a_time(demo_page):
     sync_api.expect(page.get_by_text("That’s everything that needed you.")).to_be_visible()
     assert {e["entry_id"]: (e["text"], e["date"]) for e in nb.entries("cs-598-final-project")} == before
     page.wait_for_timeout(SETTLE)
-    page.keyboard.press("Enter")  # add what looks fine
+    page.get_by_role("button", name="Add them").click()
     page.get_by_text("Nothing to review").wait_for()
     assert len(nb.entries("cs-598-final-project")) == len(before) + 3
 
@@ -439,24 +440,60 @@ def test_nothing_is_decided_before_it_is_seen(demo_page):
     assert decided() == before
 
 
-def test_enter_adds_what_looks_fine_only_from_the_end(demo_page):
+def test_a_stray_enter_adds_nothing(demo_page):
     from notebook.imports import Imports
 
     page, nb = demo_page, demo_page.nb
     imp = Imports(nb)
     page.goto(page.base + "/review")
     page.wait_for_timeout(SETTLE)
-    page.keyboard.press("Enter")  # on a question, Enter adds nothing
+    page.keyboard.press("Enter")  # on a question
+    for key in ("1", "1", "1"):  # then answer all three; the end title takes focus
+        page.wait_for_timeout(SETTLE)
+        page.keyboard.press(key)
+    sync_api.expect(page.get_by_text("That’s everything that needed you.")).to_be_visible()
+    for _ in range(3):
+        page.wait_for_timeout(SETTLE)
+        page.keyboard.press("Enter")
     page.wait_for_timeout(SETTLE)
-    assert not any(f["action"] for f in imp.facts(page.iid))
+    assert not any(f["action"] and f["action"]["action"] == "accept" for f in imp.facts(page.iid))
+
+
+def twice(page, target, gap=400):
+    """Two clicks on one spot, the second after the page has reloaded under the pointer."""
+    box = target.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.click(x, y)
+    page.wait_for_timeout(gap)
+    page.mouse.click(x, y)
+
+
+def test_a_double_click_in_a_list_or_menu_acts_once(demo_page):
+    from notebook.imports import Imports
+
+    page, nb = demo_page, demo_page.nb
+    imp = Imports(nb)
     for f in imp.facts(page.iid):
         if f["open"] and not f["fine"]:
             imp.resolve(f["id"], "keep_notebook" if f["classification"] == "conflict" else "reject", shown=f["shown"])
-    page.goto(page.base + "/review")  # arriving from elsewhere: nothing is focused, so Enter adds nothing
+    skipped = lambda: sum(1 for f in imp.facts(page.iid) if f["action"] and f["action"]["action"] == "reject")  # noqa: E731
+    before = skipped()
+    page.goto(page.base + "/review")
+    page.get_by_text("See them first").click()
     page.wait_for_timeout(SETTLE)
-    page.keyboard.press("Enter")
+    twice(page, page.locator(".fineline").first.get_by_role("button", name="Skip"))  # the next row slides up under the pointer
+    page.wait_for_timeout(SETTLE * 2)
+    assert skipped() == before + 1
+    sync_api.expect(page.locator("#see")).to_have_attribute("open", "")
+    page.goto(page.base + "/p/cs-598-final-project")
+    page.get_by_text("Change", exact=True).click()
     page.wait_for_timeout(SETTLE)
-    assert not any(f["action"] and f["action"]["action"] == "accept" for f in imp.facts(page.iid))
+    on = lambda: [c["workflow_id"] for c in Workflows(nb).active_for("cs-598-final-project")]  # noqa: E731
+    before = on()
+    twice(page, page.get_by_role("switch", name="Turn on Context habits for long work"))
+    page.wait_for_timeout(SETTLE * 2)
+    assert sorted(on()) == sorted(before + ["context-habits"])  # turned on once, not on and off again
+    sync_api.expect(page.locator("#change")).to_have_attribute("open", "")
 
 
 def test_a_link_to_the_drafts_shows_the_drafts(demo_page):

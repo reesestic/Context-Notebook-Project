@@ -103,14 +103,14 @@
   'Another summary': 'Which summary should stay?', 'Nearly the same': 'Which wording should stay?'}.get(f|versus, 'Which one is right?') }}{% endmacro %}
 
 {# the line above the question: who it is from, where, what kind, and how far along #}
-{% macro from(f, ai, i, total, where, also='') %}<p class="from"><span>From {{ ai if not also or also == ai else also ~ ' and ' ~ ai }}{% if where %} · {{ where }}{% endif %} · {{ KIND_LABEL[f.as_kind] }}</span><span class="of">{{ total - i + 1 }} left</span></p>{% endmacro %}
+{% macro from(f, ai, i, total, where, also='') %}<p class="from"><span>From {{ ai if not also or also == ai else also ~ ' and ' ~ ai }}{% if where %} · {{ where }}{% endif %} · {{ KIND_LABEL[f.as_kind] }}</span><span class="of">{{ total }} left</span><button type="button" class="link" data-later aria-keyshortcuts="L" hidden>Decide later</button></p>{% endmacro %}
 
 {# one plain choice, with its key #}
 {% macro choice(n, action, value, note, why='') %}<button class="choice" name="action" value="{{ action }}" data-key="{{ n }}" aria-keyshortcuts="{{ n }}"><kbd class="key" aria-hidden="true">{{ n }}</kbd><span class="c"><b>{{ value }}</b>{% if why %}<span class="cwhy">{{ why }}</span>{% endif %}<small>{{ note }}</small></span></button>{% endmacro %}
 
 {% macro why_here(f, ai, other='') %}<details class="why-here"><summary>Why is this here?</summary><p>{% if f.matched or f.rival or f.near %}{{ f|why_held }} {% endif %}{{ f|source_line(ai) }}{% if f.flags and f|warnings(ai) %} {{ f|warnings(ai)|join(' ') }}{% endif %}</p>{% if f.rival and (f.rival.flags or f.rival.import_id != f.import_id) %}<p>{{ f.rival|source_line(other) }}{% if f.rival.flags and f.rival|warnings(other) %} {{ f.rival|warnings(other)|join(' ') }}{% endif %}</p>{% endif %}</details>{% endmacro %}
 
-{% macro later(f, ai, other='') %}<div class="later"><button type="button" class="link" data-later aria-keyshortcuts="L" hidden>Decide later</button>{% if f.rival %}<form method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}"><button class="link" name="action" value="pick_neither">Skip both</button></form>{% endif %}{{ why_here(f, ai, other) }}</div>{% endmacro %}
+{% macro later(f, ai, other='') %}<div class="later">{% if f.rival %}<form method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}"><button class="link" name="action" value="pick_neither">Skip both</button></form>{% endif %}{{ why_here(f, ai, other) }}</div>{% endmacro %}
 
 {# two values side by side: picking one is the only choice #}
 {% macro pair(f, i, total, where) %}

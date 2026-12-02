@@ -45,7 +45,7 @@ with sync_playwright() as p:
         times[step], lap = time.time() - lap, time.time()
 
     def settle():
-        page.wait_for_timeout(600)  # Review ignores keys and clicks for half a second after a question appears
+        page.wait_for_timeout(1000)  # Review's buttons and keys wake 0.8 s after a question appears
 
     # 1. The problem
     page.goto(url)
@@ -100,11 +100,12 @@ with sync_playwright() as p:
     page.get_by_role("link", name="← CS 598 Final Project").click()
     expect(page.locator(".status-line")).to_contain_text("Baseline slide goes in next")
     expect(page.locator(".status-line .who")).to_have_text("Codex")
+    page.screenshot(path=OUT / "4-project-after.png", full_page=True)
     done("4 Codex continues (browser part)")
 
     # 5. The workflow you used
     page.get_by_text("Change", exact=True).click()
-    page.get_by_role("button", name="Draft one from this project").click()
+    page.get_by_role("button", name="Draft one from this project's history").click()
     expect(page.get_by_text("No AI gets it until you keep it")).to_be_visible()
     expect(page.get_by_text("From your timeline").first).to_be_visible()
     page.screenshot(path=OUT / "5-proposal.png", full_page=True)

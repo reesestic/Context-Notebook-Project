@@ -23,6 +23,6 @@
 </div></header>
 <main class="{% block width %}{% endblock %}">{% block main %}{% endblock %}</main>
 <footer class="foot"><button class="theme link" type="button" aria-label="Switch between light and dark">Light or dark</button>{% if is_demo %}<span>Demo data</span>{% endif %}</footer>
-{% if toast.text %}<div class="toast {{ toast.kind }}" role="status" id="toast"><span>{{ toast.text }}</span>{% if toast.undo %}<form method="post" action="/e/{{ toast.undo }}/edit"><input type="hidden" name="state" value="{{ toast.state }}"><input type="hidden" name="shown" value="{{ toast.shown }}"><input type="hidden" name="undoing" value="1"><button class="sm">Undo</button></form>{% endif %}{% if toast.link %}<a class="btn sm" href="{{ toast.link }}">Add it anyway</a>{% endif %}<button type="button" class="x" aria-label="Close">&times;</button></div>{% endif %}
+{% if toast.text %}<div class="toast {{ toast.kind }}" role="status" id="toast"><span>{{ toast.text }}</span>{% if toast.undo %}<form method="post" action="/e/{{ toast.undo }}/edit"><input type="hidden" name="state" value="{{ toast.state }}"><input type="hidden" name="shown" value="{{ toast.shown }}"><input type="hidden" name="undoing" value="1"><button class="sm">Undo</button></form>{% endif %}{% if toast.link %}<a class="toastlink" href="{{ toast.link }}">Add it anyway</a>{% endif %}<button type="button" class="x" aria-label="Close">&times;</button></div>{% endif %}
 </body>
 </html>

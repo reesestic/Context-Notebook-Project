@@ -24,7 +24,7 @@
   <section class="sec" id="workflows"><h2>How every AI works on this</h2>
   <details class="change" id="change"><summary>{% if active %}<span>{{ active|map(attribute='name')|join(' and ') }}<span class="faint"> · {{ n_of(active|sum(attribute='steps', start=[])|length, 'step') }}</span></span>{% else %}<span class="muted">No workflow is on.</span>{% endif %} <span class="link">Change</span></summary>
   <div class="flows">
-    {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="drafter"><button class="sm">Draft one from this project</button></form>{% endif %}
+    {% if can_draft %}<form method="post" action="/p/{{ p.id }}/propose" class="drafter"><button class="link">Draft one from this project's history</button></form>{% endif %}
     {% set on = active|map(attribute='workflow_id')|list %}{% for c in (active + inactive)|sort(attribute='name') %}{% call parts.switch(p, c, c.workflow_id in on) %}<a href="/w/{{ c.workflow_id }}" title="{{ c.purpose }}">{{ c.name }}</a> <span class="meta">{{ n_of(c.steps|length, 'step') }}</span>{% endcall %}{% endfor %}
     {% if not active and not inactive %}<p class="muted"><a href="/workflows">Get some</a></p>{% endif %}
   </div></details>

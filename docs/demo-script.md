@@ -43,9 +43,9 @@ The last one puts you in an empty folder, so neither AI can read our repo. Every
 3. **Which date is right?** The notebook says Dec 3, ChatGPT says Dec 4. Click **Dec 3, 2:00 PM** (or press **1**).
 4. **Add this to your notebook?** The user study: point at "ChatGPT guessed this." "We never ran that study." Click **No, leave it out** (or press **1**).
 5. **Which wording should stay?** Click the first choice, **What your notebook says** (or press **1**).
-6. "That's everything that needed you. 3 look fine." Click **Add them** (or press **Enter**).
+6. "That's everything that needed you. 3 look fine." Click **Add them**.
 
-Keys on Review: **1** and **2** choose, **L** leaves a question for later. Keys and clicks do nothing for half a second after a question appears, so a double press cannot answer the next one. **Why is this here?** under each question shows the source and confidence.
+Keys on Review: **1** and **2** choose, **L** leaves a question for later (**Decide later** is also at the top right of each question). After each answer the next question's buttons stay faded for under a second, so a double click or double press cannot answer it unseen. **Why is this here?** under each question shows the source and confidence.
 
 Fallback: `demo/fallback/2-import.png`.
 
@@ -73,10 +73,10 @@ Fallback: `demo/fallback/4-codex.txt`.
 
 ## 5. The workflow you used (50 s)
 
-1. On the Overview, under **How every AI works on this**, click **Change**, then **Draft one from this project** (the first thing under it).
+1. On the Overview, under **How every AI works on this**, click **Change**, then **Draft one from this project's history** (the first thing under it).
 2. Point at a "From your timeline" line. "Every step points at what we actually did."
 3. Click **Edit**. Scroll down to **Add a step**: "Rehearse it out loud". Click **Save and turn on**.
-4. You land on the project page. The message at the bottom says it is on and that One feature per session is also on, and the workflow line names both. "Next session, Claude and Codex both get these steps." Optional: **Change**, then switch the other one off.
+4. You land on the project page. Point at the message at the bottom right away (it goes after 6 seconds; hovering keeps it): it says the new one is on and that One feature per session is also on. The workflow line names both. "Next session, Claude and Codex both get these steps." Optional: **Change**, then switch the other one off.
 
 Fallback: `demo/fallback/5-proposal.png`.
 
