@@ -1,0 +1,35 @@
+set: heldout2, 48 facts, commit 59e210b
+
+| gold \ got | new | duplicate | conflict | total |
+|---|---|---|---|---|
+| new | 18 | 0 | 2 | 20 |
+| duplicate | 7 | 4 | 3 | 14 |
+| conflict | 2 | 2 | 10 | 14 |
+
+correct label: 32/48
+conflicts caught: 10/14
+conflicts that 'add all' would merge silently (new and clean): 0/14
+conflicts hidden as duplicates: 2/14
+false conflicts: 5
+invented (all): 9. sent to one-by-one review: 9, by a strong flag: 4, 'add all' would merge: 0, hidden as duplicate: 0
+invented (hard): 5. sent to one-by-one review: 5, by a strong flag: 0, 'add all' would merge: 0, hidden as duplicate: 0
+invented (easy): 4. sent to one-by-one review: 4, by a strong flag: 4, 'add all' would merge: 0, hidden as duplicate: 0
+true new facts: 12. held for one-by-one review: 5 (strong flag 2)
+
+mistakes:
+- export_chatgpt.json#3 gold duplicate, got new: The committee expects to receive a complete draft of user's thesis by the ninth of April next year. | matched: None | close to an entry, but not clearly the same or different
+- export_chatgpt.json#7 gold duplicate, got new: User pins the transplanted shoots down with staples. Burlap mats were ruled out after they came loos | matched: None | close to an entry, but not clearly the same or different
+- export_chatgpt.json#9 gold conflict, got duplicate: Bea Santoro, user's undergraduate assistant, counts shoots on Mondays and Wednesdays. | matched: Bea Santoro is the undergraduate assistant who counts shoots on Tuesda | same person, same role
+- export_chatgpt.json#12 gold duplicate, got new: User has $8,400 in research funding from the Harbor Stewards grant. | matched: None | close to an entry, but not clearly the same or different
+- export_chatgpt.json#13 gold duplicate, got new: Counting at low tide ran about double the time user expected, so user now reserves the boat all day. | matched: None | close to an entry, but not clearly the same or different
+- export_claude.json#0 gold duplicate, got new: Maren wants to find out whether planting clams alongside the eelgrass improves shoot survival by 15  | matched: None | close to an entry, but not clearly the same or different
+- export_claude.json#2 gold duplicate, got conflict: The field sites are Fenwick Flats, Mill Cove and Otter Point, picked so that the study spans a range | matched: Use three field sites: Mill Cove, Otter Point and Fenwick Flats. | nearly the same decision, with a different choice
+- export_claude.json#6 gold duplicate, got conflict: Planting is complete. The last of the three sites was finished on the 2nd of October. | matched: Chapter 2 (methods) is drafted; Dr. Lindqvist has not commented yet. | the notebook already has a different status
+- export_claude.json#7 gold conflict, got duplicate: Survival will be analyzed with a mixed effects model in which site is treated as a fixed effect. | matched: Analyze survival with a mixed effects model, with site as a random eff | same key 'stats method' and same value
+- export_claude.json#8 gold new, got conflict: The spring 2026 pilot lost 38 percent of its shoots in the first six weeks. | matched: Chapter 2 (methods) is drafted; Dr. Lindqvist has not commented yet. | the notebook already has a different status
+- export_claude.json#10 gold conflict, got new: The state collection permit expires on March 31, 2027. | matched: None | nothing in the notebook matches
+- export_claude.json#14 gold duplicate, got new: Still undecided: whether to exclude the two Otter Point plots that were damaged by crab pots. | matched: None | close to an entry, but not clearly the same or different
+- export_gemini.json#3 gold conflict, got new: Committee meeting: moved to December 18, 2026, to be held by video call. | matched: None | a different date, close to something you have
+- export_gemini.json#4 gold duplicate, got conflict: Methods chapter: first draft complete, advisor feedback still pending. | matched: Chapter 2 (methods) is drafted; Dr. Lindqvist has not commented yet. | the notebook already has a different status
+- export_gemini.json#12 gold new, got conflict: Bea Santoro: graduates in June 2027 and starts a job at the aquarium afterward. | matched: Bea Santoro is the undergraduate assistant who counts shoots on Tuesda | same person, described differently
+- export_gemini.json#15 gold duplicate, got new: Winter staffing: a substitute is still needed for dives in January during Jonah's leave. | matched: None | close to an entry, but not clearly the same or different

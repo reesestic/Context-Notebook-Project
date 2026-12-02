@@ -53,8 +53,11 @@ def test_already_known_can_be_overruled(web, nb, project):
     imp = Imports(nb)
     iid = imp.run(export(fact("note", "The survey had forty responses")))["import_id"]
     page = web.get(f"/imports/{iid}").text
-    assert "Not the same, keep both" in page  # identical, so folded, but it can be opened and overruled
-    web.post(f"/review/{iid}-0", data={"action": "keep_both"})
+    assert "1 already in your notebook" in page and "The survey had forty responses" in page  # folded, but it can be read
+    shown = imp.fact(f"{iid}-0")["shown"]
+    web.post(f"/review/{iid}-0", data={"action": "accept", "shown": shown})  # plain Add cannot make a second copy
+    assert len(nb.entries(project, kind="note")) == 1
+    web.post(f"/review/{iid}-0", data={"action": "keep_both", "shown": shown})
     assert len(nb.entries(project, kind="note")) == 2
 
 
@@ -123,7 +126,7 @@ def test_keep_both_never_replaces_the_status(nb, project):
     nb.add_entry(project, "status", "All good")
     imp = Imports(nb)
     iid = imp.run(export(fact("status", "Project was cancelled last week")))["import_id"]
-    with pytest.raises(NotebookError, match="one status"):
+    with pytest.raises(NotebookError, match="pick one|one status"):
         imp.resolve(f"{iid}-0", "keep_both")
     assert nb.entries(project, kind="status")[0]["text"] == "All good"
 
@@ -141,7 +144,7 @@ def test_use_import_does_not_keep_the_old_reason_or_done_state(nb, project):
 
 def test_clearing_why_in_the_form_clears_it(web, nb, project):
     e = nb.record_decision(project, "Use X", "old reason")
-    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Use X", "why": "", "date": e["date"], "state": "active"})
+    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Use X", "why": "", "date": e["date"], "state": "active", "shown": "1"})
     assert nb.entry(e["entry_id"])["why"] is None
 
 
@@ -213,7 +216,7 @@ def test_tweak_keeps_the_evidence(web, nb, project):
     for t in ("Read the handout", "Wrote the plan", "Built it", "Tested it", "Fixed a bug"):
         nb.add_entry(project, "event", t)
     p = propose.save_proposal(nb, project, source="user", via="app")
-    form = {"from_version": "1", "name": "Mine", "purpose": "p", "when_to_use": "w", "tags": "",
+    form = {"from_version": "1", "latest": "1", "name": "Mine", "purpose": "p", "when_to_use": "w", "tags": "",
             "step_do": [s["do"] for s in p["steps"]] + ["New step"], "step_done": [s["done_when"] for s in p["steps"]] + [""],
             "step_ev": [" ".join(s["evidence"]) for s in p["steps"]] + [""], "step_from": ["team"] * len(p["steps"]) + [""]}
     web.post(f"/w/{p['workflow_id']}/tweak", data=form)
@@ -366,7 +369,7 @@ def test_timeline_says_when_it_is_cut(web, nb, project):
     nb.mirror_enabled = False
     for i in range(410):
         nb.add_entry(project, "note", f"n{i}")
-    assert "The latest 400 changes" in web.get(f"/p/{project}/timeline").text
+    assert "The latest 400." in web.get(f"/p/{project}/timeline").text
 
 
 def test_near_misses_are_shown_side_by_side_not_folded(web, nb, project):
@@ -380,4 +383,4 @@ def test_near_misses_are_shown_side_by_side_not_folded(web, nb, project):
     page = web.get(f"/imports/{iid}").text
     for f in imp.facts(iid):
         if f["classification"] == "duplicate":
-            assert "may already be known" in page and f["text"] in page.split("already known, word for word")[0]
+            assert "Nearly the same" in page and f["text"] in page.split("already in your notebook")[0]

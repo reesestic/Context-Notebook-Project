@@ -27,6 +27,8 @@ KINDS = (
     "lesson",
 )
 # One live entry per project. Writing another one adds a version to it.
+KIND_WORDS = {k: k for k in KINDS} | {k + "s": k for k in KINDS} | {
+    "summaries": "summary", "statuses": "status", "people": "person", "due": "deadline", "decided": "decision"}
 SINGLETONS = ("summary", "status")
 SOURCES = ("user", "claude", "codex", "chatgpt", "gemini", "import", "other")
 STATES = ("active", "done", "retracted")
@@ -126,6 +128,18 @@ def clean_source(value: str) -> str:
     if source not in SOURCES:
         raise NotebookError(f"source '{value}' must be one of: {', '.join(SOURCES)}.")
     return source
+
+
+def written(versions: list[dict]) -> dict:
+    """The version that says who an entry's present words are by. Ticking it off does not make you its author, and
+    going back to earlier words is writing them again. When an AI had any part in the present text, reason or
+    date, it is the AI: your edit of its date does not turn its sentence into yours."""
+    at = len(versions) - 1
+    while at > 0 and versions[at - 1]["text"] == versions[at]["text"]:
+        at -= 1
+    changed = [v for n, v in enumerate(versions) if n == at or (n > at and any(v[k] != versions[n - 1][k] for k in ("why", "date")))]
+    by_ai = [v for v in changed if v["source"] != "user" or v["via"] not in ("app", "cli", "seed")]
+    return by_ai[-1] if by_ai else changed[0]
 
 
 class Notebook:
@@ -306,9 +320,11 @@ class Notebook:
         source: str = "user",
         via: str = "app",
         import_id: str | None = None,
+        shown: int | None = None,
+        by_ai: bool = False,
         **changes: Any,
     ) -> dict:
-        """Add a version. Fields not named in `changes` stay. why, date or key set to None are cleared."""
+        """Add a version. `shown` is the version the page showed: if there is a newer one, refuse. Fields not named in `changes` stay. why, date or key set to None are cleared."""
         source, via = clean_source(source), clean_via(via)
         editable = ("text", "why", "key", "date", "state")
         for name in changes:
@@ -321,6 +337,12 @@ class Notebook:
             if not row:
                 raise NotebookError(f"no entry '{entry_id}'.")
             current = dict(row)
+            if shown is not None and shown != current["version"]:
+                raise NotebookError("this changed after the page was loaded. Look at it again.")
+            if by_ai and current["state"] == "retracted" and current["via"] in ("app", "cli"):
+                raise NotebookError("the user removed this entry. They can put it back in the notebook app.")
+            if by_ai and current["state"] == "done" and current["via"] in ("app", "cli") and changes.get("state") == "active":
+                raise NotebookError("the user closed this entry. They can open it again in the notebook app.")
             merged = {k: current[k] for k in editable}
             merged.update({k: v for k, v in changes.items() if v is not None or k in ("why", "date", "key")})
             merged["text"] = clean_text(merged["text"], "text")
@@ -381,10 +403,9 @@ class Notebook:
             rows = [dict(r) for r in conn.execute(sql + " ORDER BY f.row_id", args)]
             edited = [r for r in rows if r["version"] > 1]
             for row in edited:  # ticking something off does not make you its author
-                wrote = conn.execute(
-                    "SELECT source, via FROM entries WHERE entry_id=? AND text=? AND COALESCE(date,'')=COALESCE(?,'') "
-                    "ORDER BY version LIMIT 1", (row["entry_id"], row["text"], row["date"])).fetchone()
-                row["author"], row["author_via"] = wrote["source"], wrote["via"]
+                versions = [dict(v) for v in conn.execute("SELECT * FROM entries WHERE entry_id=? ORDER BY version", (row["entry_id"],))]
+                wrote = written(versions)
+                row["author"], row["author_via"], row["written_at"] = wrote["source"], wrote["via"], wrote["created_at"]
         keep = {"active"} | ({"done"} if include_done else set())
         keep |= {"retracted"} if include_retracted else set()
         return [r for r in rows if r["state"] in keep]
@@ -402,17 +423,27 @@ class Notebook:
 
     def search(self, query: str | None, *, project: str | None = None, kind: str | None = None,
                limit: int = 20) -> list[dict]:
-        """Rank live entries by how many of the query words they contain. With only a kind, list them newest first."""
+        """Rank live entries by how many of the query words they contain. The name of a kind ('deadlines') and a
+        date ('Dec 3') count too. With only a kind argument, list that kind newest first."""
         query = clean_text(query, "query", required=kind is None, limit=200) or ""
         if kind is not None and kind not in KINDS:
             raise NotebookError(f"kind '{kind}' must be one of: {', '.join(KINDS)}.")
-        words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 1] or ([query.lower()] if query else [])
+        from .imports import dates_in, _strip_dates  # here, because imports needs this module
+
+        dates = dates_in(query)
+        plain = " ".join(_strip_dates(query).split()).lower() if dates else query.lower()
+        words = [w for w in re.findall(r"\w+", plain) if len(w) > 1] or ([plain] if plain else [])
+        kinds = {KIND_WORDS[w] for w in words if w in KIND_WORDS} if kind is None else set()
         project_ids = [self.resolve_project(project)] if project else [p["id"] for p in self._ids()]
         hits = []
         for project_id in project_ids:
             for entry in self.entries(project_id, kind=kind, include_done=True):
                 hay = " ".join(filter(None, (entry["text"], entry["why"], entry["key"]))).lower()
-                score = sum(w in hay for w in words) + (2 if query.lower() in hay else 0) if query else 1
+                score = sum(w in hay for w in words) + (2 if plain and plain in hay else 0) if query else 1
+                score += 2 * (entry["kind"] in kinds)
+                if dates:
+                    theirs = dates_in(f"{entry['date'] or ''} {entry['text']}")
+                    score += 3 * any(a[1:] == b[1:] and (None in (a[0], b[0]) or a[0] == b[0]) for a in dates for b in theirs)
                 if score:
                     hits.append({**entry, "score": score})
         hits.sort(key=lambda h: (h["score"], h["row_id"]), reverse=True)

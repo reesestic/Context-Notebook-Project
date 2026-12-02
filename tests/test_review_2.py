@@ -62,7 +62,7 @@ def test_use_import_keeps_a_date_the_import_left_out(nb, project):
 
 def test_a_deadline_cannot_lose_its_date(web, nb, project):
     e = nb.add_entry(project, "deadline", "Talk", date="2026-12-03")
-    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Talk", "date": "", "state": "active"})
+    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Talk", "date": "", "state": "active", "shown": "1"})
     assert nb.entry(e["entry_id"])["date"] == "2026-12-03"
 
 
@@ -79,7 +79,7 @@ def test_small_word_contradictions_are_never_folded_away(web, nb, project, a, b)
     iid = imp.run(export(fact("note", b)))["import_id"]
     f = imp.fact(f"{iid}-0")
     assert not f["exact"]
-    assert b in web.get(f"/imports/{iid}").text.split("already known, word for word")[0]
+    assert b in web.get(f"/imports/{iid}").text.split("already in your notebook")[0]
 
 
 # 4
@@ -139,22 +139,36 @@ def test_classification_follows_an_edit_to_the_notebook(nb, project):
     assert imp.fact(f"{iid}-0")["classification"] == "duplicate"
 
 
-def test_entry_changed_between_look_and_write_is_refused(nb, project, monkeypatch):
-    e = nb.add_entry(project, "deadline", "Final talk", date="2026-12-03", key="talk")
+def test_nothing_can_change_between_the_look_and_the_write(nb, project):
+    """The check and the choice hold one lock, so another writer waits its turn instead of slipping in between."""
+    import threading
+
+    e = nb.add_entry(project, "deadline", "Talk", date="2026-12-03", key="talk")
     imp = Imports(nb)
-    iid = imp.run(export(fact("deadline", "Final talk", date="2026-12-04", key="talk")))["import_id"]
-    real = imp.fact
+    iid = imp.run(export(fact("deadline", "Talk", date="2026-12-09", key="talk")))["import_id"]
+    real, order, threads = imp.fact, [], []
+
+    def other():
+        Notebook(nb.dir, mirror=False).edit_entry(e["entry_id"], date="2026-12-05")
+        order.append("other")
+
+    looks = []
 
     def slow(fact_id):
-        seen = real(fact_id)
-        monkeypatch.setattr(imp, "fact", real)
-        Notebook(nb.dir).edit_entry(e["entry_id"], date="2026-12-09")  # lands after the look, before the write
-        return seen
+        looks.append(fact_id)
+        if len(looks) == 2:  # the first look is before the lock, the second is under it
+            threads.append(threading.Thread(target=other))
+            threads[0].start()
+            time.sleep(0.5)
+        return real(fact_id)
 
-    monkeypatch.setattr(imp, "fact", slow)
-    with pytest.raises(NotebookError, match="changed while you were deciding"):
-        imp.resolve(f"{iid}-0", "use_import")
-    assert nb.entry(e["entry_id"])["date"] == "2026-12-09"
+    imp.fact = slow
+    shown = real(f"{iid}-0")["shown"]
+    imp.resolve(f"{iid}-0", "use_date", shown=shown)
+    order.append("resolve")
+    threads[0].join(10)
+    history = [(h["version"], h["date"]) for h in nb.entry_history(e["entry_id"])]
+    assert history == [(1, "2026-12-03"), (2, "2026-12-09"), (3, "2026-12-05")]
 
 
 def test_repeat_page_views_do_not_classify_again(nb, project, monkeypatch):
@@ -197,9 +211,9 @@ def test_near_misses_stay_on_review_after_the_last_waiting_fact(web, nb, project
     assert labels == ["duplicate", "new"]
     imp.resolve(f"{iid}-1", "reject")
     page = web.get("/review").text
-    assert "may already be known" in page and "Nothing is waiting" not in page
+    assert "Nearly the same" in page and "Nothing to review" not in page
     imp.resolve(f"{iid}-0", "keep_both")
-    assert "Nothing is waiting" in web.get("/review").text
+    assert "Nothing to review" in web.get("/review").text
 
 
 # 11

@@ -33,6 +33,8 @@ from .store import (SINGLETONS, Notebook, NotebookError, clean_date, clean_line,
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "export.v1.json"
 MAX_BYTES = 1_000_000
 ACTIONS = ("accept", "use_import", "use_date", "keep_notebook", "keep_both", "reject")
+DECIDED = {"accept": "added it", "use_import": "used the import", "use_date": "used its date", "keep_notebook": "kept yours",
+           "keep_both": "kept both", "reject": "skipped it"}
 
 STOP = set(
     "a an the and or of to in on at by for from with is are was were be been being as it its this that "
@@ -55,8 +57,9 @@ DATE_RES = [
      lambda m: (int(m[3]) if m[3] else None, MONTHS[m[1].lower()], int(m[2]))),
     (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?(?: of)? ({_M})\.?(?:,? (\d{{4}}))?\b", re.I),
      lambda m: (int(m[3]) if m[3] else None, MONTHS[m[2].lower()], int(m[1]))),
-    (re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b"),
-     lambda m: (int(m[3]) if m[3] else None, int(m[1]), int(m[2]))),
+    (re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), lambda m: (int(m[3]), int(m[1]), int(m[2]))),
+    (re.compile(r"(?:\b(?:on|by|due|before|until|after|from|through)\s+|^)(\d{1,2})/(\d{1,2})\b(?!/)(?!\s+of\b)", re.I),
+     lambda m: (None, int(m[1]), int(m[2]))),
 ]
 TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?", re.I)
 URL_RE = re.compile(r"https?://[^\s)>\]]+", re.I)
@@ -306,6 +309,7 @@ def _one_word_swap(a: Statement, b: Statement) -> bool:
     return bool(swaps) and all(x == y and x <= 2 for x, y in swaps) and sum(x for x, _ in swaps) <= shared / 2
 
 
+@functools.lru_cache(maxsize=300_000)
 def compare(fact: Statement, entry: Statement) -> tuple[str | None, float, str]:
     """(classification or None, strength, reason) for one fact against one entry."""
     same_kind = fact.kind == entry.kind
@@ -372,12 +376,14 @@ def evidence_flags(fact: dict, known: list[Statement], names: tuple[str, ...] = 
         flags.append("evidence has no detail")
     if fact["confidence"] == "low":
         flags.append("low confidence")
+    if fact["kind"] == "deadline" and not fact.get("date"):
+        flags.append("a deadline with no date")
     if not known:
         return flags  # an empty notebook has seen nothing, and a warning on every line warns about none of them
     s = statement(fact, names)
     known_numbers = set().union(*(k.numbers for k in known))
     known_urls = set().union(*(k.urls for k in known))
-    known_text = " ".join(k.text.lower() for k in known)
+    known_text = " ".join([*(k.text.lower() for k in known), *(n.lower() for n in names)])
     if s.numbers - known_numbers:
         flags.append("a number the notebook has not seen")
     if s.urls - known_urls:
@@ -397,8 +403,13 @@ def is_strong(flag: str) -> bool:
 
 
 def _features(s: Statement) -> set:
+    return set(_feature_list(s))
+
+
+@functools.lru_cache(maxsize=20000)
+def _feature_list(s: Statement) -> frozenset:
     out: set = set(s.words) | {("n", n) for n in s.numbers} | {("d", d[1:]) for d in s.dates}
-    return out | ({("k", s.key)} if s.key else set())
+    return frozenset(out | ({("k", s.key)} if s.key else set()) | {("u", u) for u in s.urls})
 
 
 NEARBY = 0.3
@@ -431,23 +442,125 @@ def nearest(target: Statement, known: list[Statement], entries: list[dict]) -> t
 CLOSE_DAYS = 7
 
 
-def _close_deadline(fact: dict, entries: list[dict]) -> dict | None:
-    """The open deadline nearest in time, if it is within a week and not the same day. Word matching
-    cannot tell that 'the talk' is 'Final presentation', but two dates a day apart deserve a look."""
-    when = fact.get("date")
-    if not when or fact["kind"] not in ("deadline", "event"):
+# One occasion in different words, words that say nothing about which occasion, and words that make it
+# a different one. Used only for two dated things whose days already meet.
+ALIASES = {_stem(w): group.split()[0] for group in (
+    "talk talks presentation present presenting demo pitch speech keynote",
+    "launch launches release releases ship ships publish share debut rollout premiere") for w in group.split()}
+GENERIC = {_stem(w) for w in (
+    "project final due date day deadline plan planned schedule scheduled submit submission class meet meeting user users team "
+    "first last new start end finish complete happen happens take place held monday tuesday wednesday thursday friday saturday sunday").split()}
+QUALIFIERS = {_stem(w) for w in (
+    "rehearse rehearsal practice dry prep prepare draft outline review feedback reminder register registration rsvp soft beta grand phase recap").split()}
+PLAIN_TIMES = {(0, 0), (12, 0), (17, 0), (23, 0), (23, 59)}  # when people write a time to mean 'that day'
+_NUMBERED = re.compile(r"\b([a-z]+)\s+#?(\d+)\b|\b(first|second|third|fourth|fifth)\s+([a-z]+)\b", re.I)
+
+
+def _days(fact: dict) -> list[Date]:
+    """The days from today on that a claim names: its date, or else every date in its words. With no year, the next one."""
+    if fact.get("date"):
+        found = [(int(fact["date"][:4]), int(fact["date"][5:7]), int(fact["date"][8:10]))]
+    else:
+        found = sorted(dates_in(fact["text"]), key=str)
+    out, now_ = [], Date.fromisoformat(today())
+    for year, month, day in found:
+        for y in ([year] if year else [now_.year, now_.year + 1]):
+            try:
+                d = Date(y, month, day)
+            except ValueError:
+                continue
+            if d >= now_:
+                out.append(d)
+                break
+    return out
+
+
+def _numbered(text: str) -> dict[str, str]:
+    """'Homework 3' -> {'homework': '3'}"""
+    return {_stem((m[1] or m[4]).lower()): (m[2] or m[3]).lower() for m in _NUMBERED.finditer(_strip_dates(text))
+            if (m[1] or m[4]).lower() not in MONTHS}
+
+
+def _subject(s: Statement, names: tuple[str, ...]) -> set[str]:
+    words = set(s.words) | set(s.key.split())
+    for name in names:
+        words -= words_in(name)
+    return {ALIASES.get(w, w) for w in words - GENERIC if not w.isdigit()}
+
+
+def _share(a: Statement, b: Statement, names: tuple[str, ...]) -> float:
+    """How much of the shorter one's subject the other one shares. 0 when something says they are two things:
+    different names or numbers, a rehearsal and the talk, or a word of its own on each side ('Math exam' and
+    'History exam' share a word, not a subject)."""
+    x, y = _subject(a, names), _subject(b, names)
+    if not x or not y or bool(x & QUALIFIERS) != bool(y & QUALIFIERS) or _separate_subjects(a, b):
+        return 0.0
+    if _other_word(a, b):
+        return 1.0
+    share = len(x & y) / min(len(x), len(y))
+    if x - y and y - x and (len(x & y) < 2 or share < 0.75):
+        return 0.0
+    return share
+
+
+def _other_word(a: Statement, b: Statement) -> bool:
+    """One says 'talk' where the other says 'presentation'. That is the same occasion in other words."""
+    mine, theirs = {w for w in a.words if w in ALIASES}, {w for w in b.words if w in ALIASES}
+    return bool({ALIASES[w] for w in mine} & {ALIASES[w] for w in theirs}) and not mine & theirs
+
+
+def _same_hour(a: Statement, b: Statement) -> bool:
+    return bool((a.times & b.times) - PLAIN_TIMES)
+
+
+def _dates_meet(a: Statement, b: Statement, gap: int, names: tuple[str, ...]) -> str:
+    """'same' when two dated things, `gap` days apart, are one occasion by subject or hour. Else ''."""
+    share = _share(a, b, names)
+    clear = not _separate_subjects(a, b) and bool(_subject(a, names) & QUALIFIERS) == bool(_subject(b, names) & QUALIFIERS)
+    hour = _same_hour(a, b) and clear
+    if gap == 0:
+        return "same" if share >= 0.5 or hour else ""
+    return "same" if gap <= CLOSE_DAYS and (share >= 0.5 or (hour and gap == 1)) else ""
+
+
+def _rival_date(fact: dict, target: Statement, entries: list[dict], names: tuple[str, ...]) -> tuple[str, str, dict] | None:
+    """(label, reason, entry) when a day a claim names is, or is close to, the day of something we have.
+
+    Word matching cannot tell that 'the talk' is 'Final presentation'. When the subject or the hour meets too, it
+    is one occasion and the user picks one. When only the day meets it may be another thing, so the claim is held
+    beside it and the user decides. Either way it is never one click away. Entries added from the same reply only
+    count when the subject meets: a list of things due on one day is a list."""
+    days = _days(fact)
+    if not days:
         return None
-    if fact["kind"] == "event" and when[:10] < today():  # something that already happened is not a rival date
-        return None
-    mine, best = Date.fromisoformat(when[:10]), None
-    dated = [(abs((Date.fromisoformat(e["date"][:10]) - mine).days), e) for e in entries
-             if e["kind"] == "deadline" and e.get("date") and e.get("state") == "active"]
-    if any(gap == 0 for gap, _ in dated):
-        return None  # that day is a deadline here too
-    for gap, e in dated:
-        if gap <= CLOSE_DAYS and (best is None or gap < best[0]):
-            best = (gap, e)
-    return best[1] if best else None
+    is_date = fact["kind"] in ("deadline", "event")
+    dated = [e for e in entries if e.get("date") and (e["kind"] == "deadline" or (e["kind"] == "event" and e["date"][:10] >= today()))]
+    best: tuple | None = None
+    for day in days:
+        for n, e in enumerate(dated):
+            gap = abs((Date.fromisoformat(e["date"][:10]) - day).days)
+            if e.get("state") != "active" and not (gap == 0 and e.get("state") == "done"):
+                continue
+            other, same_reply = statement(e, names), _sibling(fact, e)
+            if not is_date:  # words, not a date slot: held when it names another day for the same thing
+                if 0 < gap <= CLOSE_DAYS and _share(target, other, names) >= 0.5:
+                    found = (2, gap, n, "near", "another day for something you have", e)
+                else:
+                    continue
+            elif _dates_meet(target, other, gap, names):
+                if len(days) > 1 or same_reply:  # two days named, or two things from one list: there is no one date to pick
+                    found = (1, gap, n, "near", "another day for something you have", e)
+                else:
+                    found = (0, gap, n, "conflict", "same date, different words" if gap == 0 else "same occasion, but the date differs", e)
+            elif _share(target, other, names) >= 0.5:
+                found = (2, gap, n, "near", "another day for something you have", e)
+            elif gap <= CLOSE_DAYS and not same_reply:
+                found = (3, gap, n, "near", "the same day as something you have" if not gap else "a different date, close to something you have", e)
+            else:
+                continue
+            if best is None or found[:3] < best[:3]:
+                best = found
+    return best[3:] if best else None
 
 
 def _proper(text: str) -> set[str]:
@@ -456,44 +569,104 @@ def _proper(text: str) -> set[str]:
 
 
 def _separate_subjects(a: Statement, b: Statement) -> bool:
-    """'The Illinois application is due...' and 'The Michigan application is due...', from one list.
-    An AI that lists both is telling us about two things."""
+    """'The Illinois application is due...' and 'The Michigan application is due...', or Homework 3 and Homework 4.
+    Two names or two numbers for the same noun are two things."""
     x, y = _proper(a.text), _proper(b.text)
-    return bool(x - y and y - x)
+    if x - y and y - x:
+        return True
+    m, n = _numbered(a.text), _numbered(b.text)
+    return any(m[noun] != n[noun] for noun in m.keys() & n.keys())
+
+
+def _own_words(a: Statement, b: Statement, names: tuple[str, ...]) -> bool:
+    x, y = _subject(a, names), _subject(b, names)
+    return bool(x - y and y - x) and not _other_word(a, b) and (len(x & y) < 2 or len(x & y) / min(len(x), len(y)) < 0.75)
+
+
+def compare_within(a: Statement, b: Statement) -> tuple[str | None, float, str]:
+    """`compare`, for two claims from one reply. An AI that lists two of something means two things, so
+    a second status is not a conflict in itself, and neither are deadlines for differently named things."""
+    if a.kind == b.kind and a.kind in SINGLETONS:
+        a, b = (_statement("note", x.text, x.row.get("key"), x.row.get("date")) for x in (a, b))
+    label, strength, reason = compare(a, b)
+    if label == "conflict" and not (a.key and a.key == b.key) and _separate_subjects(a, b):
+        return None, 0.0, ""
+    return label, strength, reason
+
+
+def relation(a: dict, b: dict, names: tuple[str, ...]) -> tuple[str, str]:
+    """How two undecided claims stand to each other: 'conflict' (both cannot be true), 'same' (nearly the same
+    words), 'twice' (word for word), 'close' (dates that may be one occasion, or one thing as two kinds), or ''."""
+    x, y = statement(a, names), statement(b, names)
+    if _identical(a, b) or _identical(b, a):
+        return "twice", "said twice"
+    label, _, reason = (compare_within if a["import_id"] == b["import_id"] else compare)(x, y)
+    if label == "conflict" and {a["kind"], b["kind"]} <= {"deadline", "event"} and not (x.key and x.key == y.key) \
+            and (_separate_subjects(x, y) or _own_words(x, y, names)):
+        label = None
+    if label == "conflict":
+        return "conflict", reason
+    if label == "duplicate" and a["kind"] == b["kind"]:
+        return "same", reason
+    if label == "duplicate" and " ".join(a["text"].lower().split()).rstrip(".") == " ".join(b["text"].lower().split()).rstrip("."):
+        return "close", "the same words as another item here"
+    if {a["kind"], b["kind"]} & {"deadline", "event"}:
+        for d in _days(a):
+            for e in _days(b):
+                gap = abs((d - e).days)
+                both = {a["kind"], b["kind"]} <= {"deadline", "event"}
+                if (both and (_dates_meet(x, y, gap, names) or (gap and _share(x, y, names) >= 0.5))) or (not both and gap and _share(x, y, names) >= 0.5):
+                    return "close", "another item here gives a date for this"
+    return "", ""
 
 
 def classify(fact: dict, entries: list[dict], names: tuple[str, ...] = ()) -> dict:
     known = [statement(e, names) for e in entries]
     target = statement(fact, names)
-    best = None
+    best = apart = None
     for k, entry_row in zip(known, entries):
-        label, strength, reason = compare(target, k)
+        if _sibling(fact, entry_row):
+            label, strength, reason = compare_within(target, k)
+        else:
+            label, strength, reason = compare(target, k)
         if not label:
             continue
-        if label == "conflict" and fact.get("import_id") and entry_row.get("import_id") == fact["import_id"] \
-                and not (target.key and target.key == k.key) and target.kind not in SINGLETONS and _separate_subjects(target, k):
+        if (label == "conflict" or reason == "same subject and same date") and target.kind in ("deadline", "event") and k.kind in ("deadline", "event") \
+                and not (target.key and target.key == k.key) and (_separate_subjects(target, k) or _own_words(target, k, names)):
+            apart = apart or entry_row
+            continue
+        if label == "duplicate" and target.kind in ("deadline", "event") and len(target.dates) > 1 and k.dates \
+                and not all(_same_date({d}, k.dates) for d in target.dates):
+            apart = apart or entry_row  # 'moved from January 18 to January 25' is not a repeat of January 18
             continue
         # an exact restatement beats a looser conflict; otherwise conflict wins ties
         rank = (strength + (0.05 if label == "conflict" else 0), label == "conflict")
         if best is None or rank > best[0]:
             best = (rank, label, strength, reason, entry_row)
     # claims from one export cannot vouch for each other, and their likeness to each other is on screen already
-    outside = [e for e in entries if not fact.get("import_id") or e.get("import_id") != fact["import_id"]]
+    outside = [e for e in entries if not _sibling(fact, e)]
     others = [statement(e, names) for e in outside]
     out = {"flags": evidence_flags(fact, others, names), "classification": "new", "similarity": None,
            "reason": "nothing in the notebook matches", "matched": None, "near": None}
     if best:
         _, label, strength, reason, row = best
         out.update(classification=label, similarity=strength, reason=reason, matched=row)
-    else:
-        score, row = nearest(target, others, outside)
-        rival = _close_deadline(fact, outside)
-        if rival:
-            out.update(near=rival, reason="a different date, close to a deadline you have")
-            out["flags"] = [*out["flags"], "close to something the notebook says"]
-        elif row and score >= NEARBY:
-            out.update(near=row, similarity=score, reason="close to an entry, but not clearly the same or different")
-            out["flags"] = [*out["flags"], "close to something the notebook says"]
+        return out
+    rival = _rival_date(fact, target, entries, names)
+    if not rival and apart is not None and not _sibling(fact, apart):
+        rival = ("near", "like something you have, for another name or number", apart)
+    if rival and rival[0] == "conflict":
+        out.update(classification="conflict", reason=rival[1], matched=rival[2])
+        return out
+    if target.kind == "link":  # a web address is only like another web address
+        others, outside = [k for k in others if k.kind == "link"], [e for e in outside if e["kind"] == "link"]
+    score, row = nearest(target, others, outside)
+    if rival:
+        out.update(near=rival[2], reason=rival[1])
+    elif row and score >= NEARBY:
+        out.update(near=row, similarity=score, reason="close to an entry, but not clearly the same or different")
+    if out["near"]:
+        out["flags"] = [*out["flags"], "close to something the notebook says"]
     return out
 
 
@@ -518,17 +691,50 @@ def _whole_characters(value: Any) -> Any:
 
 
 def _identical(fact: dict, entry: dict) -> bool:
-    """Word for word the same, small words included. Only these are safe to fold away:
-    'opt in to' and 'opt out of' differ only in words the comparison ignores."""
+    """Word for word the same, and no reason the notebook does not have. Only these are safe to fold away:
+    'opt in to' and 'opt out of' differ only in words the comparison ignores, and -5 is not 5."""
+    def plain(text: str) -> str:
+        return " ".join(text.lower().split()).rstrip(".")
+
     a, b = statement(fact), statement(entry)
-    return re.findall(r"\w+", fact["text"].lower()) == re.findall(r"\w+", entry["text"].lower()) and (
-        not a.dates or not b.dates or _same_date(a.dates, b.dates))
+    return (fact["kind"] == entry["kind"] and plain(fact["text"]) == plain(entry["text"])
+            and (not fact.get("why") or plain(fact["why"]) == plain(entry.get("why") or ""))
+            and all(_same_date({d}, b.dates) for d in a.dates) and a.times <= b.times)
+
+
+def _sibling(fact: dict, entry: dict) -> bool:
+    """Added from the same reply, and not touched since. An entry the user had before, or has edited since, is theirs,
+    even when a later version of it came from this reply."""
+    return bool(fact.get("import_id")) and entry.get("import_id") == fact["import_id"] and entry.get("version", 1) == 1
+
+
+def their_date(fact: dict, entry: dict | None = None) -> str | None:
+    """The day a dated claim gives: its date, or the last day in its words. With no year, the year that puts it
+    closest to the entry it is compared with."""
+    if fact.get("date") or (fact["kind"] not in ("deadline", "event") and (entry or {}).get("kind") != "deadline"):
+        return fact.get("date")
+    found = [(m.start(), build(m)) for pattern, build in DATE_RES for m in pattern.finditer(fact["text"])]
+    found = [f for f in found if 1 <= f[1][1] <= 12 and 1 <= f[1][2] <= 31]
+    if not found or (not entry and len({f[1] for f in found}) > 1):
+        return None
+    year, month, day = max(found)[1]
+    mine = Date.fromisoformat(entry["date"][:10]) if entry and entry.get("date") else None
+    if not year and not mine:
+        return None
+    days = []
+    for y in ([year] if year else range(mine.year - 4, mine.year + 5)):
+        try:
+            days.append(Date(y, month, day))
+        except ValueError:
+            continue
+    return min(days, key=lambda d: abs((d - mine).days) if mine else 0).isoformat() if days else None
 
 
 class Imports:
     def __init__(self, nb: Notebook):
         self.nb = nb
         self._cache: dict[tuple, dict] = {}
+        self._projects: dict[str, tuple] = {}
 
     def _names(self, project_id: str) -> tuple[str, ...]:
         """Only the name in the notebook. One from the export could be chosen to hide words from the check."""
@@ -538,7 +744,7 @@ class Imports:
         """Classification depends only on the fact and the project's entries, so reuse it until they change."""
         key = (fact["id"], stamp)
         if key not in self._cache:
-            if len(self._cache) > 20000:
+            if len(self._cache) > 400_000:
                 self._cache.clear()
             self._cache[key] = classify(fact, entries, names)
         return self._cache[key]
@@ -562,6 +768,7 @@ class Imports:
                 "confidence": raw_fact["confidence"],
                 "evidence": raw_fact.get("evidence"),
             }
+            fact["date"] = fact["date"] or their_date(fact)  # 'due December 13, 2026' with no date of its own
             facts.append({**fact, **classify(fact, entries, names)})
         with self.nb.tx() as conn:
             seen = conn.execute("SELECT id, created_at FROM imports WHERE project_id=? AND sha256=?",
@@ -609,38 +816,124 @@ class Imports:
     def facts(self, import_id: str, only: str | None = None) -> list[dict]:
         """Facts with their current state. Undecided ones are compared again with the notebook as
         it is now, because accepting one fact can turn the next one into a duplicate or conflict."""
-        info = self.get(import_id)
+        rows = self._project(self.get(import_id)["project_id"]).get(import_id, [])
+        return [dict(row) for row in rows if only is None or row["id"] == only]
+
+    def _project(self, project_id: str) -> dict[str, list[dict]]:
+        """Every imported fact of a project, by import, judged together and kept until something changes.
+
+        Each undecided claim is compared with every entry and with every other undecided claim, and looks fine
+        only when nothing anywhere disagrees with it, so what looks fine can all be added together."""
         with self.nb.read() as conn:
-            rows = [dict(r) for r in conn.execute(
-                "SELECT * FROM import_facts WHERE import_id=? AND (? IS NULL OR id=?) ORDER BY idx",
-                (import_id, only, only))]
+            conn.execute("BEGIN")  # one snapshot: another process may be importing
+            imports = [dict(r) for r in conn.execute("SELECT id, ai, via FROM imports WHERE project_id=? ORDER BY created_at, id", (project_id,))]
+            stamp = (str(self.nb.path), today(), tuple(i["id"] for i in imports),
+                     conn.execute("SELECT MAX(row_id), COUNT(*) FROM entries WHERE project_id=?", (project_id,)).fetchone()[:],
+                     conn.execute("SELECT MAX(a.row_id), COUNT(*) FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
+                                  "JOIN imports i ON i.id=f.import_id WHERE i.project_id=?", (project_id,)).fetchone()[:])
+            kept = self._projects.get(project_id)
+            if kept and kept[0] == stamp:
+                return kept[1]
+            facts = [dict(r) for r in conn.execute("SELECT f.* FROM import_facts f JOIN imports i ON i.id=f.import_id WHERE i.project_id=? "
+                                                   "ORDER BY f.import_id, f.idx", (project_id,))]
             actions = {r["fact_id"]: dict(r) for r in conn.execute(
-                "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id "
-                "WHERE f.import_id=? ORDER BY a.row_id", (import_id,))}
-        live = self.nb.entries(info["project_id"], include_done=True)
-        stamp = (str(self.nb.path), len(live), max((e["row_id"] for e in live), default=0),
-                 live[0]["created_at"] if live else "")
-        names = self._names(info["project_id"])
-        out = []
-        for row in rows:
+                "SELECT a.* FROM review_actions a JOIN import_facts f ON f.id=a.fact_id JOIN imports i ON i.id=f.import_id "
+                "WHERE i.project_id=? ORDER BY a.row_id", (project_id,))}
+            conn.execute("COMMIT")
+        live, names = self.nb.entries(project_id, include_done=True), self._names(project_id)
+        ai = {i["id"]: i["ai"] for i in imports}
+        sent = {i["id"]: i["via"] for i in imports if i["via"] not in ("app", "cli", "eval", "seed")}
+        of: dict[str, list[dict]] = {i["id"]: [] for i in imports}
+        for row in facts:
+            of[row["import_id"]].append(row)
+        order = [r for i in imports for r in of[i["id"]]]
+        for row in order:
             row["evidence"] = json.loads(row["evidence"]) if row["evidence"] else None
             row["flags"] = json.loads(row["flags"])
-            row["first_classification"] = row["classification"]
             row["action"] = actions.get(row["id"])
-            row["project_id"], row["ai"] = info["project_id"], info["ai"]
-            row["matched"] = row["near"] = None
+            row["project_id"], row["ai"], row["sent_by"] = project_id, ai[row["import_id"]], sent.get(row["import_id"], "")
+            row["matched"] = row["near"] = row["rival"] = row["peer"] = None
+            row["contested"] = row["exact"] = False
             if row["action"] is None:
                 row.update(self._classify(row, live, stamp, names))
+                if row["import_id"] in sent:  # nobody saw it on the way in, so its sources are that AI's word
+                    row["flags"] = ["sent by a connected AI", *row["flags"]]
+                row["exact"] = row["classification"] == "duplicate" and bool(row["matched"]) and _identical(row, row["matched"])
             elif row["matched_entry_id"]:
-                row["matched"] = next(
-                    (v for v in self.nb.entry_history(row["matched_entry_id"])
-                     if v["version"] == row["matched_version"]), None)
-            row["shown"] = f"{row['matched']['entry_id']}@{row['matched']['version']}" if row["matched"] else ""
-            row["exact"] = row["classification"] == "duplicate" and bool(row["matched"]) and _identical(row, row["matched"])
-            row["clean"] = row["classification"] == "new" and not row["flags"]
+                row["matched"] = next((v for v in self.nb.entry_history(row["matched_entry_id"])
+                                       if v["version"] == row["matched_version"]), None)
+        self._compare_claims(order, names)
+        live_slots = {e["kind"] for e in live if e["kind"] in SINGLETONS}
+        slots = set(live_slots)
+        for row in order:
+            row["their_date"] = their_date(row, row["matched"])
+            row["same_slot"] = bool(row["matched"]) and (row["kind"] == row["matched"]["kind"] or
+                                                         {row["kind"], row["matched"]["kind"]} <= {"deadline", "event"})
+            beside = row["matched"] or row["near"]  # what the page puts next to the claim
+            other = row["rival"] or row["peer"]
+            row["shown"] = f"{beside['entry_id']}@{beside['version']}" if beside else other["id"] if other else "nothing"
+            row["clean"] = row["classification"] == "new" and not row["flags"] and not row["contested"] and not row["peer"]
             row["needs_review"] = row["action"] is None and row["classification"] != "duplicate"
-            out.append(row)
-        return out
+            row["open"] = row["action"] is None and not row["exact"] and not row["contested"]  # still the user's to decide
+            row["fine"] = row["open"] and row["clean"]
+            row["as_kind"] = "note" if row["kind"] in SINGLETONS and row["kind"] in (slots if row["fine"] else live_slots) and not row["same_slot"] \
+                else row["kind"]
+            if row["fine"] and row["kind"] in SINGLETONS:
+                slots.add(row["kind"])
+        self._projects[project_id] = (stamp, of)
+        return of
+
+    def _compare_claims(self, rows: list[dict], names: tuple[str, ...]) -> None:
+        """Two claims that cannot both be true go on one card, the later one's, whoever they come from. A third that
+        disagrees with either gets a card too. A claim that disagrees with one already held against the notebook,
+        or may be the same occasion as another, is held with it beside it."""
+        decided = [r for r in rows if r["action"]]
+        seen: list[dict] = []
+        index: dict = {}
+        for row in rows:
+            if row["action"] or row["exact"]:
+                continue
+            mine = _features(statement(row, names))
+            mine |= {("day",)} if _days(row) else set()  # only claims that share something are worth comparing
+            mine |= {("kind", row["kind"])} if row["kind"] in SINGLETONS else set()
+            if any(d["import_id"] == row["import_id"] and _identical(row, d) for d in decided):  # a second copy of one you decided
+                row.update(classification="duplicate", exact=True, matched=None, near=None, reason="said twice")
+                continue
+            for n in sorted({n for x in mine for n in index.get(x, ())}):
+                other = seen[n]
+                label, reason = self._relation(row, other, names)
+                if label == "twice":
+                    if _identical(row, other):
+                        row.update(classification="duplicate", exact=True, matched=None, near=None, rival=None, peer=None, reason=reason)
+                        break
+                    label = "same"
+                if label in ("conflict", "same") and row["classification"] == "new" and other["classification"] == "new" and not row["rival"]:
+                    row.update(classification="conflict", rival=other, near=None, peer=None, reason=reason)
+                    other["contested"] = True  # shown and decided on this row's card
+                elif label in ("conflict", "same") and row["classification"] == "new" and other["rival"] and not row["rival"]:
+                    row.update(classification="conflict", rival=other, near=None, peer=None, reason=reason)
+                elif label:
+                    for x, y in ((row, other), (other, row)):
+                        if x["classification"] == "new" and not x["peer"] and (label == "close" or not x["contested"]):
+                            x.update(peer=y, flags=[*x["flags"], "another item here gives a date for this" if label == "close" else "another item here disagrees"])
+            if not row["exact"]:
+                for x in mine:
+                    index.setdefault(x, []).append(len(seen))
+                seen.append(row)
+
+    def _relation(self, a: dict, b: dict, names: tuple[str, ...]) -> tuple[str, str]:
+        key = ("pair", a["id"], b["id"], names, today())
+        if key not in self._cache:
+            if len(self._cache) > 400_000:
+                self._cache.clear()
+            self._cache[key] = relation(a, b, names)
+        return self._cache[key]
+
+    def contests(self, import_id: str) -> list[dict]:
+        """Cards of other imports that decide a claim of this one."""
+        project = self._project(self.get(import_id)["project_id"])
+        return [dict(r) for i, rows in project.items() if i != import_id for r in rows
+                if r["open"] and r["rival"] and r["rival"]["import_id"] == import_id]
 
     def counts(self, import_id: str) -> dict:
         facts = self.facts(import_id)
@@ -650,20 +943,21 @@ class Imports:
             "duplicate": sum(f["classification"] == "duplicate" for f in facts),
             "conflict": sum(f["classification"] == "conflict" for f in facts),
             "flagged": sum(bool(f["flags"]) and f["classification"] != "duplicate" for f in facts),
-            "clean": sum(f["clean"] and f["action"] is None for f in facts),
-            "waiting": sum(f["needs_review"] for f in facts),
+            "clean": sum(f["fine"] for f in facts),
+            "needs_you": sum(f["open"] and not f["fine"] for f in facts),
+            "known": sum(f["exact"] and not f["action"] for f in facts),
+            "waiting": sum(f["open"] for f in facts) + len(self.contests(import_id)),
+            "added": sum((f["action"] or {}).get("action") in ("accept", "use_import", "use_date", "keep_both") for f in facts),
+            "skipped": sum((f["action"] or {}).get("action") in ("reject", "keep_notebook") for f in facts),
         }
 
     def open_imports(self, project: str | None = None) -> list[str]:
-        """Imports with a claim still waiting, or one filed as known that nobody has looked at and is not identical."""
-        return [i for i in self._ids(project)
-                if any(f["needs_review"] or (f["classification"] == "duplicate" and not f["exact"] and not f["action"])
-                       for f in self.facts(i))]
+        """Imports with a claim the user has not decided. A word-for-word repeat needs no decision."""
+        return [i for i in self._ids(project) if any(f["open"] for f in self.facts(i))]
 
     def queue(self, project: str | None = None) -> list[dict]:
-        order = {"conflict": 0, "new": 1}
-        rows = [f for i in self._ids(project) for f in self.facts(i) if f["needs_review"]]
-        return sorted(rows, key=lambda f: (order[f["classification"]], not f["flags"]))
+        """Every claim waiting for the user, the ones that need thought first."""
+        return sorted((f for i in self._ids(project) for f in self.facts(i) if f["open"]), key=lambda f: f["fine"])
 
     def _ids(self, project: str | None) -> list[str]:
         sql, args = "SELECT id FROM imports", []
@@ -687,74 +981,129 @@ class Imports:
         If the notebook has moved on since, refuse, so a click never decides something unseen."""
         if action not in ACTIONS:
             raise NotebookError(f"action must be one of: {', '.join(ACTIONS)}.")
-        fact = self.fact(fact_id)
-        if fact["action"]:
-            raise NotebookError(f"already decided: {fact['action']['action']}.")
-        if action in ("use_import", "use_date", "keep_notebook") and not fact["matched"]:
-            raise NotebookError(f"'{action}' needs a matching notebook entry. Use accept or reject.")
-        if action == "accept" and fact["classification"] == "conflict":
-            raise NotebookError("this conflicts with the notebook. Choose use_import, keep_notebook or keep_both.")
-        if shown is not None and shown != fact["shown"]:
-            raise NotebookError("the notebook changed after this page was loaded. Look at the claim again.")
-        if action == "use_date" and not fact["date"]:
-            raise NotebookError("the import gives no date.")
-        if action == "keep_both" and fact["kind"] in SINGLETONS:
-            raise NotebookError(f"a project has one {fact['kind']}. Keep yours or use the imported one.")
-        source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
-        new_text = text if text and text.strip() else fact["text"]
-        new_date = date if date else fact["date"]
-        if action == "use_import":
-            new_date = new_date or fact["matched"]["date"]  # leaving a date out is not the same as saying there is none
-            if fact["classification"] == "duplicate" and not fact["why"]:
-                fact["why"] = fact["matched"]["why"]
-        fields = dict(why=fact["why"], date=clean_date(new_date), source=source, via="import",
-                      import_id=fact["import_id"])
-        new_text = clean_text(new_text, "text")
-        matched, entry_id = fact["matched"], None
-        with self.nb.tx() as conn:  # the choice and its effect are one transaction, so a double click cannot act twice
-            if conn.execute("SELECT 1 FROM review_actions WHERE fact_id=?", (fact_id,)).fetchone():
-                raise NotebookError("already decided.")
-            if matched:
-                row = conn.execute("SELECT MAX(version) AS v FROM entries WHERE entry_id=?",
-                                   (matched["entry_id"],)).fetchone()
-                if row["v"] != matched["version"]:
-                    raise NotebookError("the notebook changed while you were deciding. Look at the claim again.")
-            if action in ("accept", "keep_both"):
-                entry_id = self.nb._insert(conn, fact["project_id"], fact["kind"], new_text, key=fact["key"], **fields)
-            elif action == "use_import":
-                entry_id = self.nb._insert(conn, fact["project_id"], matched["kind"], new_text,
-                                           key=fact["key"] or matched["key"], entry_id=matched["entry_id"], **fields)
-            elif action == "use_date":  # only the date moves; the words, the reason and a known time stay
-                old, new = matched["date"] or "", fact["date"]
-                when = new + old[10:] if "T" not in new and "T" in old else new
-                entry_id = self.nb._insert(conn, fact["project_id"], matched["kind"], matched["text"], why=matched["why"],
-                                           key=matched["key"], date=when, source=source, via="import",
-                                           import_id=fact["import_id"], entry_id=matched["entry_id"])
-            elif action == "keep_notebook":
-                entry_id = matched["entry_id"]
+        self.fact(fact_id)  # judged before taking the lock, and again under it only if something moved
+        with self.nb.tx() as conn:  # the check and the choice hold one lock, so nothing can move between them
+            fact = self.fact(fact_id)
+            if fact["action"]:
+                raise NotebookError(f"you already decided this one. You {DECIDED[fact['action']['action']]}.")
+            if shown is not None and shown != fact["shown"]:
+                raise NotebookError("the notebook changed after this page was loaded. Look at it again.")
+            if action in ("use_import", "use_date", "keep_notebook") and not fact["matched"]:
+                raise NotebookError(f"'{action}' needs a matching notebook entry. Use accept or reject.")
+            if action == "accept" and (fact["classification"] != "new" or fact["contested"]):
+                raise NotebookError("pick one of the two.")
+            if action == "use_date" and not fact["their_date"]:
+                raise NotebookError("the import gives no date.")
+            if action == "keep_both" and (fact["rival"] or fact["contested"] or fact["classification"] == "conflict"):
+                raise NotebookError("pick one of the two.")
+            if action == "keep_both" and fact["kind"] in SINGLETONS and fact["same_slot"]:
+                raise NotebookError(f"a project has one {fact['kind']}. Keep yours or use the imported one.")
+            entry_id = self._apply(conn, fact, action, text, date)
             conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "
                          "VALUES (?,?,?,?,?,?)", (fact_id, action, entry_id, actor, note, now()))
         if sync:
             self.nb.sync_mirror(fact["project_id"])
         return self.fact(fact_id)
 
+    def _apply(self, conn, fact: dict, action: str, text: str | None, date: str | None) -> str | None:
+        """What a choice does to the notebook. Returns the entry it is about."""
+        mine = fact["matched"] or {}
+        source = fact["ai"] if fact["ai"] in ("chatgpt", "claude", "gemini", "codex") else "import"
+        fields = dict(source=source, via="import", import_id=fact["import_id"])
+        new_text = clean_text(text if text and text.strip() else fact["text"], "text")
+        new_date, why = date or fact["date"], fact["why"]
+        if action == "reject":
+            return None
+        if action == "keep_notebook":
+            return mine["entry_id"]
+        if action in ("accept", "keep_both"):
+            return self.nb._insert(conn, fact["project_id"], self._kind(conn, fact), new_text, why=why, key=fact["key"],
+                                   date=clean_date(new_date), **fields)
+        if action == "use_date":  # the date moves; a known time and the state stay, and so do your words unless they name the old date
+            old, new = mine["date"] or "", fact["their_date"]
+            when = new + old[10:] if "T" not in new and "T" in old else new
+            state = mine["state"] if when[:10] == old[:10] else "active"  # a deadline that moved is not done yet
+            said = dates_in(mine["text"])
+            keep = not said or _same_date(said, dates_in(new))
+            return self.nb._insert(conn, fact["project_id"], mine["kind"], mine["text"] if keep else new_text,
+                                   why=mine["why"] or why, key=mine["key"], date=when, state=state, entry_id=mine["entry_id"], **fields)
+        if not fact["same_slot"]:  # use_import, and theirs is another kind: yours is taken out, with its history, and theirs goes in
+            self.nb._insert(conn, fact["project_id"], mine["kind"], mine["text"], why=mine["why"], key=mine["key"], date=mine["date"],
+                            state="retracted", source="user", via="app", import_id=mine["import_id"], entry_id=mine["entry_id"])
+            return self.nb._insert(conn, fact["project_id"], self._kind(conn, fact), new_text, why=why, key=fact["key"],
+                                   date=clean_date(new_date), **fields)
+        if mine["date"] and not date and fact["their_date"] and fact["their_date"][:10] != mine["date"][:10]:
+            new_date = fact["their_date"]  # the words and the date must not end up disagreeing
+        if not new_date or (mine["date"] and new_date == mine["date"][:10]):  # leaving out a date or a time is not saying there is none
+            new_date = mine["date"]
+        if fact["classification"] == "duplicate" and not why:
+            why = mine["why"]
+        return self.nb._insert(conn, fact["project_id"], mine["kind"], new_text, why=why, key=fact["key"] or mine["key"],
+                               date=clean_date(new_date), entry_id=mine["entry_id"],
+                               state=mine["state"] if (new_date or "")[:10] == (mine["date"] or "")[:10] else "active", **fields)
+
+    def pick(self, fact_id: str, keep: str, *, shown: str | None = None) -> dict:
+        """Two claims nobody has decided disagree. Keep 'this' one, the 'other' one, or 'neither'. The one kept is
+        added only if nothing else is against it. Otherwise it waits on a card of its own."""
+        if keep not in ("this", "other", "neither"):
+            raise NotebookError("keep must be this, other or neither.")
+        self.fact(fact_id)
+        with self.nb.tx() as conn:
+            fact = self.fact(fact_id)
+            if fact["action"]:
+                raise NotebookError(f"you already decided this one. You {DECIDED[fact['action']['action']]}.")
+            if not fact["rival"] or (shown is not None and shown != fact["shown"]):
+                raise NotebookError("the notebook changed after this page was loaded. Look at it again.")
+            other = fact["rival"]["id"]
+            for fid in {"this": [other], "other": [fact_id], "neither": [fact_id, other]}[keep]:
+                conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) VALUES (?,?,?,?,?,?)",
+                             (fid, "reject", None, "user", "picked the other" if keep != "neither" else "skipped both", now()))
+        self.nb.sync_mirror(fact["project_id"])
+        winner = self.fact(fact_id if keep == "this" else other) if keep != "neither" else None
+        if winner and winner["fine"]:
+            return self.resolve(winner["id"], "accept", shown=winner["shown"])
+        return winner or self.fact(fact_id)
+
+    @staticmethod
+    def _kind(conn, fact: dict) -> str:
+        """A project has one status and one summary. Adding a second would replace the first, so it goes in as a note."""
+        taken = fact["kind"] in SINGLETONS and conn.execute(
+            "SELECT 1 FROM entries e WHERE project_id=? AND kind=? AND state != 'retracted' AND version="
+            "(SELECT MAX(version) FROM entries WHERE entry_id=e.entry_id) LIMIT 1", (fact["project_id"], fact["kind"])).fetchone()
+        return "note" if taken else fact["kind"]
+
     def accept_clean(self, import_id: str, ids: list[str] | None = None) -> int:
-        """Accept new, unflagged facts. With `ids`, only the ones the page listed. Each is checked again,
-        since accepting one changes the next."""
-        done = 0
-        wanted = [f["id"] for f in self.facts(import_id) if f["clean"] and not f["action"]]
-        try:
-            for fact_id in wanted:
-                if ids is not None and fact_id not in ids:
-                    continue
-                fact = self.fact(fact_id)
-                if fact["clean"] and not fact["action"]:
-                    try:
-                        self.resolve(fact_id, "accept", sync=False)
-                        done += 1
-                    except NotebookError:
-                        continue  # decided in another tab a moment ago
-        finally:  # the files are written once, not once per claim
-            if done:
-                self.nb.sync_mirror(self.get(import_id)["project_id"])
+        """Add the claims of one import with nothing against them. With `ids`, only the ones the page listed."""
+        return self._accept({import_id: ids})
+
+    def accept_many(self, ids: list[str]) -> int:
+        """Add claims that look fine, from any number of imports, judged once and written together."""
+        wanted: dict[str, list[str]] = {}
+        for fid in ids:
+            wanted.setdefault(fid.rsplit("-", 1)[0], []).append(fid)
+        return self._accept(wanted)
+
+    def _accept(self, wanted: dict[str, list[str] | None]) -> int:
+        touched, done = set(), 0
+        with self.nb.read() as conn:
+            known = {r["id"]: r["project_id"] for r in conn.execute("SELECT id, project_id FROM imports")}
+        for project_id in {known[i] for i in wanted if i in known}:
+            self._project(project_id)
+        with self.nb.tx() as conn:  # holding the write lock, so the notebook cannot move under the check
+            rows = [dict(f) for i, ids in wanted.items() if i in known for f in self._project(known[i])[i] if f["fine"] and (ids is None or f["id"] in ids)]
+            for fact in rows:
+                entry_id = self._apply(conn, fact, "accept", None, None)
+                conn.execute("INSERT INTO review_actions(fact_id,action,entry_id,actor,note,created_at) "
+                             "VALUES (?,?,?,?,?,?)", (fact["id"], "accept", entry_id, "user", None, now()))
+                touched.add(fact["project_id"])
+                done += 1
+        for project_id in touched:
+            self.nb.sync_mirror(project_id)
         return done
+
+    def origin(self, entry_id: str) -> dict | None:
+        """The imported fact an entry's latest imported version came from."""
+        with self.nb.read() as conn:
+            row = conn.execute("SELECT fact_id FROM review_actions WHERE entry_id=? AND action IN ('accept','use_import','use_date','keep_both') "
+                               "ORDER BY row_id DESC LIMIT 1", (entry_id,)).fetchone()
+        return self.fact(row["fact_id"]) if row else None

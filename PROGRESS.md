@@ -39,3 +39,11 @@
 - Ro asked for a way to import all projects from their main AI. Added: `src/notebook/bulk.py`, Import > All my projects, a Review page that stays short with many imports, `prompts/all/`, `tests/test_bulk.py`.
 - Real replies from Claude and Codex (made-up memory, `docs/evidence/mass-import/`; unedited except that a first name was changed to "Dana" afterwards): both parsed with 0 claims dropped. They exposed three classifier problems, fixed and tested. Held-out sets scored again: `eval/results.md`.
 - Not verified: a real claude.ai ZIP, the prompt inside real ChatGPT, Claude or Gemini web apps.
+
+## Dec 1, afternoon: stress test and a much simpler UI
+- A stress test on the demo data (report kept out of git, `data/cowork-test-report.md`) found 11 bugs. Ro's top priority: the UI was too wordy and too complicated.
+- Rebuilt: Review (two states, Add and Skip, pick one of two for a conflict), Overview (four things), Timeline (everything else, with filters), Import (two steps), one tag per entry, help behind "?".
+- All 11 bugs fixed with tests (`tests/test_stress.py`, `tests/test_bulk.py`, `tests/test_browser.py`).
+- Three designs, then two rounds of reviewers who did not write the code. Round 1: 106 findings, 56 technical ones tried by a second reviewer, 53 confirmed. Round 2 found two more critical ones; the engine part was rewritten as one pass. What was judged and left is in `docs/reviews/simplify-review.md`.
+- 1,850 random sessions on the final engine: 0 problems.
+- Counts that changed on purpose: the sample import of 6 projects now shows 21 that look fine and 8 that need you (was 22 ready, 5 waiting, 2 known). "Add all 21" adds 21.

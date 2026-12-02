@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import re
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -88,6 +89,11 @@ def clean_card(card: Any) -> dict:
     if source_type == "research" and not (out["citation_title"] and out["citation_url"]):
         raise NotebookError("a research workflow needs a citation title and URL.")
     return out
+
+
+def needs_rewrite(version: dict) -> bool:
+    """A draft taken from a web page is the page's words, about the page's situation, not steps the user wrote."""
+    return version["state"] == "pending" and "from-url" in version["tags"]
 
 
 class Workflows:
@@ -189,9 +195,20 @@ class Workflows:
 
     def _add_version(self, card: dict, *, workflow_id: str | None, parent: str | None, source: str,
                      via: str, origin_project: str | None, evidence: list | None,
-                     events: tuple[str, ...], actor: str) -> tuple[str, int]:
+                     events: tuple[str, ...], actor: str, latest: int | None = None, replaces: dict | None = None,
+                     only_new: bool = False) -> tuple[str, int]:
         source, via = clean_source(source), clean_via(via)
-        with self.nb.tx() as conn:
+        with self.nb.tx() as conn:  # every check and every write of one save, under one lock
+            if only_new and conn.execute("SELECT 1 FROM workflow_versions WHERE workflow_id=?", (workflow_id,)).fetchone():
+                return workflow_id, 0
+            if replaces:
+                if latest is not None and latest != conn.execute("SELECT MAX(version) AS v FROM workflow_versions WHERE workflow_id=?",
+                                                                 (replaces["workflow_id"],)).fetchone()["v"]:
+                    raise NotebookError("this workflow changed after the page was loaded. Look at it again.")
+                if replaces["state"] == "pending":
+                    self._claim(conn, replaces)
+                    if workflow_id is not None:
+                        self._event(conn, replaces["workflow_id"], replaces["version"], "replace", actor)
             if workflow_id is None:
                 base = slugify(card["name"])[:50] or "workflow"
                 workflow_id, n = base, 2
@@ -240,11 +257,11 @@ class Workflows:
         return self.version(wid, version)
 
     def save_approved(self, card: Any, *, source: str = "user", via: str = "app",
-                      workflow_id: str | None = None) -> dict:
+                      workflow_id: str | None = None, only_new: bool = False) -> dict:
         """A card the user wrote or the seed library ships. Not reachable over MCP."""
         wid, _ = self._add_version(
             clean_card(card), workflow_id=workflow_id, parent=None, source=source, via=via,
-            origin_project=None, evidence=None, events=("approve",), actor="user")
+            origin_project=None, evidence=None, events=("approve",), actor="user", only_new=only_new)
         return self.get(wid)
 
     @staticmethod
@@ -258,6 +275,8 @@ class Workflows:
 
     def approve(self, workflow_id: str, version: int, *, actor: str = "user") -> dict:
         target = self.version(workflow_id, version)
+        if needs_rewrite(target):
+            raise NotebookError("these steps are copied from a web page. Edit them, then save.")
         with self.nb.tx() as conn:
             self._claim(conn, target)
             self._event(conn, target["workflow_id"], target["version"], "approve", actor)
@@ -274,9 +293,17 @@ class Workflows:
         self.nb.sync_mirror(workflow_id=target["workflow_id"])
 
     def tweak(self, workflow_id: str, card: Any, *, from_version: int | None = None,
-              fork: bool = False, origin_project: str | None = None) -> dict:
-        """The user's own edit. A new version of the card, or a new card when `fork` is set."""
+              fork: bool = False, origin_project: str | None = None, latest: int | None = None) -> dict:
+        """The user's own edit. A new version of the card, or a new card when `fork` is set. `latest` is the newest
+        version the page knew of: if there is a newer one, or the draft was decided elsewhere, refuse."""
         base = self.version(workflow_id, from_version or self.get(workflow_id)["version"])
+        if latest is not None and base["state"] in ("discarded", "replaced"):
+            raise NotebookError("this workflow changed after the page was loaded. Look at it again.")
+        if needs_rewrite(base):
+            copied = {" ".join(re.findall(r"\w+", s["do"].lower())) for s in base["steps"]}
+            kept = [s for s in clean_steps(card.get("steps")) if " ".join(re.findall(r"\w+", s["do"].lower())) in copied and len(s["do"]) > 40]  # a short phrase is nobody's sentence
+            if kept:
+                raise NotebookError(f"put this step in your own words: {kept[0]['do'][:80]}")
         clean = clean_card({
             "citation_title": base["citation_title"], "citation_url": base["citation_url"],
             "source_type": base["source_type"], "tags": base["tags"], **card})
@@ -286,11 +313,9 @@ class Workflows:
         wid, version = self._add_version(
             clean, workflow_id=None if fork else base["workflow_id"], parent=parent, source="user",
             via="app", origin_project=origin, evidence=base["evidence"], events=("approve",),
-            actor="user")
-        if was_pending and not fork:
-            self.discard(base["workflow_id"], base["version"], replaced=True)
-        if clean["source_type"] == "learned" and origin:
-            self.activate(origin, wid, True, source="user", via="app")
+            actor="user", latest=latest, replaces=base)
+        if was_pending and not fork and clean["source_type"] == "learned" and origin:
+            self.activate(origin, wid, True, source="user", via="app")  # an edit of one that is off leaves it off
         return self.get(wid)
 
     def set_current(self, workflow_id: str, version: int, *, actor: str = "user") -> dict:
@@ -312,14 +337,22 @@ class Workflows:
                 "AND workflow_id=a.workflow_id) ORDER BY row_id").fetchall()
         return [(r["project_id"], r["workflow_id"]) for r in rows if r["is_on"]]
 
-    def activate(self, project: str, workflow_id: str, on: bool, *, source: str, via: str) -> dict:
+    def activate(self, project: str, workflow_id: str, on: bool, *, source: str, via: str, by_ai: bool = False) -> dict:
+        """`by_ai` is set by the MCP server, not read from a name: an AI may switch an approved workflow on,
+        and may not undo what the user chose."""
         project_id = self.nb.resolve_project(project)
         card = self.get(workflow_id)
+        if by_ai and not on:
+            raise NotebookError("only the user can switch a workflow off, in the notebook app. Nothing changed.")
         if card["state"] != "active":
             raise NotebookError(
                 f"workflow '{card['workflow_id']}' is {card['state']}. "
                 "The user has to approve it in the notebook app before it can be switched on.")
         with self.nb.tx() as conn:
+            last = conn.execute("SELECT is_on FROM activation_events WHERE project_id=? AND workflow_id=? ORDER BY row_id DESC LIMIT 1",
+                                (project_id, card["workflow_id"])).fetchone()
+            if by_ai and last and not last["is_on"]:  # only the user can have switched it off
+                raise NotebookError("the user switched this workflow off. They can switch it back on in the notebook app.")
             conn.execute(
                 "INSERT INTO activation_events(project_id,workflow_id,is_on,source,via,created_at) "
                 "VALUES (?,?,?,?,?,?)",

@@ -136,7 +136,7 @@ def test_use_import_adds_a_version_and_keeps_the_old_one(nb, filled):
     imp = Imports(nb)
     r = imp.run(export(fact("deadline", "Final presentation", date="2026-12-05")))
     f = imp.queue()[0]
-    with pytest.raises(NotebookError, match="conflicts"):
+    with pytest.raises(NotebookError, match="pick one"):
         imp.resolve(f["id"], "accept")
     imp.resolve(f["id"], "use_import")
     e = [x for x in nb.entries(filled, kind="deadline") if x["key"]][0]
@@ -156,8 +156,11 @@ def test_keep_both_and_reject(nb, filled):
     imp = Imports(nb)
     imp.run(export(fact("note", "The survey had 55 responses"), fact("note", "Wild claim", evidence=None)))
     for f in imp.queue():
-        imp.resolve(f["id"], "keep_both" if f["classification"] == "conflict" else "reject")
-    assert len(nb.entries(filled, kind="note")) == 2
+        if f["classification"] == "conflict":  # a contradiction is one or the other, whatever is asked for
+            with pytest.raises(NotebookError, match="pick one"):
+                imp.resolve(f["id"], "keep_both")
+        imp.resolve(f["id"], "keep_notebook" if f["classification"] == "conflict" else "reject")
+    assert len(nb.entries(filled, kind="note")) == 1
     assert nb.search("Wild") == []
 
 

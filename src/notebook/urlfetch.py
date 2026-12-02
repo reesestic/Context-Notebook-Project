@@ -244,6 +244,25 @@ def _clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 3].rsplit(" ", 1)[0] + "..."
 
 
+REWRITE = "Not decided yet. These steps are copied from the page."
+
+
+_COMMAND = re.compile(r"^(?:(?:run|type|execute)\s+)?(?:`|(?:pwd|ls|cd|sudo|npm|npx|pip|uv|brew|curl|git (?:log|clone|add|commit|push|pull))\b)", re.I)
+_CODE = re.compile(r"[{}]|\w\(\)")
+
+
+def _lead(text: str) -> str:
+    """The first sentence, without asides, or nothing when it is a command for one machine. A list item is
+    often a step followed by its explanation."""
+    if _COMMAND.match(text) or _CODE.search(text):
+        return ""
+    text = re.sub(r"\s*\([^()]{0,200}\)", "", text).strip()
+    first = re.split(r"(?<=[.!?])\s+(?=[A-Z\u2018\u201c\"'])", text)[0]
+    if len(first) < 12:
+        first = text
+    return _clip(first.rstrip(".:").strip(), 120)
+
+
 def draft_card(url: str, html: str) -> dict:
     """Draft a card from the page's structure: its longest ordered list, else its section headings.
 
@@ -271,13 +290,14 @@ def draft_card(url: str, html: str) -> dict:
         heads = [re.sub(r"^\d{1,2}[.)]?\s+", "", h) for h in heads]
         heads = list(dict.fromkeys(h for h in heads if 4 <= len(h) <= 140 and not skip.match(h)))
         best, how = heads, "section headings"
-    if len(best) < 2:
+    leads = list(dict.fromkeys(x for x in map(_lead, best) if x))
+    if len(leads) < 2:
         raise NotebookError("no list or headings on this page look like steps. Add the workflow by hand instead.")
     return {
         "name": title,
         "purpose": _clip(intro, 280) or f"Draft from {urlsplit(url).hostname}.",
-        "when_to_use": "Draft. Say when you would use this before approving it.",
-        "steps": [{"do": _clip(s, 380), "done_when": ""} for s in best[:15]],
+        "when_to_use": REWRITE,
+        "steps": [{"do": s, "done_when": ""} for s in leads[:15]],
         "source_type": "research",
         "citation_title": title,
         "citation_url": url,

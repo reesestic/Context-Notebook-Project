@@ -105,7 +105,7 @@ def _line(entry: dict, limit: int, why_limit: int) -> str:
     out += _clip(entry["text"], limit)
     if entry["why"]:
         out += f" (why: {_clip(entry['why'], why_limit)})"
-    tag = entry["source"] + (f" {entry['entry_id']}" if entry["kind"] in ("deadline", "question", "goal") else "")
+    tag = (entry.get("author") or entry["source"]) + (f" {entry['entry_id']}" if entry["kind"] in ("deadline", "question", "goal") else "")
     return f"{out} [{tag}]"
 
 
@@ -113,14 +113,19 @@ def build(nb: Notebook, project: str, *, budget: int = TOKEN_BUDGET) -> dict:
     """Use the longest entry length at which nothing has to be left out. If even short
     entries do not fit, use short ones and say what is missing."""
     out: dict = {}
-    for limit in (900, 450, 220):
-        out = _build(nb, project, budget, limit)
+    for limit, short in ((900, False), (450, False), (220, False), (450, True), (220, True)):
+        if short and len(out["active_workflows"]) < 2:
+            break  # with one workflow on, its steps are always whole
+        out = _build(nb, project, budget, limit, short)
+        if any(t.startswith("Active workflows") for t in out["omitted"]):  # then at least name them all
+            out = _build(nb, project, budget, limit, short, names=True)
         if not any(reason == "budget" for reason in out["why_omitted"].values()):
             break
     return out
 
 
-def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
+def _build(nb: Notebook, project: str, budget: int, limit: int, short: bool = False, names: bool = False) -> dict:
+    """`short` leaves the 'done when' checks to get_workflow, so a second workflow does not push out the history."""
     why_limit = max(160, limit // 2)
 
     def line(entry: dict, cap: int | None = None) -> str:
@@ -148,9 +153,9 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
     foot = ["", "Record what you decide or finish with record_decision and add_entry, "
                 "so the next AI does not have to ask."]
 
-    if len(workflows) > 1:
-        names = "; ".join(f"{_clip(w['name'], 60)} ({w['workflow_id']})" for w in workflows[:8])
-        head.append(f"Workflows on: {_fit(names, 500, 160)}")
+    if names and len(workflows) > 1:
+        listed = "; ".join(f"{_clip(w['name'], 60)} ({w['workflow_id']})" for w in workflows[:8])
+        head.append(f"Workflows on: {_fit(listed, 500, 160)}")
 
     # Ordered by what hurts most when it is missing.
     sections: list[tuple[str, list[str], str, int]] = []
@@ -159,9 +164,10 @@ def _build(nb: Notebook, project: str, budget: int, limit: int) -> dict:
         for wf in workflows:
             lines.append(f"- {wf['name']} (id: {wf['workflow_id']}, v{wf['version']}): {_clip(wf['purpose'], 140)}")
             for n, step in enumerate(wf["steps"], 1):
-                done = f" Done when: {_clip(step['done_when'], 100)}" if step["done_when"] else ""
-                lines.append(f"  {n}. {_clip(step['do'], 170)}{done}")
-        sections.append(("Active workflows (follow these steps)", lines, "get_workflow", 99))
+                done = f" Done when: {_clip(step['done_when'], 100)}" if step["done_when"] and not short else ""
+                lines.append(f"  {n}. {_clip(step['do'], 110 if short else 170)}{done}")
+        title = "Active workflows (follow these steps" + (", get_workflow has when each is done)" if short else ")")
+        sections.append((title, lines, "get_workflow", 99))
     sections += [
         ("Deadlines", [line(e) for e in upcoming] + [line(e).replace("- ", "- OVERDUE ", 1) for e in reversed(past)], "search", 8),
         ("Recent decisions", [line(e) for e in newest("decision")], "search", 10),

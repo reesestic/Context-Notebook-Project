@@ -14,9 +14,9 @@ Every number is in `eval/results.md`. Sentences you may and must not say are at 
 
 **Did it ever fail?** Yes. With the notebook connected, Codex ignored it once in five planned runs and got 2 of 5 facts. We do not know if it was slow to start or if Codex did not look. We added a one-line pointer file; one repeat with it got 5 of 5. That is one run.
 
-**Can an AI poison the memory?** An AI can write an entry, and you see which AI wrote it. It cannot accept an import, approve a workflow, read an unapproved one, or delete anything over MCP. An AI with shell access on your computer can edit any file, including these. We do not claim to stop that.
+**Can an AI poison the memory?** An AI can write an entry, and you see which AI wrote it. It cannot accept an import, approve a workflow, read an unapproved one, turn a workflow off, or delete anything over MCP. It can mark an entry done or removed; that shows in the Timeline and the entry keeps every version. An AI with shell access on your computer can edit any file, including these. We do not claim to stop that.
 
-**Why does it cost more tokens?** Most of it is Codex listing every tool the account has, and more back-and-forth. The brief itself is under 1,500 tokens on ordinary text in 12 languages and on hostile ASCII (`tests/test_review_1.py`, `tests/test_review_2.py`); the demo project's is 938.
+**Why does it cost more tokens?** Most of it is Codex listing every tool the account has, and more back-and-forth. The brief itself is under 1,500 tokens on ordinary text in 12 languages and on hostile ASCII (`tests/test_review_1.py`, `tests/test_review_2.py`); the demo project's is 933.
 
 **Is it agentic, or a CRUD app?** The agents do the work: they load the project, follow the workflow, record decisions and draft workflows through 14 tools. We have no chatbot. The handout names this pattern: tools and interfaces that let an existing agent work with the application.
 

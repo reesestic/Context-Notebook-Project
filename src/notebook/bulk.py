@@ -204,7 +204,7 @@ def _read_objects(text: str, ai: str) -> Found:
         else:
             continue
         said = str(obj.get("ai", "")).lower()
-        if said in AIS and said != "other":
+        if said in AIS:
             found.ai = said
     return found
 

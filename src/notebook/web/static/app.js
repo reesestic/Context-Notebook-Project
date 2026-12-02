@@ -7,22 +7,78 @@ document.querySelector(".theme")?.addEventListener("click", () => {
   try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
 });
 
-// Links that open a folded form further down
-document.addEventListener("click", (ev) => {
-  const link = ev.target.closest("[data-open], a[href='#new']");
-  if (!link) return;
-  const box = document.getElementById(link.dataset.open || "new");
-  if (!box) return;
-  ev.preventDefault();
+// A link to a folded form opens it, however you get there
+const openBox = (id) => {
+  const box = id && document.getElementById(id);
+  if (!box || box.tagName !== "DETAILS") return false;
   box.open = true;
   box.scrollIntoView({ block: "center" });
-  box.querySelector("select, input:not([type=hidden]), textarea")?.focus({ preventScroll: true });
+  box.querySelector("textarea, input:not([type=hidden]), select")?.focus({ preventScroll: true });
+  return true;
+};
+document.addEventListener("click", (ev) => {
+  const link = ev.target.closest("a[href^='#']");
+  if (link && openBox(link.getAttribute("href").slice(1))) ev.preventDefault();
 });
+document.addEventListener("click", (ev) => {
+  const box = ev.target.closest("[data-close]") && document.getElementById(ev.target.closest("[data-close]").dataset.close);
+  if (box) { box.open = false; history.replaceState(null, "", location.pathname + location.search); }
+});
+addEventListener("hashchange", () => openBox(location.hash.slice(1)));
+if (location.hash) openBox(location.hash.slice(1));
+
+// The message at the bottom goes away by itself, unless something went wrong
+const toast = document.querySelector("#toast");
+if (toast) {
+  const hide = () => toast.classList.add("gone");
+  toast.querySelector(".x").addEventListener("click", hide);
+  if (!toast.classList.contains("error")) {
+    let timer = setTimeout(hide, toast.querySelector("form, a") ? 15000 : 6000); // longer when there is something to press
+    for (const on of ["mouseenter", "focusin"]) toast.addEventListener(on, () => clearTimeout(timer));
+    for (const off of ["mouseleave", "focusout"]) toast.addEventListener(off, () => (timer = setTimeout(hide, 2500)));
+  }
+}
+
+// One help note at a time, closed by a click elsewhere or Escape
+const closeHelp = (keep) => document.querySelectorAll("details.help[open]").forEach((d) => d !== keep && (d.open = false));
+document.addEventListener("click", (ev) => closeHelp(ev.target.closest("details.help")));
+document.addEventListener("keydown", (ev) => ev.key === "Escape" && closeHelp());
+
+// The prompt carries the name of the project you picked, and changes with the AI you pick. Nothing else on the page does
+const promptBox = document.querySelector("#prompt"), project = document.querySelector("#import-project");
+if (promptBox) {
+  const blank = promptBox.dataset.name;
+  let text = promptBox.textContent;
+  const fill = () => (promptBox.textContent = blank && project?.value
+    ? text.replace(blank, () => project.selectedOptions[0].textContent) : text); // a function, so $ in a name is only a $
+  project?.addEventListener("change", fill);
+  document.querySelectorAll(".seg a[data-ai]").forEach((a) => a.addEventListener("click", (ev) => {
+    const other = document.querySelector(`[data-prompt="${a.dataset.ai}"]`);
+    if (!other) return;
+    ev.preventDefault();
+    document.querySelectorAll(".seg a").forEach((x) => x.removeAttribute("aria-current"));
+    a.setAttribute("aria-current", "true");
+    text = other.textContent;
+    fill();
+    const ai = document.querySelector("input[name=ai]"), file = document.querySelector("[data-file]");
+    if (ai) ai.value = a.dataset.ai;
+    if (file) file.textContent = a.dataset.ai === "claude" ? file.dataset.claude : file.dataset.other;
+  }));
+  fill();
+}
 
 // Copy buttons
 document.addEventListener("click", async (ev) => {
   const btn = ev.target.closest("[data-copy]");
   if (!btn) return;
+  const first = btn.dataset.first && document.getElementById(btn.dataset.first);
+  if (first && !first.value) { // the prompt needs a project's name in it
+    btn.textContent = "Pick a project first";
+    setTimeout(() => (btn.textContent = btn.dataset.label), 1800);
+    btn.dataset.label ||= "Copy the prompt";
+    first.focus();
+    return;
+  }
   const source = document.getElementById(btn.dataset.copy);
   const label = (btn.dataset.label ||= btn.textContent);
   try {
@@ -44,6 +100,10 @@ if (kind) {
   const show = () => {
     for (const el of document.querySelectorAll("[data-for]")) {
       el.hidden = !el.dataset.for.split(" ").includes(kind.value);
+      const box = el.querySelector("input, textarea");
+      box.required = !el.hidden && el.dataset.needed === kind.value; // a decision needs its why, a deadline its date
+      const mark = el.querySelector(".req");
+      if (mark) mark.hidden = !box.required;
     }
   };
   kind.addEventListener("change", show);
@@ -88,7 +148,7 @@ addEventListener("pageshow", () => document.querySelectorAll("form").forEach((f)
 try {
   const draft = JSON.parse(sessionStorage.getItem("draft") || "null");
   sessionStorage.removeItem("draft");
-  const form = draft && document.querySelector(".flash.error") &&
+  const form = draft && document.querySelector(".toast.error") &&
     [...document.forms].find((f) => f.getAttribute("action") === draft.action && f.querySelector("textarea, input:not([type=hidden])"));
   if (form) {
     const wanted = draft.fields.filter(([k]) => k === "step_do").length;
@@ -105,13 +165,20 @@ try {
   }
 } catch (e) {}
 
-// Keep the reader's place after a decision on the review page
+// Keep the reader's place, and the keyboard's, after a decision
 try {
   const key = "scroll:" + location.pathname + location.search;
   document.querySelectorAll("form[data-keep-scroll]").forEach((f) =>
-    f.addEventListener("submit", () => sessionStorage.setItem(key, scrollY)));
-  const y = sessionStorage.getItem(key);
-  if (y) { sessionStorage.removeItem(key); scrollTo(0, +y); }
+    f.addEventListener("submit", () => {
+      const facts = [...document.querySelectorAll(".fact[id]")], here = facts.indexOf(f.closest(".fact"));
+      sessionStorage.setItem(key, JSON.stringify([scrollY, here >= 0 ? (facts[here + 1] || {}).id || "" : ""]));
+    }));
+  const was = JSON.parse(sessionStorage.getItem(key) || "null");
+  if (was) {
+    sessionStorage.removeItem(key);
+    scrollTo(0, was[0]);
+    if (was[1]) document.getElementById(was[1])?.querySelector("button, summary")?.focus({ preventScroll: true });
+  }
 } catch (e) {}
 
 // Picking projects to import
@@ -126,10 +193,16 @@ if (picker) {
     go.disabled = n === 0;
     go.textContent = n ? `Import ${n} project${n === 1 ? "" : "s"}` : "Pick at least one";
     boxes.forEach((b) => b.closest(".pick").classList.toggle("off", !b.checked));
+    document.querySelector("#pick-note").hidden = !boxes.some((b) => b.checked && !b.closest(".pick").querySelector("[data-target]").value);
   };
   all.addEventListener("change", () => { boxes.forEach((b) => (b.checked = all.checked)); update(); });
   boxes.forEach((b) => b.addEventListener("change", update));
   picker.querySelectorAll("[data-target]").forEach((sel) =>
-    sel.addEventListener("change", () => (sel.closest(".where").querySelector("[data-name]").hidden = sel.value !== "")));
+    sel.addEventListener("change", () => {
+      const where = sel.closest(".where");
+      where.querySelector("[data-name]").hidden = sel.value !== "";
+      where.querySelector("[data-dest]").textContent = sel.selectedOptions[0].textContent;
+      update();
+    }));
   update();
 }

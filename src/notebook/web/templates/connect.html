@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts with context %}
-{% block title %}Connect an AI{% endblock %}
+{% block title %}Connect{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Connect an AI</h1><p class="lede">A connected AI reads this notebook and writes to it, and every line shows which AI wrote it. Accepting imports and approving workflows stays here, with you.</p></div></div>
+<div class="head"><div><h1>Connect an AI {{ parts.help('A connected AI reads this notebook and writes to it, and every line shows which AI wrote it. Adding imports and keeping workflow drafts stays here, with you. ChatGPT, Gemini and other web apps cannot connect: import from them instead.') }}</h1><p class="lede">Paste one of these in a terminal.</p></div></div>
 <div class="stack">
-{% if seen %}<section class="panel pad"><h2>Seen so far</h2><div class="legend mt">{% for s in seen %}<span>{{ s.name }}, last wrote {{ s.at|ago }}</span>{% endfor %}</div></section>{% endif %}
+{% if seen %}<div class="legend">{% for s in seen %}<span><b>{{ s.name }}</b> wrote {{ s.at|ago }}</span>{% endfor %}</div>{% endif %}
 <section class="panel pad stack"><h2>Claude Code</h2>{{ parts.copybox('c1', 'claude mcp add --scope user project-notebook ' ~ ('-e PROJECT_NOTEBOOK_DIR="' ~ data_shown ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
-<section class="panel pad stack"><h2>Codex CLI</h2>{{ parts.copybox('c2', 'codex mcp add project-notebook ' ~ ('--env PROJECT_NOTEBOOK_DIR="' ~ data_shown ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
-<section class="panel pad stack"><h2>Any client that speaks streamable HTTP</h2><p class="muted">While this app is running.</p>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}</section>
-<section class="panel pad stack"><h2>ChatGPT, Gemini and other apps</h2><p>They cannot connect to a notebook on your computer. <a href="/import">Import what they know</a>, or copy the brief from a project's What an AI sees tab.</p></section>
-<section class="panel pad stack"><h2>Point a code folder at its project</h2><p>An AI only uses the notebook if it looks. This adds one line to the folder's AGENTS.md and CLAUDE.md, which Codex and Claude Code read every time.</p>{{ parts.copybox('c5', ('PROJECT_NOTEBOOK_DIR="' ~ data_shown ~ '" ' if custom_dir else '') ~ 'uv run --directory "' ~ root ~ '" notebook link PROJECT "/path/to/folder"') }}</section>
-<section class="panel pad stack"><h2>Check that it works</h2><p class="muted">Start a session and ask:</p>{{ parts.copybox('c4', 'Load my project notebook and tell me what I am working on.') }}</section>
-<section class="panel pad stack"><h2>Your files</h2><p>Everything is in one folder: a database, plus readable files for each project. Copy it, back it up, or delete it.</p><pre class="code">{{ data_shown }}</pre></section>
+<section class="panel pad stack"><h2>Codex</h2>{{ parts.copybox('c2', 'codex mcp add project-notebook ' ~ ('--env PROJECT_NOTEBOOK_DIR="' ~ data_shown ~ '" ' if custom_dir else '') ~ '-- uv run --quiet --directory "' ~ root ~ '" notebook-mcp') }}</section>
+<section class="panel pad stack"><h2>Then ask it</h2>{{ parts.copybox('c4', 'Load my project notebook and tell me what I am working on.') }}</section>
+<details class="fold panel pad"><summary>More</summary><div class="stack mt">
+<h3>Any other MCP client, while this app is running</h3>{{ parts.copybox('c3', 'http://127.0.0.1:' ~ port ~ '/mcp') }}
+<h3>Remind AIs in a code folder to look here</h3>{{ parts.copybox('c5', ('PROJECT_NOTEBOOK_DIR="' ~ data_shown ~ '" ' if custom_dir else '') ~ 'uv run --directory "' ~ root ~ '" notebook link PROJECT "/path/to/folder"') }}
+<h3>Your files</h3><pre class="code">{{ data_shown }}</pre></div></details>
 </div>
 {% endblock %}

@@ -34,28 +34,28 @@ The last one puts you in an empty folder, so neither AI can read our repo. Every
 
 ## 1. The problem (20 s, no clicks)
 
-"I explained this project to ChatGPT. Then I opened Claude and explained it again. Then Codex." Show the Projects page. Open **CS 598 Final Project**. "This is our project. The tags say who wrote each line: me, Claude, Codex."
+"I explained this project to ChatGPT. Then I opened Claude and explained it again. Then Codex." Show the Projects page. Open **CS 598 Final Project**. "This is our project. One tag on every line says who wrote it: me, Claude, Codex."
 
 ## 2. Bring in what ChatGPT knows (60 s)
 
-1. Click **Import**. Under The AI's answer, paste `demo/imports/chatgpt_export.json` (have it on the clipboard: `pbcopy < "$NB/demo/imports/chatgpt_export.json"`).
+1. Click **Import**. Under **Paste its reply**, paste `demo/imports/chatgpt_export.json` (have it on the clipboard: `pbcopy < "$NB/demo/imports/chatgpt_export.json"`).
 2. Click **Check it**.
-3. Read the line at the top: "6 claims: 1 conflict, 1 to check, 3 with no conflict, 1 may already be known."
+3. Point at the two headings: **Needs you** 3, **Looks fine** 3.
 4. Point at the conflict: the notebook says Dec 3, ChatGPT says Dec 4. Click **Keep Dec 3**.
-5. Point at the user study: ChatGPT worked it out itself. "We never ran that study." Click **Reject**.
-6. Click **Add these 3**.
+5. Point at the user study: ChatGPT worked it out itself. "We never ran that study." Point at "ChatGPT guessed this." Click **Skip**.
+6. The third card is nearly the same goal. Leave it or click **Keep yours**. Then click **Add all 3**.
 
 Fallback: `demo/fallback/2-import.png`.
 
 ## 3. Claude picks it up, with our way of working (60 s)
 
-Show **How to work on this** on the project page: One feature per session is on. Then in the terminal:
+Show **Workflows** on the project page: One feature per session is on. Then in the terminal:
 
 ```bash
 claude -p "Load my CS 598 Final Project notebook. In five short lines: what it is, the next deadline, the latest decision and why, what is open, and which workflow to follow. Then record my decision 'Show the AGENTS.md baseline on a slide' because people will ask about it." --mcp-config "$NB/demo/data/mcp.json" --strict-mcp-config --allowedTools "mcp__project-notebook__*"
 ```
 
-Refresh the project page. The new decision is highlighted, tagged **You** and **through Claude Code**. "I decided it, Claude wrote it down, and the notebook shows both."
+Refresh. **Timeline** now has a 1 on it. Click it: the new decision is at the top in green, tagged **Claude**. Open it: "your words, through Claude Code". "I decided it, Claude wrote it down, and the notebook shows both."
 
 Fallback: `demo/fallback/3-claude.txt`.
 
@@ -65,16 +65,16 @@ Fallback: `demo/fallback/3-claude.txt`.
 codex exec -m gpt-6-sol --skip-git-repo-check "What did I just decide on my CS 598 Final Project, and why? Check my project notebook. Then set its status to: baseline slide goes in next."
 ```
 
-Say nothing about the project to Codex. Refresh: the status changed, through Codex. In rehearsal from an empty folder Claude took 10 to 11 s and Codex 11 to 19 s. Talk over it: "Codex has never seen this project."
+Say nothing about the project to Codex. Open **Overview**: the status changed, tagged **Codex**. In rehearsal from an empty folder Claude took 10 to 11 s and Codex 11 to 19 s. Talk over it: "Codex has never seen this project."
 
 Fallback: `demo/fallback/4-codex.txt`.
 
 ## 5. The workflow you used (50 s)
 
-1. On the project page click **Find the workflow you used**.
+1. On the project page click **Draft a workflow from this project**.
 2. Point at a "From your timeline" line. "Every step points at what we actually did."
-3. Click **Tweak it**. **Add a step**: "Rehearse it out loud". Click **Save and switch on**.
-4. You land on the project page. The green bar says it is on and that One feature per session is also on. "Next session, Claude and Codex both get these steps." Optional: switch the other one off.
+3. Click **Edit**. **Add a step**: "Rehearse it out loud". Click **Save and turn on**.
+4. You land on the project page. The message at the bottom says it is on and that One feature per session is also on. "Next session, Claude and Codex both get these steps." Optional: turn the other one off.
 
 Fallback: `demo/fallback/5-proposal.png`.
 

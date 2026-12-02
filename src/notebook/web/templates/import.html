@@ -2,20 +2,20 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Import{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Import from an AI</h1><p class="lede">For AIs that cannot connect, like ChatGPT or Gemini. Each claim is checked against your notebook, and you decide what goes in.</p></div></div>
+<div class="head"><div><h1>Import</h1></div></div>
 {{ parts.import_tabs('one') }}
-{% if error %}<div class="flash error" role="alert">{{ error }}</div><div class="mt"></div>{% endif %}
-<section class="sec"><h2 class="stepname"><span>1</span> Copy a prompt and send it to the AI</h2>
-<div class="prompts">{% for name, body in prompts.items() %}<details class="fold panel"><summary>{{ {'chatgpt': 'Prompt for ChatGPT', 'claude': 'Prompt for Claude', 'gemini': 'Prompt for Gemini'}.get(name, name) }}</summary>{{ parts.copybox('prompt-' ~ name, body) }}</details>{% else %}<p class="muted">No prompts found.</p>{% endfor %}</div></section>
-<form class="sec" method="post" action="/import" enctype="multipart/form-data">
-  <h2 class="stepname"><span>2</span> Paste the answer</h2>
+{% if error %}<div class="notice bad" role="alert"><b>{{ plain or error }}</b>{% if plain and plain != error %}<details class="fold small"><summary>Details</summary>{{ error }}</details>{% endif %}</div>{% endif %}
+<section class="sec"><h2 class="stepname"><span>1</span> Ask your AI</h2>
+{{ parts.ai_choice('/import', ai, AIS, '&project=' ~ chosen if chosen else '') }}
+<label class="which">Project<select name="project" id="import-project" form="import-form"><option value="">Pick a project</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+{{ parts.prompt(ai, prompts, '[PUT YOUR PROJECT NAME HERE]') }}</section>
+<form class="sec" id="import-form" method="post" action="/import" enctype="multipart/form-data">
+  <input type="hidden" name="ai" value="{{ ai }}">
+  <h2 class="stepname"><span>2</span> Paste its reply</h2>
   <div class="panel pad fields">
-    <label>The AI's answer<textarea class="code" name="json" placeholder="Paste what the AI replied" spellcheck="false">{{ pasted }}</textarea></label>
-    <div class="row">
-      <label>Project<select name="project"><option value="">Use the name in the answer</option>{% for p in all_projects %}<option value="{{ p.id }}" {% if p.id == chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
-      <label>Or choose a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
-    </div>
+    <label><span class="sr">The AI's answer</span><textarea class="code paste" name="json" placeholder="Paste here" spellcheck="false">{{ pasted }}</textarea></label>
+    <label>Or a file<input type="file" name="file" accept=".json,.txt,application/json"></label>
+    <div class="actions"><button class="primary">Check it</button></div>
   </div>
-  <h2 class="stepname mt savebar"><span>3</span> <button class="primary">Check it</button></h2>
 </form>
 {% endblock %}

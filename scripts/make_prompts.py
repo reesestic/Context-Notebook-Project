@@ -75,6 +75,7 @@ MEMORY = {
     "chatgpt": "Use your saved memories, this chat, and any earlier chats or project files you can see.",
     "claude": "Use your memory, this conversation, and any past chats or project knowledge you can search.",
     "gemini": "Use your saved info, this chat, and any past chats or connected files you can see.",
+    "other": "Use your memory, this chat, and any earlier chats or files you can see.",
 }
 out = Path(__file__).resolve().parents[1] / "prompts"
 for ai, memory in MEMORY.items():

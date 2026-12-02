@@ -82,9 +82,7 @@ def propose(nb: Notebook, project: str) -> dict:
     info = nb.project(project)
     rows = history(nb, info["id"])
     if len(rows) < MIN_EVENTS:
-        raise NotebookError(
-            f"not enough history yet: {info['name']} has {len(rows)} events, decisions or lessons, and this needs "
-            f"{MIN_EVENTS}. Record what you finish as 'event' entries and try again.")
+        raise NotebookError(f"not enough history yet: {len(rows)} of {MIN_EVENTS} events, decisions or lessons of your own.")
     steps: list[dict] = []
     at: dict[str, dict] = {}  # one step per kind of work, placed where it first happened
     previous, named = None, 0
@@ -119,7 +117,7 @@ def propose(nb: Notebook, project: str) -> dict:
         "card": {
             "name": f"How we worked on {info['name']}"[:120],
             "purpose": f"The steps {info['name']} followed, taken from its own timeline."[:300],
-            "when_to_use": "A project shaped like this one. Edit this line to say what kind.",
+            "when_to_use": f"On work like {info['name']}."[:300],
             "steps": card_steps,
             "source_type": "learned",
             "tags": ["learned", info["id"]],

@@ -1,61 +1,68 @@
 {% macro chip(source) %}<span class="who s-{{ source }}">{{ SOURCE_LABEL[source] }}</span>{% endmacro %}
 
-{% macro author(e) %}{{ chip(e.author or e.source) }}{% if e|hand %}<span class="who s-{{ e|hand }}">through {{ {'claude': 'Claude Code', 'codex': 'Codex'}[e|hand] }}</span>{% endif %}{% endmacro %}
+{# one tag: whoever did the writing #}
+{% macro wrote(e) %}{% set w = e|writer %}<span class="who s-{{ w[0] }}">{{ w[1] }}</span>{% endmacro %}
 
-{% macro entry(e, editable=True, show_kind=False) %}
-<li class="entry s-{{ e|hand or e.author or e.source }} {{ 'done' if e.state == 'done' }} {{ 'fresh' if e|fresh(fresh_after) }}">
+{% macro help(text) %}<details class="help"><summary aria-label="Help">?</summary><div class="pop">{{ text }}</div></details>{% endmacro %}
+
+{% macro tick(e, label) %}<form class="mini" method="post" action="/e/{{ e.entry_id }}/edit" data-keep-scroll><input type="hidden" name="state" value="done"><input type="hidden" name="shown" value="{{ e.version }}"><button class="sm quiet">{{ label }}</button></form>{% endmacro %}
+
+{% macro entry(e, show_kind=False, act='') %}
+<li class="entry s-{{ (e|writer)[0] }} {{ 'done' if e.state != 'active' }} {{ 'fresh' if e|fresh(fresh_after) }}">
   <div class="body">
     {% if show_kind %}<span class="kindname">{{ KIND_LABEL[e.kind] }}</span>{% endif %}
-    {% if e.date and e.kind in ('deadline', 'event') %}<span class="when">{{ e.date|day }}</span>{% endif %}
-    <div class="t"><div class="tx">{{ e.text|linkify }}</div>
-      {% if e.why %}<div class="why">Why: {{ e.why|linkify }}</div>{% endif %}
-      <div class="meta">
-        {{ author(e) }}
-        {% if e|fresh(fresh_after) %}<span class="new">new, {{ e.created_at|ago }}</span>{% endif %}
-        {% if e.kind == 'deadline' and e.date and e.state == 'active' %}<span class="{{ 'due' if e.date[:10] >= today() }}">{{ e.date|until }}</span>
-        {% elif e.kind == 'decision' and e.date %}<span>{{ e.date|day }}</span>
-        {% elif not (e.kind == 'event' and e.date) %}<span>{{ e.created_at|day }}</span>{% endif %}
-        {% if e|via_note %}<span>{{ e|via_note }}</span>{% endif %}
-        {% if e.version > 1 %}<span>edited {{ e.version - 1 }} time{{ 's' if e.version > 2 }}</span>{% endif %}
-        {% if editable and e.kind in ('question', 'deadline', 'goal') and e.state == 'active' %}<form class="mini" method="post" action="/e/{{ e.entry_id }}/edit"><input type="hidden" name="state" value="done"><input type="hidden" name="next" value="project"><button class="link">{{ 'Mark answered' if e.kind == 'question' else 'Mark done' }}</button></form>{% endif %}
-      </div>
-    </div>
+    <div class="t"><div class="tx">{% if e.date and e.kind in ('deadline', 'event') %}<b class="when">{{ e.date|day }}</b> {% endif %}{{ e.text|linkify }}</div>{% if e.why %}<div class="why">{{ e.why|linkify }}</div>{% endif %}</div>
+    {% if e|state_word %}<span class="muted small">{{ e|state_word }}</span>{% endif %}{{ wrote(e) }}{% if act and e.state == 'active' %}{{ tick(e, act) }}{% endif %}
     <a class="open" href="/e/{{ e.entry_id }}" aria-label="Open this {{ KIND_LABEL[e.kind]|lower }}">&rsaquo;</a>
   </div>
 </li>
 {% endmacro %}
 
-{% macro section(kind, rows, limit=6, title=None) %}
-<section class="sec" id="sec-{{ kind }}">
-  <header><h2>{{ title or SECTION_LABEL[kind] }}</h2><span class="n">{{ rows|length }}</span></header>
-  <ul class="entries">
-  {% for e in rows[:limit] %}{{ entry(e) }}{% endfor %}
-  {% if rows|length > limit %}
-  <li><details class="fold"><summary class="more">Show {{ rows|length - limit }} more</summary><ul class="entries">{% for e in rows[limit:] %}{{ entry(e) }}{% endfor %}</ul></details></li>
-  {% endif %}
-  </ul>
-</section>
-{% endmacro %}
-
-{% macro tabs(p, tab) %}
+{% macro tabs(p, tab) %}{% set just = news(p.id) %}
 <nav class="tabs" aria-label="Project">
   {% for id, label, url in [('overview', 'Overview', ''), ('timeline', 'Timeline', '/timeline'), ('brief', 'What an AI sees', '/brief'), ('imports', 'Imports', '/imports')] %}
-  <a href="/p/{{ p.id }}{{ url }}" {% if tab == id %}aria-current="page"{% endif %}>{{ label }}</a>
+  <a href="/p/{{ p.id }}{{ url }}" {% if tab == id %}aria-current="page"{% endif %}>{{ label }}{% if id == 'timeline' and just %} <span class="count" title="Changed in the last five minutes">{{ just }}</span>{% endif %}</a>
   {% endfor %}
 </nav>
+{% endmacro %}
+
+{% macro add_form(p, get) %}
+<details class="add" id="add"><summary hidden>Add an entry</summary>
+  <form class="panel pad fields sec" method="post" action="/p/{{ p.id }}/entries">{% if get.fact %}<input type="hidden" name="fact" value="{{ get.fact }}">{% endif %}
+    <div class="row">
+      <label>Kind<select name="kind" id="entry-kind">{% for k in ['decision', 'status', 'question', 'deadline', 'event', 'goal', 'lesson', 'note', 'person', 'link', 'summary'] %}<option value="{{ k }}" {% if get.kind == k %}selected{% endif %}>{{ KIND_LABEL[k] }}</option>{% endfor %}</select></label>
+      <label data-for="decision deadline event" data-needed="deadline">Date <span class="req">(required)</span><input name="date" type="date" value="{{ (get.date or '')[:10] }}"></label>
+      <label data-for="deadline event">Time<input name="time" type="time" value="{{ (get.date or '')[11:16] }}"></label>
+    </div>
+    <label>What<textarea name="text" required maxlength="4000">{{ get.text or '' }}</textarea></label>
+    <label data-for="decision" data-needed="decision">Why <span class="req">(required)</span><textarea name="why" maxlength="4000">{{ get.why or '' }}</textarea></label>
+    <div class="actions"><button class="primary">Add entry</button><button type="button" data-close="add">Cancel</button></div>
+  </form>
+</details>
+{% endmacro %}
+
+{# a switch carries what it showed #}
+{% macro switch(p, c, on, label='') %}
+<form class="wf" method="post" action="/p/{{ p.id }}/activation" data-keep-scroll><button class="switch" role="switch" aria-checked="{{ 'true' if on else 'false' }}" aria-label="{{ 'Turn off' if on else 'Turn on' }} {{ label or c.name }}"></button><div class="t">{{ caller() }}</div><input type="hidden" name="workflow" value="{{ c.workflow_id }}"><input type="hidden" name="version" value="{{ c.version }}"><input type="hidden" name="on" value="{{ '0' if on else '1' }}"></form>
 {% endmacro %}
 
 {% macro import_tabs(tab) %}
 <nav class="tabs" aria-label="Import"><a href="/import" {% if tab == 'one' %}aria-current="page"{% endif %}>One project</a><a href="/import/all" {% if tab == 'all' %}aria-current="page"{% endif %}>All my projects</a></nav>
 {% endmacro %}
 
+{% macro ai_choice(base, ai, AIS, extra='') %}
+<nav class="seg" aria-label="Your AI">{% for id, label in AIS.items() %}<a href="{{ base }}?ai={{ id }}{{ extra }}" data-ai="{{ id }}" {% if id == ai %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% endmacro %}
+
+{# every AI's prompt is on the page, so choosing another one loses nothing #}
+{% macro prompt(ai, prompts, blank='', only='') %}
+<div class="actions mt"><button type="button" class="primary" data-copy="prompt" {% if blank %}data-first="import-project"{% endif %}>Copy the prompt</button><details class="fold inline" {% if only %}open{% endif %}><summary>See the prompt</summary><pre class="code" id="prompt" {% if blank %}data-name="{{ blank }}"{% endif %}>{{ only or prompts[ai] }}</pre></details></div>
+{% if not only %}{% for id, text in prompts.items() %}<pre hidden data-prompt="{{ id }}">{{ text }}</pre>{% endfor %}{% endif %}
+{% endmacro %}
+
 {% macro drafts(pending) %}
-<section class="sec"><header><h2>Workflow drafts</h2><span class="n">{{ pending|length }} waiting</span></header>
-<div class="panel">{% for v in pending %}
-  <div class="fact"><h3><a href="/w/{{ v.workflow_id }}?v={{ v.version }}">{{ v.name }}</a></h3><p class="muted">{{ v.purpose }}</p>
-  <div class="meta">{{ chip(v.source) }}<span>{{ v.steps|length }} steps</span>{% if v.card_state == 'active' %}<span>a new version of a workflow you already use</span>{% elif v.source_type == 'learned' %}<span>from your timeline</span>{% elif v.citation_url %}<span>from {{ v.citation_url|linkify }}</span>{% endif %}</div>
-  <div class="actions"><a class="btn sm" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read the steps</a></div></div>
-{% endfor %}</div></section>
+<section class="sec" id="drafts"><header><h2>Workflow drafts</h2><span class="n">{{ pending|length }}</span></header>
+<ul class="entries">{% for v in pending %}<li class="entry s-{{ v.source }}"><div class="body"><div class="t">{{ v.name }}</div>{{ chip(v.source) }}<a class="btn sm" href="/w/{{ v.workflow_id }}?v={{ v.version }}">Read it</a></div></li>{% endfor %}</ul></section>
 {% endmacro %}
 
 {% macro steps(v, evidence={}) %}
@@ -75,56 +82,52 @@
 <div class="copybox"><pre class="code" id="{{ id }}">{{ text }}</pre><button type="button" class="sm" data-copy="{{ id }}">Copy</button></div>
 {% endmacro %}
 
-{% macro facts(import_id, rows) %}
-{% set clean = rows|selectattr('clean')|rejectattr('action')|list %}
-{% set waiting = rows|selectattr('needs_review')|rejectattr('clean')|list %}
-{% set glance = rows|selectattr('classification', 'equalto', 'duplicate')|rejectattr('action')|rejectattr('exact')|list %}
-{% set rest = rows|rejectattr('needs_review')|reject('in', glance)|list %}
-{% for f in waiting|sort(attribute='classification') %}{{ fact(f) }}{% endfor %}
-{% if clean %}<div class="fact group" id="ready">
-  <div class="actions"><span class="label ok">{{ clean|length }} with no conflict</span><span>New to your notebook. The AI named a source for {{ 'it' if clean|length == 1 else 'each' }}, which we cannot check.</span><form method="post" action="/imports/{{ import_id }}/accept-clean" data-keep-scroll>{% for f in clean %}<input type="hidden" name="fact" value="{{ f.id }}">{% endfor %}<button class="primary sm">Add {{ 'this one' if clean|length == 1 else 'these ' ~ clean|length }}</button></form></div>
-  <ul class="cleanlist">{% for f in clean %}<li>{{ f.text|linkify }} <span class="muted small">{{ KIND_LABEL[f.kind] }}</span></li>{% endfor %}</ul>
-  <details class="fold"><summary>Decide one by one</summary>{% for f in clean %}{{ fact(f) }}{% endfor %}</details>
-</div>{% endif %}
-{% if glance %}<div class="fact group">
-  <div class="actions"><span class="label dim">{{ glance|length }} may already be known</span><span>Nearly the same words. Look for a difference that matters.</span></div>
-  {% for f in glance %}<div class="glance"><div><span class="lab">Notebook</span>{% if f.matched.date %}<b>{{ f.matched.date|day }}</b> {% endif %}{{ f.matched.text|linkify }}</div><div><span class="lab">{{ SOURCE_LABEL.get(f.ai, 'The AI') }}</span>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</div>
-  <form method="post" action="/review/{{ f.id }}" data-keep-scroll class="actions"><input type="hidden" name="shown" value="{{ f.shown }}"><button class="sm" name="action" value="keep_notebook">Same, leave it</button><button class="sm quiet" name="action" value="use_import">Use {{ SOURCE_LABEL.get(f.ai, 'the AI') }}'s</button>{% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Keep both</button>{% endif %}</form></div>{% endfor %}
-</div>{% endif %}
-{% if rest %}<details class="fact fold"><summary>{{ rest|length }} already known, word for word, or already decided</summary>{% for f in rest %}{{ fact(f) }}{% endfor %}</details>{% endif %}
+{# ---- review ---- #}
+
+{% macro side(head, x, day='') %}{% set when = day or x.date %}<div class="lab">{{ head }}</div>{% if when %}<div class="d">{{ when|day }}</div>{% endif %}<div class="tx">{{ x.text|linkify }}</div>{% if x.why %}<div class="why">{{ x.why|linkify }}</div>{% endif %}{% endmacro %}
+
+{% macro named(ai) %}{{ SOURCE_LABEL[ai] if ai in SOURCE_LABEL and ai not in ('other', 'import') else 'the AI' }}{% endmacro %}
+
+{# two values, and one button under each #}
+{% macro pair(f) %}
+{% set ai = named(f.ai)|trim %}{% set label = f|versus %}
+<div class="fact" id="{{ f.id }}">
+  <div class="vs"><span class="label warn">{{ label }}</span>{% if KIND_LABEL[f.kind]|lower not in label|lower %} <span class="muted small">{{ KIND_LABEL[f.as_kind] }}</span>{% endif %}</div>
+  <form class="pair" method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}">
+  {% if f.rival %}{% set other = named(f.rival.ai)|trim %}
+    <div class="box">{{ side(other ~ ' said', f.rival) }}<button name="action" value="pick_other">Use this</button></div>
+    <div class="box">{{ side(ai ~ (' also said' if f.rival.import_id == f.import_id else ' said'), f) }}<button name="action" value="pick_this">Use this</button></div>
+  {% else %}{% set mine, theirs = f.matched.date or '', f.their_date or '' %}{% set is_date = f.matched.kind == 'deadline' or (f.matched.kind == 'event' and f.kind in ('deadline', 'event')) %}
+    {% set dated = is_date and mine and theirs and mine[:10] != theirs[:10] %}{% set timed = is_date and not dated and 'T' in mine and 'T' in theirs and mine != theirs %}
+    <div class="box">{{ side('Your notebook' ~ {'done': ', done'}.get(f.matched.state, ''), f.matched) }}<button class="primary" name="action" value="keep_notebook">Keep {{ mine[:10]|day if dated else (mine|clocktime) if timed else 'yours' }}</button></div>
+    <div class="box">{{ side(ai, f, theirs if dated or timed else '') }}{% if f.matched.why and not f.why and not dated and not timed %}<div class="why">Replaces your reason.</div>{% endif %}<button name="action" value="{{ 'use_date' if dated or timed else 'use_import' }}">{{ 'Use ' ~ theirs[:10]|day if dated else 'Use ' ~ theirs|clocktime if timed else 'Use ' ~ ai ~ "'s" }}</button></div>
+  {% endif %}
+  </form>
+  <div class="foot">{{ details(f, ai) }}{% if f.rival %}{{ details(f.rival, named(f.rival.ai)|trim, 'About the first') if f.rival.flags or f.rival.import_id != f.import_id }}<form method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}"><button class="link" name="action" value="pick_neither">Skip both</button></form>{% endif %}</div>
+</div>
 {% endmacro %}
 
-{% macro fact(f) %}
-{% set ai = SOURCE_LABEL.get(f.ai, 'The AI') %}
-{% set check = f.classification == 'new' and f.flags %}
-<div class="fact {{ 'look' if not f.action and (check or f.classification == 'conflict') }}" id="{{ f.id }}">
-  <div class="meta"><span class="label {{ 'warn' if check or f.classification == 'conflict' else 'ok' if f.classification == 'new' else 'dim' }}">{{ 'Conflict' if f.classification == 'conflict' else 'Already known' if f.classification == 'duplicate' else 'Check this' if check else 'New' }}</span><span>{{ KIND_LABEL[f.kind] }}</span>{% if f.classification == 'conflict' %}<span>{{ f|plain_reason }}</span>{% endif %}</div>
-  {% if f.matched and f.classification != 'new' %}
-  <div class="pair">
-    <div class="side-a"><div class="lab">In your notebook, written by {{ 'you' if f.matched.source == 'user' else SOURCE_LABEL[f.matched.source] }}</div>{% if f.matched.date %}<div class="d">{{ f.matched.date|day }}</div>{% endif %}{{ f.matched.text|linkify }}{% if f.matched.why %}<div class="why muted">Why: {{ f.matched.why }}</div>{% endif %}</div>
-    <div class="side-b"><div class="lab">{{ ai }} says</div>{% if f.date %}<div class="d">{{ f.date|day }}</div>{% endif %}{{ f.text|linkify }}{% if f.why %}<div class="why muted">Why: {{ f.why }}</div>{% endif %}</div>
-  </div>
-  {% else %}
-  <p class="claim">{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</p>{% if f.why %}<p class="muted">Why: {{ f.why }}</p>{% endif %}
-  {% endif %}
-  {% if f.near %}<div class="side-a small near"><div class="lab">Closest thing in your notebook</div>{% if f.near.date %}<b>{{ f.near.date|day }}</b> {% endif %}{{ f.near.text|linkify }}</div>{% endif %}
-  <p class="evq">{{ f|source_line(ai) }}</p>
-  {% if f.flags and f.classification != 'duplicate' %}<ul class="flags">{% for x in f.flags %}<li>{{ x|flagtext(ai) }}</li>{% endfor %}</ul>{% endif %}
-  {% if f.action %}<p class="evq">You chose: {{ {'accept': 'add it', 'use_import': 'use the import', 'use_date': 'use its date', 'keep_notebook': 'keep the notebook', 'keep_both': 'keep both', 'reject': 'reject'}[f.action.action] }}.</p>
-  {% else %}
-  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}">
-    {% if f.classification == 'conflict' %}{% set dated = f.matched.date and f.date and f.matched.date[:10] != f.date[:10] %}
-    <button class="sm primary" name="action" value="keep_notebook">{{ 'Keep ' ~ f.matched.date[:10]|day if dated else 'Keep the notebook' }}</button>
-    {% if dated %}<button class="sm" name="action" value="use_date">Use {{ f.date[:10]|day }}</button>{% else %}<button class="sm" name="action" value="use_import">Use {{ ai }}'s</button>{% endif %}
-    {% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Keep both</button>{% endif %}
-    {% elif f.classification == 'duplicate' %}
-    <button class="sm" name="action" value="use_import">Not the same, use {{ ai }}'s</button>
-    {% if f.kind not in ('summary', 'status') %}<button class="sm quiet" name="action" value="keep_both">Not the same, keep both</button>{% endif %}
-    {% else %}
-    <button class="sm" name="action" value="accept">Add it</button>
-    <button class="sm" name="action" value="reject">Reject</button>
-    {% endif %}
-  </form>
-  {% endif %}
+{% macro details(f, ai, word='Details') %}<details class="fold small"><summary>{{ word }}</summary><p class="evq">{% if f.matched or f.rival or f.near %}{{ f|why_held }} {% endif %}{{ f|source_line(ai) }}</p>{% if f.flags %}<p class="evq">{{ f|warnings(ai)|join(' ') }}</p>{% endif %}</details>{% endmacro %}
+
+{% macro single(f) %}
+{% set ai = named(f.ai)|trim %}
+<div class="fact one" id="{{ f.id }}">
+  <div class="t"><p class="muted small">{{ KIND_LABEL[f.as_kind] }}</p><p class="claim">{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text|linkify }}</p>{% if f.why %}<p class="why">{{ f.why|linkify }}</p>{% endif %}
+  {% if f|warning(ai) %}<p class="flag">{{ f|warning(ai) }}</p>{% endif %}
+  {% set beside = f.near or f.matched or f.peer %}{% if beside %}<p class="near"><span class="lab">{{ f|beside_label }}</span>{% if beside.date %}<b>{{ beside.date|day }}</b> {% endif %}{{ beside.text|linkify }}{% if beside.why %} <span class="why">{{ beside.why|linkify }}</span>{% endif %}</p>{% endif %}
+  {{ details(f, ai) }}</div>
+  <form class="actions" method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}"><button name="action" value="{{ 'keep_both' if f.matched else 'accept' }}">Add</button><button name="action" value="reject">Skip</button></form>
 </div>
+{% endmacro %}
+
+{% macro card(f) %}{{ pair(f) if f.rival or f.same_slot or (f.matched and f.classification == 'conflict') else single(f) }}{% endmacro %}
+
+{% macro fine(f) %}
+<li class="fact fineline" id="{{ f.id }}"><details><summary>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }} <span class="muted small">{{ KIND_LABEL[f.as_kind] }}</span>{% if f.why %} <span class="why">{{ f.why }}</span>{% endif %}</summary><p class="evq">{{ f|source_line(named(f.ai)|trim) }}</p></details>
+<form method="post" action="/review/{{ f.id }}" data-keep-scroll><input type="hidden" name="shown" value="{{ f.shown }}"><button class="sm quiet" name="action" value="reject">Skip</button></form></li>
+{% endmacro %}
+
+{% macro settled(f, project_id, gone) %}
+{% set out = f.action.action in ('reject', 'keep_notebook') or gone %}
+<li>{% if f.date %}<b>{{ f.date|day }}</b> {% endif %}{{ f.text }} <span class="muted small">{{ 'Added, then removed' if gone else {'accept': 'Added', 'use_import': 'Used', 'use_date': 'Used its date', 'keep_notebook': 'Kept yours', 'keep_both': 'Kept both', 'reject': 'Skipped'}[f.action.action] }}</span>{% if out %} <a class="small" href="{{ anyway(f) }}">Add it anyway</a>{% endif %}</li>
 {% endmacro %}

@@ -25,3 +25,14 @@ uv 0.12.19, Python 3.12.14 (uv-managed), git 2.50.1, gh 2.97.0, claude 2.1.323, 
 | 16 | The mass import preview is kept in memory | The tables are append-only, so staging there would keep projects the user chose to skip |
 | 17 | In an empty project, "a number the notebook has not seen" is not flagged | It fired on almost every claim, so it warned about nothing. Weak evidence and low confidence still flag |
 | 18 | A date within 7 days of a deadline is held and shown beside it | A real reply said Dec 4 for our Dec 3 talk in different words, and word matching called it new |
+| 19 | Two review states, decided on the server | Four states and seven buttons made a new user hesitate (stress test report, Dec 1, kept out of git in `data/`). "Looks fine" is exactly the old strict test, never wider |
+| 20 | A conflict is two boxes, and each box is the button | Ro's order. "Keep both" is gone from the page; the value not picked stays under Done |
+| 21 | Same date with no shared subject is held, not pick-one | Pick-one would overwrite an unrelated deadline. It still can never be added in one click |
+| 22 | A second status in one reply becomes a note | A project has one status. Two in one reply are two facts, not a contradiction. A status that disagrees with the notebook's own still conflicts |
+| 23 | Claims of one reply that disagree are found before anything is added | "Add all 22" added 21 and explained later. Now the number on the button is the number added |
+| 24 | Only the user turns a workflow off | An injected AI could quietly remove the user's rules |
+| 25 | A workflow drafted from a web page has to be edited before it can be kept | Its steps are the page's words about the page's situation |
+| 26 | One tag per line: whoever did the writing | "You" plus "through Claude Code" took people a second to read. The detail is inside the entry |
+| 27 | With two workflows on, the brief drops their "done when" checks before it drops history | A second workflow pushed out 7 events, 1 link and 1 note. `get_workflow` still has the checks |
+| 28 | Waiting claims are compared with each other in one pass, and "Add all" writes exactly what was judged | Layered checks let a third contradiction, a second import or a later click slip something through |
+| 29 | An import sent over MCP never looks fine | A connected AI could forge "the user said so" |

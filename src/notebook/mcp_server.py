@@ -8,7 +8,10 @@ app. See docs/architecture.md.
 from __future__ import annotations
 
 import functools
+import re
+import sqlite3
 import sys
+import unicodedata
 from typing import Any, Literal
 
 from mcp.server import MCPServer
@@ -20,7 +23,7 @@ from . import context as session_context
 from . import propose as proposals
 from . import urlfetch
 from .imports import Imports
-from .store import Notebook, NotebookError
+from .store import Notebook, NotebookError, clean_via
 from .workflows import Workflows
 
 INSTRUCTIONS = """\
@@ -49,7 +52,7 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
 WRITE_WEB = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
 
 
-RESERVED = {"app", "cli", "seed", "import", "seed-library", "url-import", "eval"}
+RESERVED = {"app", "cli", "seed", "import", "seed-library", "url-import", "eval", "you", "user", "me", "notebook app"}
 
 
 def client_name(ctx: Context) -> str:
@@ -59,9 +62,13 @@ def client_name(ctx: Context) -> str:
         name = params.client_info.name if params and params.client_info else None
     except Exception:
         name = None
-    name = (name or "mcp-unknown").strip()[:60]
+    try:  # cleaned first, so nothing hides behind characters that are stripped later or look like others
+        plain = unicodedata.normalize("NFKC", name or "mcp-unknown")
+        name = clean_via("".join(ch for ch in plain if unicodedata.category(ch) not in ("Cf", "Mn", "Me")))
+    except NotebookError:
+        name = "mcp-unknown"
     # these mean "the user, in the app" elsewhere, so a client may not go by them
-    return f"mcp:{name}" if name.lower() in RESERVED else name
+    return f"mcp:{name}" if re.sub(r"\W+", "", name).casefold() in {re.sub(r"\W+", "", r) for r in RESERVED} else name
 
 
 def source_from_client(via: str) -> str:
@@ -81,12 +88,15 @@ def explain_errors(fn):
             return fn(*args, **kwargs)
         except NotebookError as exc:
             raise ToolError(str(exc)) from exc
+        except sqlite3.OperationalError as exc:
+            raise ToolError("the notebook is busy. Nothing was written. Try again.") from exc
 
     return wrapper
 
 
 def _entry(e: dict) -> dict:
     keys = ("entry_id", "version", "kind", "text", "why", "date", "key", "state", "source", "via", "created_at")
+    e = {**e, "source": e.get("author") or e["source"], "via": e.get("author_via") or e["via"]}
     out = {k: e[k] for k in keys if e.get(k) is not None}
     out["project"] = e["project_id"]
     return out
@@ -183,8 +193,8 @@ def build_server(nb: Notebook | None = None) -> MCPServer:
         This adds a new version. The old one stays in history. Use state='done' for an
         answered question or a met deadline, 'retracted' for something that was wrong."""
         via = client_name(ctx)
-        given = {k: v for k, v in dict(text=text, date=date, why=why, state=state).items() if v is not None}
-        return _entry(nb.edit_entry(entry_id, source=source or source_from_client(via), via=via, **given))
+        given = {k: v for k, v in dict(text=text, date=date, why=why, state=state).items() if v is not None and v.strip()}
+        return _entry(nb.edit_entry(entry_id, source=source or source_from_client(via), via=via, by_ai=True, **given))
 
     @server.tool(annotations=WRITE)
     @explain_errors
@@ -219,13 +229,15 @@ def build_server(nb: Notebook | None = None) -> MCPServer:
     @server.tool(annotations=WRITE)
     @explain_errors
     def activate_workflow(ctx: Context, project: str, id: str, on: bool = True) -> dict[str, Any]:
-        """Switch an approved workflow on or off for a project.
+        """Switch an approved workflow on for a project.
 
         Do this when the user asks for it. While on, its steps appear in
         get_session_context for every AI. A pending workflow cannot be switched on: the
-        user has to approve it in the notebook app first."""
+        user has to approve it in the notebook app first. Only the user can switch one
+        off, in the app, so on=false is refused, and so is switching back on one they
+        switched off."""
         via = client_name(ctx)
-        return wf.activate(project, id, on, source=source_from_client(via), via=via)
+        return wf.activate(project, id, on, source=source_from_client(via), via=via, by_ai=True)
 
     @server.tool(annotations=WRITE)
     @explain_errors
@@ -244,11 +256,13 @@ def build_server(nb: Notebook | None = None) -> MCPServer:
             raise NotebookError("source_type must be 'research' with a citation, or left out.")
         if card.get("source_type") != "research":  # an AI cannot claim the user wrote it or the timeline shows it
             card["source_type"] = "learned" if base and base["source_type"] == "learned" else "user"
+        if base and "from-url" in base["tags"] and base["state"] == "pending":  # rewording it does not make it the user's own words
+            card["tags"] = [*(card.get("tags") if isinstance(card.get("tags"), list) else []), "from-url"]
         if isinstance(card.get("steps"), list):
             card["steps"] = [{k: v for k, v in s.items() if k in ("do", "done_when")} if isinstance(s, dict) else s
                              for s in card["steps"]]
         v = wf.save_pending(card, source=source_from_client(via), via=via, workflow_id=replaces,
-                            origin_project=project or (base or {}).get("origin_project"))
+                            origin_project=base["origin_project"] if base else project)
         return {"id": v["workflow_id"], "version": v["version"], "state": "pending",
                 "next": "The user has to approve this in the notebook app before any AI can load it."}
 
@@ -260,7 +274,10 @@ def build_server(nb: Notebook | None = None) -> MCPServer:
         Every fact is compared with the notebook and sorted into new, duplicate or conflict.
         Nothing is added to the notebook: the user accepts or rejects each fact in the app.
         Tell the user how many facts are waiting."""
-        r = Imports(nb).run(json, project=project, via=client_name(ctx))
+        imp = Imports(nb)
+        if len(imp.queue()) > 600:
+            raise NotebookError("too much is waiting for the user's review already. Ask them to go through it first.")
+        r = imp.run(json, project=project, via=client_name(ctx))
         r["next"] = "Nothing was merged. The user reviews these in the notebook app, under Review."
         return {k: v for k, v in r.items() if v is not None}
 

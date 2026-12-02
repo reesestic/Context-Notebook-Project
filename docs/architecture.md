@@ -46,9 +46,9 @@ flowchart LR
 
 ## Choices worth defending in Q&A
 
-1. **The user is the only one who can approve.** No MCP tool accepts an imported fact, approves a workflow, or deletes anything. Tested in `tests/test_mcp_stdio.py::test_pending_gate`.
+1. **The user is the only one who can approve.** No MCP tool accepts an imported fact, approves a workflow, or deletes anything. Tested in `tests/test_mcp_stdio.py::test_pending_gate`. An AI can turn an approved workflow on. It cannot turn one off, or turn back on one the user turned off (`tests/test_stress.py`).
 2. **Append-only by trigger.** The database refuses UPDATE, DELETE and INSERT OR REPLACE on history. An AI that writes something wrong through MCP can be corrected but cannot hide it. It is still your file: a program that drops the triggers, as our own demo reset does, can change anything.
-3. **`source` and `via`.** `source` is what the writer claims. `via` is the client name from the MCP handshake, which the model does not choose. The app points out a mismatch.
+3. **`source` and `via`.** `source` is what the writer claims. `via` is the client name from the MCP handshake, which the model does not choose. Each line carries one tag, and the channel decides it, not the claim: an AI that says its words are yours still shows as itself. Version and channel are inside the entry.
 4. **No model inside.** The classifier and the proposal are fixed code. The connected AI can improve a draft, and that draft waits for the user too.
 5. **The proposal** takes Agent Workflow Memory (Wang et al., 2024, https://arxiv.org/abs/2409.07429), which induces reusable routines from an agent's past tasks, and applies it to a person's project history. Our input is the notebook timeline, each step cites entries, and nothing is kept until the user says so.
 
@@ -56,7 +56,9 @@ flowchart LR
 
 - The review gate covers the MCP channel. An AI that also has shell access on the same machine could edit the files or call the local web app. That is true of any local file and we do not claim otherwise.
 - `via` is the name a client gives at connection. A dishonest client program could lie. A model inside an honest client cannot.
-- The classifier compares words, not meaning. On three held-out sets it caught 8, 10 and 10 of 14 conflicts (`eval/results.md`). Claims filed as already known are shown next to the matching entry unless they are word for word the same, so a person can catch what it missed. That last part was not tested with people.
+- The classifier compares words, not meaning. On three held-out sets it caught 8, 10 and 10 of 14 conflicts (`eval/results.md`). Claims filed as already known are shown next to the matching entry unless they are word for word the same, so a person can catch what it missed. That last part was not tested with people. Dates get extra rules (same day, or a week apart, with a shared subject or hour), and those rules also compare words and a short list of synonyms.
+- A conflict makes the user pick one of two. When both were true, the other one stays readable under Done with a link that adds it by hand.
+- A claim on the same day as a deadline, with nothing else in common, is held with Add and Skip, not pick-one. Picking would overwrite an unrelated deadline.
 - The size estimate is ours. `tests/test_context.py` and `tests/test_review_1.py` check it against the o200k_base tokenizer, including on hashes, digits, CJK and emoji. Romanized Chinese and random letters in Arabic, Hindi, Thai or Korean script can still go past 1,500 (about 2,300 at worst). Claude's own count is unverified.
 - An AI only uses the notebook if it looks. In our eval Codex skipped it once in five planned runs (`eval/results.md`). `notebook link` adds a one-line pointer to AGENTS.md and CLAUDE.md.
 - `import_workflow_from_url` sends a request, so it accepts only short addresses with no query over MCP. A path can still carry a little data out.
@@ -72,6 +74,6 @@ Automatic collection of workflows with no review is left out on purpose: the han
 1. The user picks their main AI and sends it one prompt (`prompts/all/`), or for Claude uploads the data export ZIP.
 2. `bulk.read` turns that into projects with claims. It is forgiving: several replies can be pasted together, a reply that was cut off keeps every whole project and names the one it lost, and a bad claim is dropped and counted. A repair only makes a claim look weaker, never stronger.
 3. The preview lives in memory only. A project the user does not pick is never written (`tests/test_bulk.py::test_the_whole_way_through` checks the files).
-4. Each picked project becomes one ordinary import, so every claim still waits for review. With more than two imports open, Review shows one line per project and one button for the claims with no conflict and no flag.
+4. Each picked project becomes one ordinary import, so every claim still waits for review. Review has two states. **Looks fine**: new, sourced, nothing against it, and one button adds exactly what it lists. **Needs you**: pick one of two values, or Add or Skip. Every count in the app comes from the same field.
 
 Limits, all real: the ZIP reader follows third-party notes on Claude's export format (`docs/sources.md`), not an official schema, and has only been run on made-up files. ChatGPT's export is refused, because it reportedly does not say which chat belongs to which project. Chats are never read. Not reachable over MCP.

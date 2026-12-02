@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from . import db
-from .store import Notebook, NotebookError
+from .store import Notebook, NotebookError, written
 
 TITLES = {
     "summary": "Summary", "status": "Status", "goal": "Goals", "deadline": "Deadlines",
@@ -106,9 +106,13 @@ def _sync_project(nb: Notebook, project_id: str) -> None:
 
 
 def _project_md(project: dict, history: list[dict]) -> str:
-    latest: dict[str, dict] = {}
+    versions: dict[str, list[dict]] = {}
     for row in history:
-        latest[row["entry_id"]] = row
+        versions.setdefault(row["entry_id"], []).append(row)
+    latest = {}
+    for eid, rows in versions.items():
+        by = written(rows)
+        latest[eid] = {**rows[-1], "author": by["source"], "author_via": by["via"]}
     out = [f"# {project['name']}", "", f"Project id: `{project['id']}`", ""]
     for kind, title in TITLES.items():
         rows = [e for e in latest.values() if e["kind"] == kind and e["state"] != "retracted"]
@@ -124,7 +128,7 @@ def _project_md(project: dict, history: list[dict]) -> str:
             out.append("- " + " ".join(bits))
             if e["why"]:
                 out.append(f"  - Why: {' '.join(e['why'].split())}")
-            out.append(f"  - From {e['source']} via {e['via']}, {e['created_at']}, "
+            out.append(f"  - From {e['author']} via {e['author_via']}, {e['created_at']}, "
                        f"{e['entry_id']} v{e['version']}")
         out.append("")
     return "\n".join(out)

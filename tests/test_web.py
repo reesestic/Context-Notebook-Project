@@ -14,8 +14,8 @@ def web(nb):
 
 
 def test_empty_states(web):
-    for path, text in [("/", "No projects yet"), ("/review", "Nothing is waiting"), ("/workflows", "No workflows yet"),
-                       ("/search", "Type something"), ("/import", "Paste the answer"), ("/connect", "Claude Code")]:
+    for path, text in [("/", "No projects yet"), ("/review", "Nothing to review"), ("/workflows", "No workflows yet"),
+                       ("/search", "Type something"), ("/import", "Paste its reply"), ("/connect", "Claude Code")]:
         r = web.get(path)
         assert r.status_code == 200 and (text in r.text or text.replace("&#39;", "'") in r.text), path
 
@@ -40,10 +40,10 @@ def test_errors_show_on_the_page(web, project):
 
 def test_edit_and_history(web, nb, project):
     e = nb.add_entry(project, "deadline", "Talk", date="2099-12-02")
-    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Talk", "date": "2099-12-03", "state": "active"})
+    web.post(f"/e/{e['entry_id']}/edit", data={"text": "Talk", "date": "2099-12-03", "state": "active", "shown": "1"})
     r = web.get(f"/e/{e['entry_id']}")
     assert "Dec 2, 2099" in r.text and "Dec 3, 2099" in r.text
-    web.post(f"/e/{e['entry_id']}/edit", data={"state": "done", "next": "project"})
+    web.post(f"/e/{e['entry_id']}/edit", data={"state": "done", "shown": "2"})
     assert nb.entry(e["entry_id"])["state"] == "done"
 
 
@@ -69,10 +69,13 @@ def test_search(web, nb, project):
 
 def test_switch_workflow(web, nb, project):
     seeds.install(nb)
-    web.post(f"/p/{project}/activation", data={"workflow": "context-habits", "on": "1"})
+    web.post(f"/p/{project}/activation", data={"workflow": "context-habits", "version": "1", "on": "1"})
     assert [c["workflow_id"] for c in Workflows(nb).active_for(project)] == ["context-habits"]
     assert "Context habits" in web.get(f"/p/{project}").text
-    web.post(f"/p/{project}/activation", data={"workflow": "context-habits", "on": "0"})
+    for bad in ({"on": "0"}, {"version": "1"}, {"on": "0", "version": "2"}, {"on": "maybe", "version": "1"}):  # stale or incomplete
+        web.post(f"/p/{project}/activation", data={"workflow": "context-habits", **bad})
+    assert len(Workflows(nb).active_for(project)) == 1
+    web.post(f"/p/{project}/activation", data={"workflow": "context-habits", "version": "1", "on": "0"})
     assert Workflows(nb).active_for(project) == []
 
 
@@ -84,15 +87,18 @@ def test_import_review_flow(web, nb, project):
               '{"kind":"goal","text":"Be clear","confidence":"high","evidence":{"type":"user_said","detail":"chat"}},'
               '{"kind":"note","text":"Invented","confidence":"low"}]}')
     r = web.post("/import", data={"json": export})
-    assert "3 claims checked" in r.text and "Conflict" in r.text
-    iid = Imports(nb).imports()[0]["id"]
-    r = web.post(f"/imports/{iid}/accept-clean")
-    assert "1 claim added" in r.text
+    assert "3 items from" in r.text and "Different date" in r.text and "Looks fine" in r.text
+    imp = Imports(nb)
+    iid = imp.imports()[0]["id"]
+    assert "Nothing was chosen" in web.post(f"/imports/{iid}/accept-clean").text and nb.entries(project, kind="goal") == []
+    r = web.post(f"/imports/{iid}/accept-clean", data={"fact": [f"{iid}-1"]})
+    assert "Added 1." in r.text
     r = web.get("/review")
     assert "Keep Dec 3, 2099" in r.text and "Use Dec 4, 2099" in r.text
-    web.post(f"/review/{iid}-0", data={"action": "use_date"})
-    web.post(f"/review/{iid}-2", data={"action": "reject"})
-    assert "Nothing is waiting" in web.get("/review").text
+    assert "Reload the page" in web.post(f"/review/{iid}-0", data={"action": "use_date"}).text
+    web.post(f"/review/{iid}-0", data={"action": "use_date", "shown": imp.fact(f"{iid}-0")["shown"]})
+    web.post(f"/review/{iid}-2", data={"action": "reject", "shown": imp.fact(f"{iid}-2")["shown"]})
+    assert "Nothing to review" in web.get("/review").text
     assert nb.entries(project, kind="deadline")[0]["date"] == "2099-12-04"
 
 
@@ -104,7 +110,7 @@ def test_bad_import_keeps_what_was_pasted(web, project):
 def test_import_by_file(web, project):
     body = '{"schema_version":"1.0","ai":"gemini","project":"Demo Project","facts":[{"kind":"goal","text":"g","confidence":"high"}]}'
     r = web.post("/import", files={"file": ("x.json", body, "application/json")}, data={"json": ""})
-    assert "1 claims checked" in r.text
+    assert "1 item from" in r.text
 
 
 def test_workflow_pages(web, nb, project):
@@ -112,10 +118,12 @@ def test_workflow_pages(web, nb, project):
     assert "One feature per session" in web.get("/workflows").text
     r = web.get("/w/one-feature-per-session")
     assert "Done when" in r.text and "anthropic.com" in r.text
-    form = {"from_version": "1", "name": "One feature", "purpose": "p", "when_to_use": "w", "tags": "a",
+    form = {"from_version": "1", "latest": "1", "name": "One feature", "purpose": "p", "when_to_use": "w", "tags": "a",
             "step_do": ["First", "Second", ""], "step_done": ["ok", "", ""]}
     r = web.post("/w/one-feature-per-session/tweak", data=form)
-    assert "version 2" in r.text
+    assert "2 versions" in r.text
+    assert "changed after the page was loaded" in web.post("/w/one-feature-per-session/tweak", data=form).text  # a second tab, or a double click
+    assert Workflows(nb).get("one-feature-per-session")["latest"] == 2
     d = web.get("/w/one-feature-per-session/diff?a=1&b=2").text
     assert 'class="dr del"' in d and "Second" in d
     web.post("/w/one-feature-per-session/decide", data={"action": "set_current", "version": "1"})
@@ -129,7 +137,8 @@ def test_pending_draft_approve_and_discard(web, nb, project):
     card = dict(name="Draft", purpose="p", when_to_use="w", steps=["s"])
     wf.save_pending(card, source="codex", via="codex-mcp-client")
     assert "Draft" in web.get("/review").text
-    assert "not in use yet" in web.get("/w/draft").text
+    assert "No AI gets it until you keep it" in web.get("/w/draft").text
+    assert "Reload the page" in web.post("/w/draft/decide", data={"action": "approve"}).text and wf.get("draft")["state"] == "pending"
     web.post("/w/draft/decide", data={"action": "approve", "version": "1"})
     assert wf.get("draft")["state"] == "active"
     wf.save_pending(dict(card, name="Other"), source="codex", via="x")
@@ -142,7 +151,7 @@ def test_propose_from_the_project_page(web, nb, project):
     for t in ("Read the handout", "Wrote the plan", "Built it", "Tested it", "Fixed a bug"):
         nb.add_entry(project, "event", t)
     r = web.post(f"/p/{project}/propose")
-    assert "Keep it?" in r.text and "From your timeline" in r.text
+    assert "Keep and turn on" in r.text and "From your timeline" in r.text
 
 
 def test_big_project_renders(web, nb, project):
@@ -156,4 +165,7 @@ def test_big_project_renders(web, nb, project):
 
 def test_claimed_user_text_shows_which_ai_wrote_it(web, nb, project):
     nb.record_decision(project, "Ship it", "ready", source="user", via="codex-mcp-client")
-    assert 'class="who s-codex">through Codex' in web.get(f"/p/{project}").text
+    page = web.get(f"/p/{project}/timeline").text
+    assert 'class="who s-codex">Codex' in page and 'class="who s-user"' not in page.split("Ship it")[1].split("</li>")[0]
+    e = nb.entries(project, kind="decision")[0]
+    assert "your words, through Codex" in web.get(f"/e/{e['entry_id']}").text

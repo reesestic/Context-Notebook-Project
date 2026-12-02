@@ -2,16 +2,12 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Timeline, {{ p.name }}{% endblock %}
 {% block main %}
-<div class="head"><div><h1>{{ p.name }}</h1></div></div>
+<div class="head"><div><h1>{{ p.name }}</h1></div><a class="btn" href="#add">Add an entry</a></div>
 {{ parts.tabs(p, tab) }}
-<p class="muted">{% if truncated %}The latest {{ shown }} changes to this project, newest first. Older ones are in history.jsonl in the project folder.{% else %}Everything written to this project, in the order it was written, newest first.{% endif %} An edit keeps the old version.</p>
+{{ parts.add_form(p, request.query_params) }}
+{% if kinds %}<nav class="chips" aria-label="Show"><a href="/p/{{ p.id }}/timeline" {% if not kind %}aria-current="true"{% endif %}>All</a>{% for k in kinds %}<a href="/p/{{ p.id }}/timeline?kind={{ k }}" {% if kind == k %}aria-current="true"{% endif %}>{{ KIND_LABEL[k] if k in ('status', 'summary') else PLURAL[k]|capitalize }}</a>{% endfor %}</nav>{% endif %}
 {% for d, rows in days %}
-<section class="tl-day mt"><h2>Written {{ d|day }}</h2>
-<ul class="entries">{% for e in rows %}
-  <li class="entry s-{{ e.source }} {{ 'done' if not e.is_latest or e.state == 'retracted' }}">
-    <div class="body"><span class="kindname">{{ KIND_LABEL[e.kind] }}</span><div class="t"><div class="tx">{{ e.text|linkify }}</div>
-    <div class="meta">{{ parts.author(e) }}<span>{{ e.created_at|clock }}</span>{% if e|channel and not e|hand %}<span>{{ e|channel }}</span>{% endif %}{% if e.date %}<span>dated {{ e.date|day }}</span>{% endif %}{% if e.version > 1 %}<span>version {{ e.version }}</span>{% endif %}{% if e.state != 'active' %}<span>{{ e.state }}</span>{% endif %}{% if not e.is_latest %}<span>replaced later</span>{% endif %}</div></div>
-    <a class="open" href="/e/{{ e.entry_id }}" aria-label="Open history">&rsaquo;</a></div>
-  </li>{% endfor %}</ul></section>
-{% else %}<div class="empty"><h2>No history yet</h2></div>{% endfor %}
+<section class="tl-day"><h2>{{ d|dayname }}</h2><ul class="entries">{% for e in rows %}{{ parts.entry(e, show_kind=not kind, act={'deadline': 'Mark done', 'goal': 'Mark done', 'question': 'Mark answered'}.get(e.kind, '')) }}{% endfor %}</ul></section>
+{% else %}<div class="empty"><h2>Nothing here yet</h2></div>{% endfor %}
+{% if truncated %}<p class="muted">The latest {{ shown }}. The rest is in history.jsonl.</p>{% endif %}
 {% endblock %}
