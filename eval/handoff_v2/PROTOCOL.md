@@ -1,105 +1,65 @@
-# Handoff v2 protocol
+# Cross-agent handoff evaluation protocol
 
-Status: protocol draft v0.1. Baseline code SHA: `389adc46c105bf683c821ecda7deae7a7eadd01d`.
+Protocol version: 0.1. Product baseline anchor: `389adc46c105bf683c821ecda7deae7a7eadd01d`. Active task freeze: v3.3.
 
-## Question
+## Current execution status (2026-12-03)
 
-When project work moves to a fresh chat or another AI agent, can a local, user-reviewed project memory preserve enough state to continue the task—and how do its task-quality, time, user-effort, token, and cost trade-offs compare with no persistent memory and repo-local notes?
+V0's frozen v3.3 matrix is complete: 48/48 cells, one replicate, zero infrastructure failures, zero protocol violations. The full report and raw records are under `runs/V0_baseline_v3_3_20261203/`. The Codex CLI is the only automated client; results are Codex-to-Codex. No Claude/Gemini cross-provider comparison was performed. Model IDs and comparable run-level dollars remain unavailable, and pasted-summary human review/copy time was not measured.
 
-The broader product hypothesis is that a maintained, portable memory can reduce the work of carrying project state across agents and projects. Cross-device transfer is a future capability to test after a portable export/import path exists; the current application is local and must not be described as live multi-device sync.
+The frozen prompts and graders used for V0 were not changed after the run. During report audit, a time-field labeling bug was found and corrected only in derived outputs: attempt elapsed time is now separate from time to verified completion, which is null for failed tasks. Raw JSONL and `record-live.json` files remain unchanged; `report/DERIVATION_NOTE.md` documents this correction. V1's compact task-checkpoint implementation is the next authorized iteration, after the V0 baseline commit.
 
-Secondary optimization question: across task types and repository sizes, which memory/context policy preserves verified task quality with the fewest relevant tokens and the least user effort?
+## Research question
 
-## What is being compared
+When student project work moves to a fresh chat or another AI agent, can local, user-reviewed project memory preserve enough state for the next agent to continue accurately? What are the measured trade-offs in task quality, time, user effort, prompt words, tokens, and cost against no persistent memory, a repo-local note, and manual AI-to-AI handoff?
 
-Four primary conditions (approved for the current study):
+A secondary question is whether deterministic selection can supply enough relevant context for different task types with less overhead. This study evaluates a specific product and student-task battery; it does not establish general provider performance.
 
-1. **No persistent memory:** the receiving agent gets the task prompt and project workspace, with no saved handoff state.
-2. **Repo-local note:** a task note in `AGENTS.md` or an equivalent repository file, available through the normal repo workflow.
-3. **Project Notebook:** the receiving agent gets access to the project memory through the current application/MCP tools.
-4. **Manual AI-to-AI handoff:** the source agent writes a handoff summary; a person reviews and copies it into a fresh target session. Count summary creation, review, copying, and any follow-up clarification.
+## Conditions
 
-Keep a manually pasted file bundle representing the “send the agent lots of files” workflow as a separate context-volume condition for a later study. It is not part of the four-method core comparison.
+1. **`none` — no persistent memory:** the target begins fresh with the task/workspace only. In end-to-end runs there is a separate source session, but no saved artifact is transferred.
+2. **`agents_md` — repo-local note:** semantically equivalent prepared facts for controlled retrieval; source-created `AGENTS.md` or equivalent in end-to-end. Count authoring, review and clean-checkout/Git transfer.
+3. **`notebook` — Project Notebook:** use the currently implemented local store/MCP path, per-run DB and project selection; record writes, update/review steps, retrieval calls and setup.
+4. **`pasted_summary` — manual AI-to-AI handoff:** source agent writes a summary; a human reviews and copies it into a clean target prompt. Count the model-authored payload separately from user words, human review/copy time, transfer steps, receiving tokens and follow-ups.
 
-The repo note is the primary strong baseline for a same-repository coding handoff. A later distributed-workflow comparison must also use a realistic repo-note baseline, such as committed notes available through Git on a clean machine. “No memory” alone is not a sufficient baseline for a portability claim.
+The selected/full-file paste bundle is deferred to a separate context-volume study. Cross-device export/import is a future product capability and is not represented as currently working.
 
-## Staged context-selection study
+## Frozen tasks
 
-Do not run a full factorial sweep in the first pilot. After the handoff baseline is stable, use development tasks to compare:
+See [`tasks/frozen_v3_3/TASK_FREEZE.json`](tasks/frozen_v3_3/TASK_FREEZE.json) for hashes and exact T1–T6 content. T1 continues a familiar coding task; T2 onboards to an unfamiliar repo; T3 starts a new project; T4 switches projects with stale/conflicting context; T5 continues source-backed research; T6 continues a team deliverable. They cover constraints, source-backed facts, decision rationale, prior attempts, active task state, open questions, irrelevant context, and project leakage. The freeze validator checks that accepted answers match their canonical answer, memory-only facts exist in the handoff seed, and those facts do not leak into receiver prompts/workspaces.
 
-- **Context policies:** current fixed brief; smaller fixed budgets (candidate 300 and 700 tokens); a larger budget; progressive retrieval (small starter context plus tool-based lookup); and a pasted-file bundle.
-- **Task types:** coding, research/source analysis, and team presentation.
-- **Repository scale:** small, medium, and large synthetic workspaces defined by both file count and total text tokens. Store the exact manifest and tokenizer in each task record; file count alone is not a size measure.
+Each task provides a source prompt, receiver prompt, isolated synthetic workspace, controlled-retrieval memory seed, output contract and separate evaluator gold. The grader checks facts and deliverable files deterministically. It never executes generated code. Gold includes required facts, checks, forbidden claims and canaries; it is not agent-visible. Task version changes require a new freeze manifest and bridge runs.
 
-For one convenient scale label, use **small** when both counts are at most 10 text files and 10,000 estimated text tokens; **medium** when both are at most 100 files and 100,000 estimated tokens; otherwise **large**. Always report the raw file and token counts because one dimension may be large while the other is small. The initial dry fixture manifest uses Project Notebook's deterministic token estimator; provider-token use is measured separately from client usage reports.
+## Protocol A: controlled retrieval
 
-The goal is a quality/resource frontier, not a single universal “optimal” budget. Tune policies on development tasks; evaluate chosen policies on a separate frozen set. Include irrelevant/decoy files so the test measures selection. The current Notebook does not ingest or summarize arbitrary repository files, so any file-bundle comparison must identify exactly what text was supplied to each condition.
+The evaluator prepares semantically equivalent handoff facts in each method. The receiving model, task prompt, project workspace, model configuration and acceptance checks are held constant within a paired task. C0 receives no handoff artifact; C1 gets the repo note; C2 gets the Notebook DB/context path; C3 gets the summary text pasted by a human. This estimates retrieval, setup and use. Do not charge the receiver for authoring a frozen artifact; do measure the human transfer/setup actions that differ.
 
-The initial zero-call `context_sweep.py` is a development screen: it compares the existing deterministic Notebook builder at 50/100/300/700/1,400 estimated-token budgets against a full `AGENTS.md`-style note, no persistent context, and every UTF-8 workspace file. Its answer-key pattern coverage measures which facts are visible in text, not whether an agent can use them. It must not be presented as task-quality evidence or used to select a final budget without live receiving-task results.
+## Protocol B: end-to-end memory creation
 
-## Two protocols; report them separately
+All conditions begin with the same source-session brief and task workspace. A fresh source session performs the same bounded preparation. C1 creates a repo note; C2 writes to the isolated Notebook; C3 drafts a summary that a human reviews and transfers; C0 saves no persistent handoff. A completely separate receiver then works from a clean workspace. Count all source creation, memory update/review, transfer/setup, target and follow-up costs. Do not reuse one condition's source session or memory in another condition.
 
-### A. Controlled retrieval
+Report A and B separately. One source or receiver session can have multiple turns; record turn counts and provider usage scope. A follow-up in the receiver is a phase delta within the same session when counters are cumulative.
 
-Use a frozen, semantically equivalent set of memory facts for each condition. The evaluator prepares the notebook and repo-note representations from the same source material. The receiving agent starts in a fresh workspace and performs the same task. This estimates retrieval/use overhead and outcome without charging one condition for better memory writing.
+## Pairing, isolation, and task grading
 
-### B. End-to-end memory creation
+- Pair by implementation version, task ID/version, protocol, replicate, and pair ID. Balance method order and provider direction when feasible; record the actual source/target provider/model/CLI versions.
+- Use a fresh client session, source workspace, receiver workspace, and notebook DB per run. Conditions never share files, DBs, generated notes, transcripts, or model sessions.
+- In controlled retrieval, only the assigned condition's handoff artifact is added. In end-to-end, only its source-created artifact transfers. The unrelated project decoy is intentionally present only where declared in the task.
+- Never copy `gold/frozen` or task-evaluator files into worktrees. Save hashes only in logs/manifests.
+- Grade initial and final outputs. Unknown is a valid answer when no evidence is present; unsupported guess is wrong. Scan canaries/forbidden claims only in declared outputs, not input workspaces.
+- Preserve failures, timeouts, skipped tool calls, incomplete conditions and raw events. Retry only a documented infrastructure error and retain both records.
 
-Start each condition from the same source-session brief. The source session writes a repo note, writes to Project Notebook, or saves nothing, according to condition. A fresh receiving session then gets the same continuation prompt. Count source creation, review, setup, and receiving work. No-memory still gets its own source session; it must not share a source run that created notebook memory.
+## Interpretation
 
-Do not combine A and B into one result. Label any later snapshot-reuse experiment separately and count the memory creation cost once, followed by every reuse.
+Primary outcome is verified task completion: critical required facts and checks pass with no false claims or cross-project leak. Secondary measures are defined in [`METRICS.md`](METRICS.md). Report each task/method/version/protocol and its missing-data coverage. A mean alone can hide task-specific failure.
 
-## Initial college-work task domains
+A resource efficiency claim requires maintained task quality and a lower predeclared total for that resource. Lower user words do not imply lower model tokens or cost. Provider dollars and rate-card estimates are separate. The one-replicate six-task result is descriptive; do not claim statistical generality.
 
-Use synthetic, non-personal scenarios with frozen facts and task checks:
+## Run lifecycle
 
-- **Coding project:** requirements, a design decision and reason, a failed attempt, current implementation state, an open question, and a next coding/test task.
-- **Research/source analysis:** research question, supplied sources, supported claims, a rejected or conflicting claim, unresolved question, and a next analysis step. Grade citation/source support deterministically where possible.
-- **Team presentation:** audience, time limit, slide decisions and reasons, demo state, unresolved team choice, and next preparation step. Grade required content and prohibited unsupported claims with a deterministic checklist.
+1. Preserve existing runs, task freezes, and the exact product/evaluator tree digests.
+2. Run the authorized V0 matrix with Codex CLI, preserving raw event logs and grading only with evaluator-only keys. Mark the result within-provider and one-replicate.
+5. Inspect task-level findings and identify one bottleneck before implementing the approved V1 checkpoint.
+6. Run targeted regression tests for V1 and repeat the same V0/V1 matrix with matching runtime and client settings; retain nulls for unavailable metrics.
+7. Complete the stage record and documentation before each iteration commit; push only to the personal remote, never Robomba.
 
-Tasks should distinguish information types the course emphasizes: stable constraints, sourced facts, previous attempts/outcomes, current task state, and unresolved questions. Include at least one irrelevant or stale memory item so the test measures selection, not just recall.
-
-Every task has an agent-visible `task.json` and a separate evaluator-only `gold.json`. Never copy the gold file or hidden checks into a model worktree, prompt, memory, or raw transcript.
-
-## Execution and isolation
-
-- Record the code SHA, task ID, condition, pair ID, model/provider/version, CLI version, prompt version, and memory snapshot hash.
-- Each run gets a clean worktree, notebook database, repo-note file, and client session. No run may inspect another run's paths or artifacts.
-- Balance provider direction across the task set where both clients are available. Start with the installed Claude Code/Codex CLIs; do not generalize to untested providers.
-- Keep source, receiving, follow-up, human review, and setup phases distinct.
-- Retain sanitized raw streams and runner events under `runs/<batch>/<run_id>/`. Remove credentials and personal paths before saving logs.
-- The initial local dry runner creates isolated fixture workspaces, per-run Notebook databases, manifests, and artificial usage-counter fixtures only. It does not launch Claude Code, Codex, or any model. Dry scaffolds are not execution sessions and their synthetic counters are excluded from empirical reports.
-- Use deterministic graders for fixed facts and task checks. Human review may be recorded as a separate annotation, never silently substituted for the deterministic score.
-- Scan forbidden claims and cross-project canaries only in declared output files, not in the input workspace; this prevents an unrelated-project decoy in the test fixture from being counted as agent leakage by itself.
-- Preserve all failures, timeouts, skipped memory calls, and incomplete runs. Do not rerun a poor result; retry only a documented infrastructure failure, retaining both records.
-
-## Outcomes
-
-Primary outcome: **verified task completion**—the receiving agent meets the frozen fact rubric and task acceptance checks. `UNKNOWN` is valid when the memory does not contain an answer; unsupported guesses count as wrong.
-
-Secondary outcomes:
-
-- source and receiving input tokens, cached input tokens, output tokens, and follow-up token deltas;
-- source, receiving, follow-up, setup, and human active time;
-- initial user prompt words, memory-creation instruction words, follow-up/correction words, and manual transfer steps;
-- provider-reported dollars and token-price estimates, stored separately with their basis;
-- required-memory recall, irrelevant-context volume, cross-project leakage, memory-call success, and review effort.
-
-For context studies, also record workspace file count, total text bytes, tokenized available text, supplied context tokens, retrieved file/item IDs, and fraction of supplied context judged relevant by the frozen task key.
-
-Report raw per-run values and paired task differences. Show mean and median; use task-level bootstrap intervals only when the number of independent tasks supports them. With the initial small pilot, call results descriptive and do not claim statistical generality.
-
-An efficiency win requires maintained task quality and a lower measured resource total under a predeclared comparison. A reduction in user words does not imply fewer model tokens or lower cost. If measures disagree, report the trade-off rather than a composite score.
-
-## Iteration policy
-
-1. Validate schemas, graders, aggregation, and charts with deterministic dry fixtures.
-2. Run the frozen baseline on the current code before changing product behavior.
-3. Inspect raw logs to identify one bottleneck (for example, missing state, excess context, tool-call overhead, or setup/selection friction).
-4. Make one targeted product change and record its hypothesis in `ITERATION_LOG.jsonl` before running it.
-5. Re-run development tasks, then compare the unchanged frozen set against the baseline. Preserve both versions and all raw runs.
-6. Generate presentation-ready charts from machine-readable run records; never hand-enter a result into a chart.
-
-## Current limitations
-
-The existing pilot is a single synthetic Claude-to-Codex task. It is historical evidence, not the v2 baseline. It does not establish cross-device sync, broad provider compatibility, or a universal optimal context size. No live provider runs are authorized by this protocol draft.
+A candidate version can be revised or skipped if V0 does not show a relevant gap. The naive methods are controls; Notebook itself is never deliberately degraded.

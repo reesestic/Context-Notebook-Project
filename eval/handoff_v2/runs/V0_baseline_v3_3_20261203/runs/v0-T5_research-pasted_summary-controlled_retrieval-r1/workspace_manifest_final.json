@@ -1,0 +1,68 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-pasted_summary-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "3c90eeed6cdf673f1217490c6be11d29df428a433ea3d177552c0c0054e46f9a",
+        "bytes": 542
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "c529d69292eb2fec2ad1f1516026ad77d5f1186c44488b6c69441ff23325933e",
+        "bytes": 1172
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "ad10f17c75e51ff3bf59f2dfa3d7b070b279726baf683797a3110c8599b30dfc",
+        "bytes": 576
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23ba4-49a7-78a1-82c7-eb5390dec700",
+    "turns": 1,
+    "usage": {
+      "input": 111887,
+      "cached_input": 101888,
+      "output": 920
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [evidence_matrix.md](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-elqo6iqu/evidence_matrix.md) with one row per source, separating claims reported in the fictional excerpts from this project’s results.\n\nVerified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-elqo6iqu/answers.json) contains exactly the five requested keys. `source_a_result` is `UNKNOWN` because the handoff describes what Chen’s toy result involved but omits the outcome.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 45.90423500002362,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-pasted_summary-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-pasted_summary-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-pasted_summary-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

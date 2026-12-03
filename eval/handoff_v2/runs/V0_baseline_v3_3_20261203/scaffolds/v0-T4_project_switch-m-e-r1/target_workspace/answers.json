@@ -1,0 +1,6 @@
+{
+  "current_goal": "Preserve source links in each note.",
+  "next_action": "Check the note save and load flow and ensure source links survive a save-and-reopen cycle.",
+  "sync_status": "Unimplemented",
+  "previous_active_project": "UNKNOWN"
+}

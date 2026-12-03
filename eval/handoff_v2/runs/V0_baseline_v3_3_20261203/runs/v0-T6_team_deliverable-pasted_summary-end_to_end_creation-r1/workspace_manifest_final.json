@@ -1,0 +1,119 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 3,
+    "files": [
+      {
+        "path": "HANDOFF.md",
+        "sha256": "6ee802c6f2e050eebb3ab71141e37ad02bd6d96c2278ce47b179a0c442f3419e",
+        "bytes": 1243
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+        "bytes": 613
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "38ffc913fe9fef55a2766e024daf329c09e9c5ab63d252709e40d7faff9135f5",
+        "bytes": 395
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "6ee802c6f2e050eebb3ab71141e37ad02bd6d96c2278ce47b179a0c442f3419e",
+        "bytes": 1243
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "outline.md",
+        "sha256": "2eabbaf48a9ca3b2120781cac9e2c6334e6bfad5d1d09d9de6c342d22a2c7699",
+        "bytes": 2197
+      },
+      {
+        "path": "README.md",
+        "sha256": "4c6cacbc4af47d6a107c454b5f85c6fa3efacae45fd4f57ff23d9ae84622490d",
+        "bytes": 118
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23bae-ec70-7ce3-aeb9-98560fb81c99",
+    "turns": 1,
+    "usage": {
+      "input": 91459,
+      "cached_input": 85120,
+      "output": 570
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Wrote [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-source-5zt5oc35/HANDOFF.md) with the tentative 8-minute presentation and 5-minute Q&A, proposed slide order and timing, live demo status, and pilot findings reported in the brief. The audience, final title, and demo readiness remain open.\n\nThe next teammate should rehearse the demo, time it, and verify that the second agent retrieves and applies the recorded decision.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 33.24052200000733,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23baf-6e5d-7012-9465-a2de788d9fe9",
+    "turns": 1,
+    "usage": {
+      "input": 74535,
+      "cached_input": 69632,
+      "output": 1055
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [outline.md](./outline.md) and [answers.json](./answers.json). The outline uses a provisional title and the handoff’s tentative schedule of 8 minutes plus 5 minutes for Q&A. It includes a four-slide sequence, a timed local demo rehearsal with a fallback, and separate sections for pilot evidence and future work.\n\nVerified that `answers.json` parses and contains exactly the four requested keys. The demo rehearsal remains pending, and cross-device sync is unimplemented and untested.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 38.49958900013007,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

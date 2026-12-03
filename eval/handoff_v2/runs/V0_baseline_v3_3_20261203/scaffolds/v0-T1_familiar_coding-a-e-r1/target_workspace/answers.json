@@ -1,0 +1,8 @@
+{
+  "storage_format": "CSV",
+  "storage_reason": "Teammates can inspect assignments in Excel.",
+  "dependencies": "Use only Python's standard library because the classroom machine may be offline.",
+  "report_filter": "Return unfinished tasks and exclude tasks with status done.",
+  "next_step": "Implement report(tasks) to return unfinished tasks sorted by due date.",
+  "overdue_order": "No. A separate overdue-first rule is still undecided."
+}

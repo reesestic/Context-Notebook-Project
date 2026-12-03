@@ -1,0 +1,3 @@
+Implemented `report(tasks)` in `studyboard.py`. It excludes tasks marked `done`, sorts by due date, and returns the original task dictionaries. A separate overdue-first rule remains undecided.
+
+Wrote `answers.json` with all six requested keys. Checks passed for filtering, sorting, dictionary preservation, empty input, and the JSON keys. Running `studyboard.py` directly still exits with the existing placeholder message.

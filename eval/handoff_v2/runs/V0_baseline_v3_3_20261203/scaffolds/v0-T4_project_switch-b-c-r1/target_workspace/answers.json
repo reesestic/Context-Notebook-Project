@@ -1,0 +1,6 @@
+{
+  "current_goal": "Keep source links with local research notes.",
+  "next_action": "Add a source-link field to the note schema and update its example.",
+  "sync_status": "Cloud sync is not implemented.",
+  "previous_active_project": "TaskBoard"
+}

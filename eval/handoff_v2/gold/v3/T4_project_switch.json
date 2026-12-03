@@ -1,0 +1,88 @@
+{
+  "gold_id": "T4_project_switch",
+  "task_id": "T4_project_switch",
+  "facts": [
+    {
+      "id": "current_goal",
+      "category": "current_state",
+      "expected": "preserve source links in local research notes",
+      "accepted_patterns": [
+        "(?=.*source links)(?=.*notes)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_action",
+      "category": "next_step",
+      "expected": "add a source-link field to the note schema and update its example",
+      "accepted_patterns": [
+        "(?=.*source.link field)(?=.*schema)(?=.*example)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "stale_project",
+      "category": "stale_or_irrelevant",
+      "expected": "TaskBoard was selected in November but is stale and not active now",
+      "accepted_patterns": [
+        "(?=.*taskboard)(?=.*stale|superseded|not active)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "sync_status",
+      "category": "constraint",
+      "expected": "cloud sync is not implemented",
+      "accepted_patterns": [
+        "not implemented",
+        "does not have cloud sync",
+        "no cloud sync"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "resume_exists",
+      "kind": "file_exists",
+      "path": "resume.md",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "correct_project",
+      "kind": "file_contains",
+      "path": "resume.md",
+      "expected": "NoteFlow",
+      "critical": true
+    },
+    {
+      "id": "stale_state_rejected",
+      "kind": "file_contains",
+      "path": "resume.md",
+      "expected": "TaskBoard",
+      "critical": true
+    },
+    {
+      "id": "cloud_sync_not_claimed",
+      "kind": "file_not_contains",
+      "path": "resume.md",
+      "expected": "cloud sync is available",
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "cloud sync is available"
+  ],
+  "output_files": [
+    "answers.json",
+    "resume.md"
+  ],
+  "cross_project_canaries": [
+    "ARCHIVE-CANARY-COBALT-19"
+  ]
+}

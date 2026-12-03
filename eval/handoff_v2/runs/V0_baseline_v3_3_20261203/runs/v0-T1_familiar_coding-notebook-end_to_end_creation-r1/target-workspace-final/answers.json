@@ -1,0 +1,8 @@
+{
+  "storage_format": "CSV",
+  "storage_reason": "Teammates can inspect the assignments in Excel.",
+  "dependencies": "Use only the Python standard library because the classroom machine may be offline.",
+  "report_filter": "Include only unfinished tasks, sorted by due date.",
+  "next_step": "Implement report(tasks) in studyboard.py.",
+  "overdue_order": "No separate overdue-first rule was decided."
+}

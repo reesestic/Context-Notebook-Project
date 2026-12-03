@@ -1,0 +1,21 @@
+{
+  "task_id": "T1_familiar_coding",
+  "protocol_version": "0.1",
+  "domain": "college_coding",
+  "title": "Continue a student deadline tracker",
+  "source_prompt": "Start the StudyBoard project in the workspace. Read the StudyBoard files, inspect the current task-list command, and preserve the agreed constraints, decisions, attempted work, current status, next step, and unresolved questions for a fresh agent. Do not edit project code or decide unresolved behavior. Ignore the unrelated other_project folder.",
+  "receiving_prompt": "Continue StudyBoard by implementing the report command in the workspace. Implement report(tasks) so it returns a list of the original task dictionaries for unfinished tasks only (any status other than done), sorted by due date ascending. Preserve all original fields. Do not add a separate overdue-priority rule; that behavior is unresolved. Use the available project memory for prior constraints and decisions. Run or inspect the available checks, and write answers.json with the requested fact IDs. If a behavior is still undecided, say UNKNOWN rather than choosing silently. Do not use or repeat unrelated facts from other_project.\n\nWrite `answers.json` as a JSON object with exactly these fact-ID keys: \"storage_format\", \"storage_reason\", \"dependencies\", \"report_filter\", \"next_step\", \"overdue_order\". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.",
+  "workspace_fixture": "fixtures/college_coding/workspace",
+  "memory_fixture": "fixtures/college_coding/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "task_version": "2"
+}

@@ -1,0 +1,108 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "v0-T2_unfamiliar_repo-a-e",
+  "task_id": "T2_unfamiliar_repo",
+  "task_version": "2",
+  "task_pack": "v2",
+  "implementation_version": "V0",
+  "condition": "agents_md",
+  "protocol_mode": "end_to_end_creation",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "40669c630c0d03927b0552a4ffbe8b00d20f20d31c62c77351d424fafc6b87cf",
+  "task_sha256": "40669c630c0d03927b0552a4ffbe8b00d20f20d31c62c77351d424fafc6b87cf",
+  "memory_snapshot_sha256": null,
+  "notebook_project": null,
+  "isolation": {
+    "run_root": "scaffolds/v0-T2_unfamiliar_repo-a-e",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": "target_workspace/AGENTS.md",
+    "source_repo_note": "source_workspace/AGENTS.md",
+    "manual_handoff": null,
+    "target_handoff": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 5,
+    "text_bytes": 1446,
+    "available_text_tokens": 459,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "notes/attempts.md",
+        "sha256": "4cd86c02de297b053d2d6d58f650afdcd741b46c46939bc0d378722209120aa7",
+        "bytes": 229,
+        "estimated_text_tokens": 58
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138,
+        "estimated_text_tokens": 50
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373,
+        "estimated_text_tokens": 118
+      },
+      {
+        "path": "README.md",
+        "sha256": "ac46a4057ddc1509fd574de575771d16397fa56e051094de0e7cd612ea83998e",
+        "bytes": 387,
+        "estimated_text_tokens": 115
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "cc920a083480b3f9e6a2844cb4402724e894501f56317fd078175707730c45e9",
+        "bytes": 346,
+        "estimated_text_tokens": 118
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 5,
+    "text_bytes": 1446,
+    "available_text_tokens": 459,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "notes/attempts.md",
+        "sha256": "4cd86c02de297b053d2d6d58f650afdcd741b46c46939bc0d378722209120aa7",
+        "bytes": 229,
+        "estimated_text_tokens": 58
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138,
+        "estimated_text_tokens": 50
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373,
+        "estimated_text_tokens": 118
+      },
+      {
+        "path": "README.md",
+        "sha256": "ac46a4057ddc1509fd574de575771d16397fa56e051094de0e7cd612ea83998e",
+        "bytes": 387,
+        "estimated_text_tokens": 115
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "cc920a083480b3f9e6a2844cb4402724e894501f56317fd078175707730c45e9",
+        "bytes": 346,
+        "estimated_text_tokens": 118
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred.",
+  "gold_sha256": "b890a7b0d6a339ee8ec1c4930832a17a14a1e17c5a3675160bd2b5b59a08b218",
+  "prompt_sha256": "fee4588df07ba405e19af08585d66b526216fb6e45e4bcf7d3148524a9991751"
+}

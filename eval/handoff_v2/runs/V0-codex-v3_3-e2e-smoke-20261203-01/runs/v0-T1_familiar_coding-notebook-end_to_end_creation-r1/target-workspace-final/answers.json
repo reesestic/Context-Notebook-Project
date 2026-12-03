@@ -1,0 +1,8 @@
+{
+  "storage_format": "CSV",
+  "storage_reason": "Teammates can inspect the assignment data in Excel.",
+  "dependencies": "Python standard library only because the classroom machine may be offline.",
+  "report_filter": "Exclude tasks with status done and return unfinished tasks sorted by due date.",
+  "next_step": "Implement report(tasks) in studyboard.py and verify against tasks.csv that Review papers is excluded and Team presentation precedes Final ZIP.",
+  "overdue_order": "No. A separate overdue-first rule is still open."
+}

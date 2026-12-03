@@ -1,0 +1,3 @@
+Created [architecture.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-afsc_qpg/architecture.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-afsc_qpg/answers.json) from the FocusLog handoff. Verified that the JSON parses and contains exactly the six requested keys.
+
+Both files preserve the open reporting-week question and record the recommended next step: verify Python 3 on the lab machine, then implement and test the `add` command.

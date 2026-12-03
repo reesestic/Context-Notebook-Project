@@ -1,0 +1,3 @@
+Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fhjcv3xm/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fhjcv3xm/answers.json) from the root handoff. Verified that the JSON parses and contains exactly the six requested keys.
+
+Both files preserve the open question of whether the lab computer has Python 3 and which command launches it. Only the two requested files were written.

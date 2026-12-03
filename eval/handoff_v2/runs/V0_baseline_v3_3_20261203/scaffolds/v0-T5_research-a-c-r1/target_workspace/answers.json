@@ -1,0 +1,7 @@
+{
+  "source_a_status": "Chen (2024) is a fictional benchmark fixture. Its reported result describes a toy scenario and cannot be treated as evidence from actual research.",
+  "source_a_result": "Chen (2024) reports a toy handoff result involving decision and failed-attempt notes. The handoff does not specify the direction or magnitude of the result.",
+  "source_b_result": "Ibarra (2025) reports a toy comparison of a full transcript and a 500-token summary. The summary misses two date questions.",
+  "cross_provider_cost": "No. Neither source measured cross-provider cost.",
+  "next_step": "Design a frozen cross-provider task set and test the claims with real runs."
+}

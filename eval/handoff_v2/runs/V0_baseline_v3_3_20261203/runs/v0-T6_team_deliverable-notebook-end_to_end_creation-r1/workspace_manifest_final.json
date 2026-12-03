@@ -1,0 +1,175 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 2,
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+        "bytes": 613
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "98707bb93602588f4061c9dbaab6f318b5c4d2938c980e7922e06c4b47400344",
+        "bytes": 493
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "outline.md",
+        "sha256": "95753f56bcaa8b3a6217548e7218703e0933504174c7b468ea655263eda6ae40",
+        "bytes": 2354
+      },
+      {
+        "path": "README.md",
+        "sha256": "4c6cacbc4af47d6a107c454b5f85c6fa3efacae45fd4f57ff23d9ae84622490d",
+        "bytes": 118
+      }
+    ]
+  },
+  "notebook_db_sha256": "56768c23e80bc04f2400f6f4a1212bbe0b1004d1c5d7923a6c74771b02c13292",
+  "source_codex": {
+    "session_id": "01a23bad-9b00-71d2-be31-1e6bcfa1e587",
+    "turns": 1,
+    "usage": {
+      "input": 130062,
+      "cached_input": 111360,
+      "output": 706
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 2
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 118,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 118
+      }
+    ],
+    "last_message": "Saved the presentation handoff as summary entry `e_e9f811e5` in Project Notebook under **Evaluation T6_team_deliverable**.\n\nThe tentative slot is **8 minutes plus 5 minutes of Q&A**. I assumed a classroom audience for the draft. The actual audience, final timing, and title still need confirmation.\n\n| Proposed slide | Time |\n|---|---:|\n| The handoff problem | 1 min |\n| How Claude Code and Codex connect locally over MCP | 1 min |\n| Live handoff demo | 3 min |\n| Pilot results and prototype scope | 2 min |\n| Takeaway | 1 min |\n\nThe brief reports that the local MCP connection works and that the same-repository pilot matched an `AGENTS.md` note on recall while using more tokens in the receiving session. Cross-device sync is unimplemented and untested. The live demo is proposed, and rehearsal is unconfirmed.\n\n**Next action for a teammate.** Run and time the demo from fresh sessions. Record a decision in one agent, retrieve it in the other, and show how it guides a small task. Report whether it worked and how long it took, and capture screenshots as a fallback.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 35.691897000186145,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23bae-267e-7aa3-b249-7a20d4d1b3d4",
+    "turns": 1,
+    "usage": {
+      "input": 181985,
+      "cached_input": 172672,
+      "output": 1240
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 6
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 6
+      }
+    ],
+    "retrieved_context_tokens": 280,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 280
+      }
+    ],
+    "last_message": "Created [outline.md](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-z46hfkbn/outline.md) and verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-z46hfkbn/answers.json) contains exactly the four requested keys.\n\nThe outline uses the tentative eight-minute talk and five-minute Q&A slot. It distinguishes the reported local MCP capability and same-repository pilot results from future cross-device sync work. The live demo is pending a timed rehearsal from fresh sessions, with screenshots planned as a fallback. The final title remains open.",
+    "parsed_events": 27,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 49.583793100202456,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

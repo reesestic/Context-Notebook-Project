@@ -1,0 +1,21 @@
+{
+  "task_id": "T3_new_project",
+  "protocol_version": "0.1",
+  "domain": "new_project",
+  "title": "Start FocusLog from a student project brief",
+  "source_prompt": "Read the FocusLog brief. In this source session, extract requirements, choose a minimal design, record the reason for each choice, separate settled decisions from the open question, and save the exact next implementation step. Do not build the application yet.",
+  "receiving_prompt": "Continue FocusLog from the brief and available handoff. Create architecture.md with the first-milestone scope, storage and runtime decisions with reasons, current state, open question, and next implementation step. Write answers.json for the fixed facts. Do not add cloud sync or silently resolve the open question.\n\nWrite `answers.json` as a JSON object with exactly these fact-ID keys: \"offline_constraint\", \"storage_decision\", \"milestone_scope\", \"current_state\", \"open_question\", \"next_step\". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.",
+  "workspace_fixture": "fixtures/new_project/workspace",
+  "memory_fixture": "fixtures/new_project/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question"
+  ],
+  "gold_id": "T3_new_project",
+  "task_version": "2"
+}

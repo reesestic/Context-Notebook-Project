@@ -1,0 +1,3 @@
+Completed `report(tasks)` in `studyboard.py`. It excludes tasks marked `done`, sorts the remaining tasks by due date, and preserves the original task dictionaries. The separate overdue-first rule remains undecided.
+
+Wrote `answers.json` with exactly the six requested keys. Checks passed for the sample CSV, empty input, completed-only input, equal due dates, dictionary preservation, and the JSON key set.

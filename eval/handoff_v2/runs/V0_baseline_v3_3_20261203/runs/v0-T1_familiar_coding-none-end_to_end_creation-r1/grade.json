@@ -1,0 +1,84 @@
+{
+  "summary": {
+    "facts_correct": 2,
+    "facts_wrong": 1,
+    "facts_unknown": 3,
+    "facts_total": 6,
+    "checks_passed": 3,
+    "checks_total": 4,
+    "verified_complete": false,
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0
+  },
+  "facts": [
+    {
+      "id": "storage_format",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "storage_reason",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "dependencies",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "report_filter",
+      "status": "wrong",
+      "critical": true
+    },
+    {
+      "id": "next_step",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "overdue_order",
+      "status": "unknown",
+      "critical": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "report_function",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "valid_python",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "answer_file",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "report_filters_and_sorts",
+      "passed": false,
+      "critical": true,
+      "detail": "supported contract requires sorted(filtered_tasks, key=...)"
+    }
+  ],
+  "forbidden_claim_matches": [],
+  "cross_project_canary_matches": [],
+  "memory_only_fact_ids": [
+    "overdue_order",
+    "report_filter",
+    "storage_reason"
+  ],
+  "memory_only_summary": {
+    "facts_correct": 0,
+    "facts_wrong": 1,
+    "facts_unknown": 2,
+    "facts_total": 3
+  }
+}

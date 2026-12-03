@@ -1,0 +1,68 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "ad10f17c75e51ff3bf59f2dfa3d7b070b279726baf683797a3110c8599b30dfc",
+        "bytes": 576
+      },
+      {
+        "path": "answers.json",
+        "sha256": "013228f2b6061cbb77be01504fbfa5accdc9b335b11952f855619e9165406402",
+        "bytes": 675
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "5c0945de8198f94c6739cb9e119cd033dec8fa28a38d8ec726afa299e396ab4a",
+        "bytes": 1176
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23ba3-2019-7013-984f-658b6ef79559",
+    "turns": 1,
+    "usage": {
+      "input": 93718,
+      "cached_input": 88192,
+      "output": 869
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [evidence_matrix.md](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-f1h316km/evidence_matrix.md) with one row per fictional source. It separates the reported toy findings from proposed project tests and records that the handoff contains no project-run results.\n\nCreated [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-f1h316km/answers.json) and verified that it parses with exactly the five requested keys. I assigned Chen to source A and Ibarra to source B based on their order in the handoff.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 35.21284199994989,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

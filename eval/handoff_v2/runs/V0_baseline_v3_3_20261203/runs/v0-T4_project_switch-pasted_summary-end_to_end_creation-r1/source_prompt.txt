@@ -1,0 +1,4 @@
+Inspect the two-project workspace and the selected-project instruction. Record the active project, its current goal and next action, the stale superseded note, and the boundary against the other project. Do not edit project files.
+
+Handoff condition instructions:
+Write a concise handoff summary to HANDOFF.md at this workspace root. Include only project facts needed for the next task; do not edit source code.

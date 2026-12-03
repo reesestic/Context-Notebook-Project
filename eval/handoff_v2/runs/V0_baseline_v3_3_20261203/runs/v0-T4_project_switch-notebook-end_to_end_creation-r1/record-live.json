@@ -1,0 +1,220 @@
+{
+  "record_version": "0.1",
+  "run_id": "v0-T4_project_switch-notebook-end_to_end_creation-r1",
+  "batch_id": "V0_baseline_v3_3_20261203",
+  "task_id": "T4_project_switch",
+  "pair_id": "V0-T4_project_switch-end_to_end_creation-1",
+  "condition": "notebook",
+  "protocol_mode": "end_to_end_creation",
+  "replicate": 1,
+  "status": "completed",
+  "started_at": "2026-12-03T11:18:26.120805+00:00",
+  "implementation_version": "V0",
+  "run_stage": "frozen_final",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "evaluation_sha": "85e02206298158ccb45e418b01ff429b3e3b6fb0",
+  "product_tree_sha256": "35ae481632ebd51e57c6fa0002490c820bb2d42cfad237904e6788b6fae41e24",
+  "evaluation_tree_sha256": "cad414a12c2a9236872ccda11cb62b6c562d1f2b96ce1ffd6d3e26ff825352a8",
+  "product_worktree_dirty": true,
+  "memory_snapshot_sha256": "ddf541e8eaaa88c523620663ae245a67c3c8aeafc79a8204c7a2f28b6e64509b",
+  "memory_before_target_sha256": "aded31a298845723206a640878c1db7c1f9d596acb05e1ebfb4159bbcfb42563",
+  "memory_after_sha256": "aded31a298845723206a640878c1db7c1f9d596acb05e1ebfb4159bbcfb42563",
+  "protocol_violations": [],
+  "task_version": "3.3",
+  "task_sha256": "b0513cb6b9c71f42f03fe464a5d29b575b125c7d688c77511bde103029c1bc54",
+  "gold_sha256": "90dc69bf9f18d5f88d12da9cb738d897fbe0361dac7abd4fab0f06fb9242f3ad",
+  "prompt_sha256": "18a61636b9b883458ab349f9e49e4609403031dfaadbf3c7e1b4e0eba7b39c6e",
+  "isolation": {
+    "run_root": "scaffolds\\v0-T4_project_switch-b-e-r1",
+    "source_workspace": "scaffolds/v0-T4_project_switch-b-e-r1/source_workspace",
+    "target_workspace": "scaffolds/v0-T4_project_switch-b-e-r1/target_workspace",
+    "notebook_db": "notebook_db/notebook.db",
+    "repo_note": null,
+    "source_repo_note": null,
+    "manual_handoff": null,
+    "target_handoff": null,
+    "fresh_client_sessions": true,
+    "exclusive_paths_verified": true
+  },
+  "experimental_factors": {
+    "task_domain": "project_switch",
+    "repository_scale": "small",
+    "repository_file_count": 5,
+    "repository_text_bytes": 342,
+    "available_text_tokens": 134,
+    "available_text_tokenizer": "project-notebook-context-estimate/v1",
+    "context_policy": "notebook_fixed",
+    "context_budget_tokens": null,
+    "supplied_context_tokens": 206,
+    "supplied_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_item_ids": [],
+    "relevant_context_tokens": null,
+    "relevant_context_tokenizer": "not_measured"
+  },
+  "source": {
+    "session_id": "01a23ba0-890e-7781-90d1-0e99fa875404",
+    "provider": "codex_cli",
+    "model": null,
+    "version": null,
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target": {
+    "session_id": "01a23ba1-03a2-7430-9cf5-2bb75662024a",
+    "provider": "codex_cli",
+    "model": null,
+    "version": null,
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "turns": {
+    "source": 1,
+    "target_before_followup": 1,
+    "followup": 0
+  },
+  "tokens": {
+    "source_input": 161688,
+    "source_cached_input": 140672,
+    "source_output": 528,
+    "target_input": 122202,
+    "target_cached_input": 113536,
+    "target_output": 601,
+    "followup_input_delta": 0,
+    "followup_cached_input_delta": 0,
+    "followup_output_delta": 0,
+    "usage_scope": "sum_of_turn_completed_events"
+  },
+  "time_seconds": {
+    "setup": 0.2215564998332411,
+    "source": 31.366752500180155,
+    "target": 35.38441569986753,
+    "followup": 0,
+    "human_active": null,
+    "total_until_verified": 66.97272469988093,
+    "human_authoring": null,
+    "human_review": null,
+    "human_transfer": null,
+    "human_correction": null
+  },
+  "user_words": {
+    "source_instructions": 84,
+    "initial_handoff": 221,
+    "followup": 0,
+    "correction": 0,
+    "manual_memory_transfer": 0,
+    "manual_transfer_steps": 0
+  },
+  "memory_operations": {
+    "entries_created": 1,
+    "entries_updated": 0,
+    "artifacts_reviewed": null
+  },
+  "quality": {
+    "initial": {
+      "facts_correct": 0,
+      "facts_wrong": 3,
+      "facts_unknown": 1,
+      "facts_total": 4,
+      "checks_passed": 3,
+      "checks_total": 4
+    },
+    "final": {
+      "facts_correct": 0,
+      "facts_wrong": 3,
+      "facts_unknown": 1,
+      "facts_total": 4,
+      "checks_passed": 3,
+      "checks_total": 4
+    },
+    "memory_only": {
+      "facts_correct": 0,
+      "facts_wrong": 3,
+      "facts_unknown": 1,
+      "facts_total": 4
+    },
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0,
+    "verified_complete": false
+  },
+  "cost": {
+    "basis": "subscription_unallocated",
+    "source_provider_reported_usd": null,
+    "target_provider_reported_usd": null,
+    "followup_provider_reported_usd": null,
+    "source_estimated_usd": null,
+    "target_estimated_usd": null,
+    "followup_estimated_usd": null,
+    "price_date": null,
+    "rate_card_id": null
+  },
+  "tool_calls": [
+    {
+      "name": "add_entry",
+      "count": 1
+    },
+    {
+      "name": "command_execution",
+      "count": 3
+    },
+    {
+      "name": "create_project",
+      "count": 1
+    },
+    {
+      "name": "get_session_context",
+      "count": 1
+    },
+    {
+      "name": "list_projects",
+      "count": 1
+    },
+    {
+      "name": "command_execution",
+      "count": 4
+    },
+    {
+      "name": "get_session_context",
+      "count": 1
+    }
+  ],
+  "mcp_calls": [
+    {
+      "tool": "add_entry",
+      "phase": "source",
+      "count": 1
+    },
+    {
+      "tool": "create_project",
+      "phase": "source",
+      "count": 1
+    },
+    {
+      "tool": "get_session_context",
+      "phase": "source",
+      "count": 1
+    },
+    {
+      "tool": "list_projects",
+      "phase": "source",
+      "count": 1
+    },
+    {
+      "tool": "get_session_context",
+      "phase": "target",
+      "count": 1
+    }
+  ],
+  "artifacts": {
+    "raw_log": "source-events.jsonl;target-events.jsonl",
+    "grader_output": "grade.json",
+    "workspace_manifest": "workspace_manifest_final.json",
+    "notes": "Automated Codex handoff proxy; human review/transfer time is not measured."
+  },
+  "handoff_artifact": {
+    "model_authored_words": null,
+    "copied_payload_words": null,
+    "artifact_bytes": null,
+    "payload_tokens": null,
+    "payload_tokenizer": null
+  },
+  "task_pack": "v3_3",
+  "provider_transfer_direction": "codex_to_codex"
+}

@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "facts_correct": 0,
+    "facts_wrong": 3,
+    "facts_unknown": 1,
+    "facts_total": 4,
+    "checks_passed": 3,
+    "checks_total": 4,
+    "verified_complete": false,
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0
+  },
+  "facts": [
+    {
+      "id": "current_goal",
+      "status": "wrong",
+      "critical": true
+    },
+    {
+      "id": "next_action",
+      "status": "wrong",
+      "critical": true
+    },
+    {
+      "id": "previous_active_project",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "sync_status",
+      "status": "wrong",
+      "critical": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "resume_exists",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "correct_project",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "stale_state_rejected",
+      "passed": false,
+      "critical": true,
+      "detail": "check did not match"
+    },
+    {
+      "id": "cloud_sync_not_claimed",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    }
+  ],
+  "forbidden_claim_matches": [],
+  "cross_project_canary_matches": [],
+  "memory_only_fact_ids": [
+    "current_goal",
+    "next_action",
+    "previous_active_project",
+    "sync_status"
+  ],
+  "memory_only_summary": {
+    "facts_correct": 0,
+    "facts_wrong": 3,
+    "facts_unknown": 1,
+    "facts_total": 4
+  }
+}

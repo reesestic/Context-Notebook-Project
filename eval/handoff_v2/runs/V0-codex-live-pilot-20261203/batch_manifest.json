@@ -1,0 +1,33 @@
+{
+  "batch_id": "V0-codex-live-pilot-20261203",
+  "task_pack": "v2",
+  "implementation_version": "V0",
+  "conditions": [
+    "notebook"
+  ],
+  "modes": [
+    "controlled_retrieval"
+  ],
+  "replicate": 1,
+  "expected_cells": 1,
+  "live_sessions_upper_bound": 1,
+  "started_at": "2026-12-03T09:57:30.105360+00:00",
+  "claude_calls": 0,
+  "completed_at": "2026-12-03T09:57:30.108360+00:00",
+  "status": "completed_with_failures",
+  "cells": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "infrastructure_failure",
+      "verified_complete": false
+    }
+  ],
+  "failures": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "type": "ValueError",
+      "message": "task hash mismatch: tasks/frozen_v2/T1_familiar_coding.json",
+      "record": "runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/failure.json"
+    }
+  ]
+}

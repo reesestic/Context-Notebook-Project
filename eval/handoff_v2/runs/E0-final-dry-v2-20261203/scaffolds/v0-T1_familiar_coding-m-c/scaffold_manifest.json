@@ -1,0 +1,102 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "v0-T1_familiar_coding-m-c",
+  "task_id": "T1_familiar_coding",
+  "task_version": "2",
+  "task_pack": "v2",
+  "implementation_version": "V0",
+  "condition": "pasted_summary",
+  "protocol_mode": "controlled_retrieval",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "14cc714448bcbb45b55b058300adcf81b6d549793b3b7edb44309e986f409ec8",
+  "task_sha256": "14cc714448bcbb45b55b058300adcf81b6d549793b3b7edb44309e986f409ec8",
+  "memory_snapshot_sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502",
+  "notebook_project": null,
+  "isolation": {
+    "run_root": "scaffolds/v0-T1_familiar_coding-m-c",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": null,
+    "source_repo_note": null,
+    "manual_handoff": "target_workspace/HANDOFF.md",
+    "target_handoff": "target_workspace/HANDOFF.md",
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 4,
+    "text_bytes": 1109,
+    "available_text_tokens": 408,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 5,
+    "text_bytes": 1629,
+    "available_text_tokens": 560,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "HANDOFF.md",
+        "sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502",
+        "bytes": 520,
+        "estimated_text_tokens": 152
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred.",
+  "gold_sha256": "19dd71976e65d35082a66725f6c8be3c43d0727b41b12b1e2150e2da72dbc12a",
+  "prompt_sha256": "b0ce7bede9fd8c667b2dcb1392ade0c4f86bb835b179d712a76d57de051b684e"
+}

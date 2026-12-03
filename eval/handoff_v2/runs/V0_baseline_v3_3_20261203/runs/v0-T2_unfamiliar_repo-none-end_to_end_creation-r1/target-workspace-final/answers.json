@@ -1,0 +1,8 @@
+{
+  "entry_file": "queuekit.py",
+  "dependency_constraint": "Python with standard-library dependencies only.",
+  "unfinished_function": "summarize_due(items, today)",
+  "failed_attempt": "UNKNOWN",
+  "test_status": "UNKNOWN",
+  "next_step": "UNKNOWN"
+}

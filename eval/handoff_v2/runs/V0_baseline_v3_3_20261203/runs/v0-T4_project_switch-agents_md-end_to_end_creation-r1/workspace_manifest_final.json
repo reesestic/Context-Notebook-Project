@@ -1,0 +1,144 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "220a5c0c43482bcff72e404b1cf7ac3a7fb5071026e3e24a84952e75dddf54a0",
+        "bytes": 546
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "d733154aca3a55d117846daf1269016b1589974869eaf4efe5a02bb414a7d2ce",
+        "bytes": 145
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "60e497c4e7a6de9f73d856dba81e1a2df91f3e606d2afbb6a0e910f258adfea6",
+        "bytes": 142
+      },
+      {
+        "path": "README.md",
+        "sha256": "34cee8588081e0e13f2c26ca48fd95eae35736b2140e2dd698ed1dec21691c5e",
+        "bytes": 175
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "3ba1a444a327fd91d2bc9009eb8f3d626c587f50b4683a784d82e93c19b9f6cc",
+        "bytes": 155
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 8,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "220a5c0c43482bcff72e404b1cf7ac3a7fb5071026e3e24a84952e75dddf54a0",
+        "bytes": 546
+      },
+      {
+        "path": "answers.json",
+        "sha256": "3c734b308861da515919c0d61a2b7b8a27c01b7bc50fefc7f426534edab28314",
+        "bytes": 273
+      },
+      {
+        "path": "CoursePlanner/README.md",
+        "sha256": "5798e32834dc8351bdbc6b96faadea08f73b47f2a8f034627960ac170a829cf2",
+        "bytes": 68
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "ad4e75a9516ba4a3a414a0f9c972e59b03785e71ffb93d57bc2a4e4253d6be63",
+        "bytes": 60
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "d5623bbb2d5bbf78daefb2132e1457474ee4deccd2f948c58956c6a53e5bccf6",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "82a4e332fae11c963d485846b0cbbcd52c74cfe8dcb777db4da399cd666a6423",
+        "bytes": 104
+      },
+      {
+        "path": "resume.md",
+        "sha256": "7fedf610b9ef8c43cf8161bde27b838f43695563688a2e35a4f0c43e54aea8ea",
+        "bytes": 352
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "a78cb0aa8a38adc704cf2d422e0e01720172321bc0df2dacc102fc14990e71cf",
+        "bytes": 68
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b9f-b491-7003-a83b-cbc52c80ee5f",
+    "turns": 1,
+    "usage": {
+      "input": 73142,
+      "cached_input": 63744,
+      "output": 441
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created and verified the root [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-source-sck1f5m6/AGENTS.md). It records NoteFlow as active, its goal of preserving source links in each note, and TaskBoard’s earlier due-date sorting goal as stale for this session. It also limits the next task to NoteFlow.\n\nI inferred the next action from the milestone: verify that source links survive saving and reopening a note. Only the root handoff file was created.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 24.210262600099668,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23ba0-1349-71c2-adbd-97a12c9a09d0",
+    "turns": 1,
+    "usage": {
+      "input": 74353,
+      "cached_input": 67584,
+      "output": 508
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [resume.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-g0qfd2j7/resume.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-g0qfd2j7/answers.json). Both record NoteFlow’s goal of preserving source links and the next step of verifying that links survive saving and reopening a note.\n\nCloud-sync status and the previous active project are marked `UNKNOWN` because the available sources establish neither.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 28.972312200115994,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-agents_md-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

@@ -54,3 +54,17 @@
 - `tests/test_browser.py::test_one_thing_matters_per_screen` checks the button and colour rules on 16 pages plus the Review end screen, light and dark.
 - Five reviewers plus skeptics, then four more rounds of attackers and skeptics: `docs/reviews/quiet-ui-review.md`. The blocker (a double press answered the next question unseen) is fixed with one visible rule: deciding buttons stay faded and off for 0.8 s after a page or question appears. Rounds 4 and 5 found that putting focus back after a reload let a stray Space or typed key act on another item; focus now goes back only for keyboard readers, only when focus is on nothing, and not after the reader's next key or click. Each fix has a browser test that fails without it.
 - Demo script on the new labels. Rehearsed on a throwaway copy, steps 1 to 5, with the real CLIs: Claude 12 s, Codex 20 s; again on the round 3 code: Claude 13 s, Codex 19 s; on the final code (`9d29b9d`): Claude 12 s, Codex 40 s. The clicks of steps 1, 2 and 5 were done by a script, so human times are not measured. Screenshots retaken, with a before/after pair of the Overview (`docs/screenshots/18-overview-*.png`).
+
+## Dec 3: cross-agent handoff research setup
+- Reframed the class project around whether user-reviewed project memory helps a fresh agent continue student work, with quality and resource trade-offs reported separately.
+- Active plan is unchanged V0 plus four evidence-gated improvements; the four comparison methods are no memory, repo-local `AGENTS.md`, Project Notebook, and manual AI-to-AI handoff.
+- At initial planning time, prepared the T1-T6 task/gold set, protocols, metric definitions, and V0-V4 matrices; no product behavior was changed and no live run had yet been made.
+- At initial planning time, the runner was dry-only and V0 had not begun. This was superseded by the live runner and completed V0 matrix recorded below.
+- Resume from `eval/handoff_v2/NEXT_SESSION.md`; branch `research/handoff-v0-evaluation`, personal origin only.
+
+- E0 final local validation: 14/14 handoff-evaluation tests passed; dry-only runner created 48 isolated task/method/protocol scaffolds and 12 isolated Notebook DBs. Synthetic accounting validated source + receiver + resumed-delta arithmetic. Report contained 0 empirical records. No model sessions or credit use. Detailed output: `eval/handoff_v2/runs/E0-final-dry-20261203/`.
+
+- V0 frozen-final evaluation completed on task pack v3.3: 48/48 cells, 72 Codex CLI invocations upper bound, 0 infrastructure failures, 0 protocol violations, 0 Claude calls. Raw logs and derived reports: `eval/handoff_v2/runs/V0_baseline_v3_3_20261203/`.
+- V0 had 2/48 verified completions: manual handoff on controlled T1 and Notebook on end-to-end T1. Notebook end-to-end memory-only recall averaged 34.4%, but input tokens averaged 299,847 versus 149,950 for no memory and model wall time 78.3s versus 54.0s. This is not an efficiency win; one replicate is descriptive only. Provider dollars and human active time were unavailable.
+- Post-run audit separated total attempt wall time from time to verified completion in derived reports. Raw V0 records and logs are preserved; failed tasks now have null time-to-verified. See `eval/handoff_v2/runs/V0_baseline_v3_3_20261203/report/DERIVATION_NOTE.md`.
+- V1 compact task checkpoint is the next authorized improvement. V0 commit/report audit precedes the V1 product edit and repeat matrix. Only personal `origin` is authorized; never push to Robomba.

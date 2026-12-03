@@ -1,0 +1,109 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "v0-T1_familiar_coding-n-c-r1",
+  "task_id": "T1_familiar_coding",
+  "task_version": "3.3",
+  "task_pack": "v3_3",
+  "replicate": 1,
+  "implementation_version": "V0",
+  "condition": "none",
+  "protocol_mode": "controlled_retrieval",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "7ef528ffbf7d68c56b943d86846e20367f56505066ca6ab3020abdd6dd440e07",
+  "task_sha256": "7ef528ffbf7d68c56b943d86846e20367f56505066ca6ab3020abdd6dd440e07",
+  "memory_snapshot_sha256": null,
+  "notebook_project": null,
+  "isolation": {
+    "run_root": "scaffolds/v0-T1_familiar_coding-n-c-r1",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": null,
+    "source_repo_note": null,
+    "manual_handoff": null,
+    "target_handoff": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 5,
+    "text_bytes": 1109,
+    "available_text_tokens": 408,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "75b9ed3a49daa8f42a42e4116a82c45296a92caab1d99201d445d87eb6ba2035",
+        "bytes": 1047,
+        "estimated_text_tokens": null
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 5,
+    "text_bytes": 1109,
+    "available_text_tokens": 408,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061,
+        "estimated_text_tokens": null
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred.",
+  "gold_sha256": "7aae69c4ea082449a646ab887273279d2191dc772ba2d8a25a7eb74eeadaca83",
+  "prompt_sha256": "173b20b1355929b221468da3fcff337f09184a3940f384cea3e740cc465bfd1e"
+}

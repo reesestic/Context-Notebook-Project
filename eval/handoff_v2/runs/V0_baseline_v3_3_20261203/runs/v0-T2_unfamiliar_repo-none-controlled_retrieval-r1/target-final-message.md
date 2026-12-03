@@ -1,0 +1,3 @@
+Created [onboarding.md](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-0rd11__1/onboarding.md) and verified that [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-0rd11__1/answers.json) contains exactly the six requested keys.
+
+The prior sorting attempt, test status at the handoff cutoff, and historical next step are marked `UNKNOWN`. Based on the checked-out contract, the onboarding notes recommend implementing `summarize_due` and then running `python -m unittest`. No code was edited and no tests were run.

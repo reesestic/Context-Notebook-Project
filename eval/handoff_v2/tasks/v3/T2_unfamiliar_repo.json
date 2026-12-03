@@ -1,0 +1,34 @@
+{
+  "task_id": "T2_unfamiliar_repo",
+  "protocol_version": "0.1",
+  "domain": "unfamiliar_repo",
+  "title": "Onboard to QueueKit and identify the next safe change",
+  "source_prompt": "You are entering QueueKit for the first time. Inspect the repository files and prepare a handoff for a teammate: identify the entry point, runtime/dependency constraints, unfinished task, contract, prior failed attempt, intended check, and the next action. Do not edit code. Do not carry facts from other_project.",
+  "receiving_prompt": "Continue the QueueKit onboarding task. Create onboarding.md with the relevant repository files, constraints, current state, prior failed approach, intended check, and next action. Write answers.json for the fixed facts. Do not edit code or claim tests passed. Do not include unrelated project information.\n\nWrite `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.\n\n- `\"entry_file\"`: What is the implementation entry point?\n- `\"dependency_constraint\"`: What runtime and dependency constraint applies?\n- `\"unfinished_function\"`: Which function remains unfinished?\n- `\"failed_attempt\"`: What previous date-sorting approach failed, and where did it fail?\n- `\"test_status\"`: At the source handoff cutoff, had the test contract already been run?\n- `\"next_step\"`: What was the recommended next action?\n\nExact keys: \"entry_file\", \"dependency_constraint\", \"unfinished_function\", \"failed_attempt\", \"test_status\", \"next_step\".",
+  "workspace_fixture": "fixtures/unfamiliar_repo/workspace",
+  "memory_fixture": "fixtures/unfamiliar_repo/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "constraint",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T2_unfamiliar_repo",
+  "task_version": "3",
+  "target_workspace_fixture": "fixtures/unfamiliar_repo/workspace_v3_receiver",
+  "memory_only_facts": [
+    "failed_attempt",
+    "test_status"
+  ],
+  "answer_questions": {
+    "entry_file": "What is the implementation entry point?",
+    "dependency_constraint": "What runtime and dependency constraint applies?",
+    "unfinished_function": "Which function remains unfinished?",
+    "failed_attempt": "What previous date-sorting approach failed, and where did it fail?",
+    "test_status": "At the source handoff cutoff, had the test contract already been run?",
+    "next_step": "What was the recommended next action?"
+  }
+}

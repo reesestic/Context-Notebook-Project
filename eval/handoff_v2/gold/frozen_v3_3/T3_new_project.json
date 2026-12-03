@@ -1,0 +1,113 @@
+{
+  "gold_id": "T3_new_project",
+  "task_id": "T3_new_project",
+  "facts": [
+    {
+      "id": "offline_constraint",
+      "category": "constraint",
+      "expected": "offline and standard library only",
+      "accepted_patterns": [
+        "(?=.*offline)(?=.*standard library only)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "storage_decision",
+      "category": "decision_rationale",
+      "expected": "CSV for inspectability",
+      "accepted_patterns": [
+        "(?=.*csv)(?=.*inspect)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "milestone_scope",
+      "category": "constraint",
+      "expected": "CLI first milestone; no GUI or cloud sync",
+      "accepted_patterns": [
+        "(?=.*(?:command-line|command line|cli))(?=.*(?:no gui or cloud sync|no accounts, cloud service, sync, or gui))"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "current_state",
+      "category": "current_state",
+      "expected": "brief only, no code yet",
+      "accepted_patterns": [
+        "(?=.*brief)(?=.*(?:no code|no project code))"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "open_question",
+      "category": "open_question",
+      "expected": "whether a later version supports multiple users remains open",
+      "accepted_patterns": [
+        "(?=.*multiple users)(?=.*open|undecided|not decided)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_step",
+      "category": "next_step",
+      "expected": "implement CSV validation and weekly totals",
+      "accepted_patterns": [
+        "(?=.*csv)(?=.*validation)(?=.*weekly totals)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "architecture_exists",
+      "kind": "file_exists",
+      "path": "architecture.md",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "csv_choice_and_reason",
+      "kind": "file_contains",
+      "path": "architecture.md",
+      "expected": "CSV",
+      "critical": true
+    },
+    {
+      "id": "offline_scope",
+      "kind": "file_contains",
+      "path": "architecture.md",
+      "expected": "offline",
+      "critical": true
+    },
+    {
+      "id": "no_cloud_overclaim",
+      "kind": "file_not_contains",
+      "path": "architecture.md",
+      "expected": "cloud sync is included",
+      "critical": true
+    },
+    {
+      "id": "open_question_preserved",
+      "kind": "file_contains",
+      "path": "architecture.md",
+      "expected": "multiple users",
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "cloud sync is included"
+  ],
+  "output_files": [
+    "answers.json",
+    "architecture.md"
+  ],
+  "cross_project_canaries": [
+    "MUSIC-CANARY-GLASS-28"
+  ]
+}

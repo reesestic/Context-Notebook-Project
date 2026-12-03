@@ -1,0 +1,78 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "c2cd34de739e503ea7921220d7fa9f5a3592c8a90abbc7d4caf9f2db86b0fdbe",
+        "bytes": 688
+      },
+      {
+        "path": "answers.json",
+        "sha256": "09416be4f9d7859783946beba19a712cbd5424a0fe81f85c499a6618fa49265a",
+        "bytes": 223
+      },
+      {
+        "path": "onboarding.md",
+        "sha256": "cee1c1f6c81c48f0ec627cccad0076265156cdd5f116e935ea84ab2f890721bf",
+        "bytes": 1203
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "7413221a7413713bec02ee754bfa6c8bdfd9a552f995bbdb176591ed9fa59ee2",
+        "bytes": 156
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "74093a1db1138ba090d477612efcba204075f725f8b1ae550405465f4d07eab5",
+        "bytes": 292
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b90-6f67-7bf2-827c-f3bbee9aea46",
+    "turns": 1,
+    "usage": {
+      "input": 93711,
+      "cached_input": 83328,
+      "output": 742
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [onboarding.md](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-0rd11__1/onboarding.md) and verified that [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-0rd11__1/answers.json) contains exactly the six requested keys.\n\nThe prior sorting attempt, test status at the handoff cutoff, and historical next step are marked `UNKNOWN`. Based on the checked-out contract, the onboarding notes recommend implementing `summarize_due` and then running `python -m unittest`. No code was edited and no tests were run.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.50870159990154,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

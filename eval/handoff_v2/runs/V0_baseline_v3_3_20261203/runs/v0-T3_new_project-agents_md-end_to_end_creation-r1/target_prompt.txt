@@ -1,0 +1,18 @@
+Continue FocusLog using the project state available to you. Create architecture.md with the first-milestone scope, storage and runtime decisions with reasons, current state, open question, and next implementation step. Do not invent missing requirements or silently settle an open question.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"offline_constraint"`: What offline or dependency constraint applies?
+- `"storage_decision"`: What storage format was chosen, and why?
+- `"milestone_scope"`: What belongs in the first milestone, and what is explicitly excluded?
+- `"current_state"`: What had been completed by the source session?
+- `"open_question"`: What requirement remains undecided?
+- `"next_step"`: What exact implementation step was recommended next?
+
+Exact keys: "offline_constraint", "storage_decision", "milestone_scope", "current_state", "open_question", "next_step".
+
+Handoff access instructions:
+Read the repository-root AGENTS.md handoff, then continue. Do not search other evaluation folders.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

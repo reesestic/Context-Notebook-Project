@@ -1,0 +1,23 @@
+{
+  "task_id": "T6_team_deliverable",
+  "protocol_version": "0.1",
+  "domain": "team_presentation",
+  "title": "Resume a final-project presentation plan",
+  "source_prompt": "Read the synthetic team brief. Help prepare a project presentation and record audience, time limit, demo status, slide decisions, what is verified, what remains unresolved, and the next action for a teammate. Ignore unrelated project folders.",
+  "receiving_prompt": "Continue the presentation plan. Create outline.md with a concise slide sequence, a live-demo step, evidence and limitations. Use only facts in the brief or handoff. Do not describe cross-device sync as a current feature. Write answers.json for the fixed fact questions. Do not use or repeat unrelated facts from other_project.\n\nWrite `answers.json` as a JSON object with exactly these fact-ID keys: \"talk_limit\", \"demo\", \"sync_status\", \"next_step\", \"title_decision\". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.",
+  "workspace_fixture": "fixtures/team_presentation/workspace",
+  "memory_fixture": "fixtures/team_presentation/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "sourced_fact",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T6_team_deliverable",
+  "task_version": "2"
+}

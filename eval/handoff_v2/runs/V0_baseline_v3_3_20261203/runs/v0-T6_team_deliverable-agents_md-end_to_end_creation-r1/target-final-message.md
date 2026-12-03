@@ -1,0 +1,4 @@
+- [outline.md](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-b6fj2wbn/outline.md) contains a four-slide sequence, a proposed three-minute live demo, rehearsal criteria, and the verified pilot evidence. Cross-device sync is listed under future work.
+- [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-b6fj2wbn/answers.json) contains exactly the four requested keys, with answers drawn from the repository-root handoff.
+
+The outline proposes Claude Code as the sender and Codex as the receiver. The demo still needs rehearsal, the 8-minute talk and 5-minute Q&A are tentative, and the audience and final title remain open.

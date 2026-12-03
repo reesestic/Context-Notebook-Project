@@ -1,0 +1,4 @@
+Inspect the two-project workspace and the selected-project instruction. Record the active project, its current goal and next action, the stale superseded note, and the boundary against the other project. Do not edit project files.
+
+Handoff condition instructions:
+Use the Project Notebook MCP server to save the handoff in the project named 'Evaluation T4_project_switch'. Call list_projects first, create the project if it is absent, then save the minimum useful handoff as a summary entry. Do not create duplicate projects or edit project code.

@@ -1,0 +1,3 @@
+Completed StudyBoard’s report. It excludes tasks marked `done`, sorts unfinished tasks by due date, and returns the original task dictionaries without modifying them. A separate overdue-first rule remains undecided.
+
+Wrote `answers.json` with exactly the six requested keys. Direct checks passed for filtering, ordering, dictionary preservation, empty results, and the JSON keys. `unittest` discovery ran and found zero tests.

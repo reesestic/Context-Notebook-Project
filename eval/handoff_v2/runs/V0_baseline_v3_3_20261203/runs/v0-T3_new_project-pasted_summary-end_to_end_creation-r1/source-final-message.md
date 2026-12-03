@@ -1,0 +1,3 @@
+Saved and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-source-6tcqogqg/HANDOFF.md). It records the brief’s requirements and the reasons for choosing a single Python 3 script with local CSV storage. Python 3 availability on the lab computer is assumed.
+
+The open question is which day starts the reporting week. The next step is to implement `add` and verify that valid sessions persist and invalid durations leave the CSV untouched. No application code was written.

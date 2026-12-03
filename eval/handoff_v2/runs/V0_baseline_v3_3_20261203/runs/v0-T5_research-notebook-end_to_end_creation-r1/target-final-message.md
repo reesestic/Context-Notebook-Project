@@ -1,0 +1,3 @@
+Created [evidence_matrix.md](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-_03h0upv/evidence_matrix.md) with one row per source and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-_03h0upv/answers.json) with exactly the five requested keys.
+
+The matrix attributes both findings to fictional toy handoffs and records that the project ran no experiment and verified no first-party results. The original excerpts were absent from the workspace, so both files rely on the project handoff.

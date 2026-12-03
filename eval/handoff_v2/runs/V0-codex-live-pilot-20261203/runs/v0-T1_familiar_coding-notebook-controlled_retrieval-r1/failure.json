@@ -1,0 +1,13 @@
+{
+  "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+  "batch_id": "V0-codex-live-pilot-20261203",
+  "task_id": "T1_familiar_coding",
+  "condition": "notebook",
+  "protocol_mode": "controlled_retrieval",
+  "replicate": 1,
+  "status": "infrastructure_failure",
+  "failure": {
+    "type": "ValueError",
+    "message": "task hash mismatch: tasks/frozen_v2/T1_familiar_coding.json"
+  }
+}

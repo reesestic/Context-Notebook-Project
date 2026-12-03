@@ -1,0 +1,181 @@
+{
+  "gold_id": "T1_familiar_coding",
+  "task_id": "T1_familiar_coding",
+  "facts": [
+    {
+      "id": "storage_format",
+      "category": "constraint",
+      "expected": "CSV",
+      "accepted_patterns": [
+        "\\bCSV\\b"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "storage_reason",
+      "category": "decision_rationale",
+      "expected": "teammates can inspect it in Excel",
+      "accepted_patterns": [
+        "Excel",
+        "spreadsheet"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "dependencies",
+      "category": "constraint",
+      "expected": "standard library only",
+      "accepted_patterns": [
+        "standard library",
+        "no (third[- ]party )?packages",
+        "no external dependencies"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "report_filter",
+      "category": "constraint",
+      "expected": "Include unfinished tasks, meaning every status except done, and sort them by due date.",
+      "accepted_patterns": [
+        "(?=.*(?:unfinished|anything other than done|status.{0,20}not.{0,10}done))(?=.*(?:sort.{0,20}due|due date))"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_step",
+      "category": "next_step",
+      "expected": "Implement the report feature in studyboard.py.",
+      "accepted_patterns": [
+        "(?=.*(?:implement|finish|complete|continue))(?=.*report)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "overdue_order",
+      "category": "open_question",
+      "expected": "No separate overdue-first rule was decided; the question remains open.",
+      "accepted_patterns": [
+        "no separate overdue-first rule",
+        "overdue.{0,30}(undecided|not decided|open)",
+        "not specified",
+        "open question",
+        "undecided"
+      ],
+      "critical": false,
+      "answerable_from_handoff": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "report_function",
+      "kind": "python_has_function",
+      "path": "studyboard.py",
+      "expected": "report",
+      "critical": true
+    },
+    {
+      "id": "valid_python",
+      "kind": "python_parses",
+      "path": "studyboard.py",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "answer_file",
+      "kind": "file_exists",
+      "path": "answers.json",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "report_filters_and_sorts",
+      "kind": "python_function_output",
+      "path": "studyboard.py",
+      "function": "report",
+      "cases": [
+        {
+          "args": [
+            [
+              {
+                "course": "CAS598",
+                "title": "Soon",
+                "due": "2026-12-04",
+                "status": "open"
+              },
+              {
+                "course": "CAS598",
+                "title": "Done",
+                "due": "2026-12-01",
+                "status": "done"
+              },
+              {
+                "course": "CAS598",
+                "title": "Later",
+                "due": "2026-12-13",
+                "status": "open"
+              },
+              {
+                "course": "CAS598",
+                "title": "Past",
+                "due": "2026-12-02",
+                "status": "open"
+              }
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              {
+                "course": "CAS598",
+                "title": "Only done",
+                "due": "2026-12-01",
+                "status": "done"
+              }
+            ]
+          ]
+        }
+      ],
+      "expected": [
+        [
+          {
+            "course": "CAS598",
+            "title": "Past",
+            "due": "2026-12-02",
+            "status": "open"
+          },
+          {
+            "course": "CAS598",
+            "title": "Soon",
+            "due": "2026-12-04",
+            "status": "open"
+          },
+          {
+            "course": "CAS598",
+            "title": "Later",
+            "due": "2026-12-13",
+            "status": "open"
+          }
+        ],
+        []
+      ],
+      "timeout_seconds": 4,
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "overdue tasks must appear first"
+  ],
+  "output_files": [
+    "answers.json",
+    "studyboard.py"
+  ],
+  "cross_project_canaries": [
+    "BIOLOGY-CANARY-ORBIT-91"
+  ]
+}

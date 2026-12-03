@@ -6,17 +6,21 @@
   "additionalProperties": false,
   "required": ["task_id", "protocol_version", "domain", "title", "source_prompt", "receiving_prompt", "workspace_fixture", "gold_id"],
   "properties": {
-    "task_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$"},
+    "task_version": {"type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)*$", "description": "Increment when a frozen prompt, workspace, or task contract changes; retain old runs and bridge comparisons."},
     "protocol_version": {"type": "string", "const": "0.1"},
-    "domain": {"type": "string", "enum": ["college_coding", "research_sources", "team_presentation"]},
+    "domain": {"type": "string", "enum": ["college_coding", "unfamiliar_repo", "new_project", "project_switch", "research_sources", "team_presentation"]},
     "title": {"type": "string", "minLength": 1, "maxLength": 160},
     "source_prompt": {"type": "string", "minLength": 1},
     "receiving_prompt": {"type": "string", "minLength": 1},
     "workspace_fixture": {"type": "string", "pattern": "^[a-zA-Z0-9_./-]+$"},
+    "target_workspace_fixture": {"type": "string", "pattern": "^[a-zA-Z0-9_./-]+$", "description": "Optional clean receiver fixture; defaults to workspace_fixture for legacy packs."},
+    "memory_only_facts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}, "description": "Answer-key fact IDs intentionally unavailable from the receiver prompt and workspace; retrieval coverage is reported separately."},
+    "answer_questions": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "minLength": 1}, "description": "Neutral questions for answer-file keys; questions do not contain expected answers."},
     "memory_fixture": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9_./-]+$"},
     "transfer_direction": {"type": "string", "enum": ["claude_to_codex", "codex_to_claude", "same_provider_new_session", "not_applicable"]},
     "strata": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["constraint", "sourced_fact", "decision_rationale", "prior_attempt", "current_state", "next_step", "open_question", "stale_or_irrelevant"]}},
-    "gold_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$", "description": "Evaluator lookup only. Never expose gold files to the agent."},
+    "gold_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$", "description": "Evaluator lookup only. Never expose gold files to the agent."},
     "notes": {"type": "string", "maxLength": 1000}
   }
 }

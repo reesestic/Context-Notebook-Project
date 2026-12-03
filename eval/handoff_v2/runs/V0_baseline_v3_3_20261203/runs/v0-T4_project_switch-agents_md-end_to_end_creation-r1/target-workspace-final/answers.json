@@ -1,0 +1,6 @@
+{
+  "current_goal": "Preserve source links in each note.",
+  "next_action": "Update NoteFlow's local note-saving flow to preserve source links and verify that they survive saving and reopening a note.",
+  "sync_status": "UNKNOWN",
+  "previous_active_project": "UNKNOWN"
+}

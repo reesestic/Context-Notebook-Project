@@ -1,0 +1,94 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "v0-T4_project_switch-m-e",
+  "task_id": "T4_project_switch",
+  "task_version": "1",
+  "implementation_version": "V0",
+  "condition": "pasted_summary",
+  "protocol_mode": "end_to_end_creation",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "85d727b15c329ed6006d19cc6c453c7f91e41d2a701b11e87efd1718421fdd88",
+  "task_sha256": "85d727b15c329ed6006d19cc6c453c7f91e41d2a701b11e87efd1718421fdd88",
+  "memory_snapshot_sha256": null,
+  "isolation": {
+    "run_root": "scaffolds/v0-T4_project_switch-m-e",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": null,
+    "source_repo_note": null,
+    "manual_handoff": "source_workspace/HANDOFF.md",
+    "target_handoff": "target_workspace/HANDOFF.md",
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 4,
+    "text_bytes": 605,
+    "available_text_tokens": 199,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "d733154aca3a55d117846daf1269016b1589974869eaf4efe5a02bb414a7d2ce",
+        "bytes": 145,
+        "estimated_text_tokens": 46
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "60e497c4e7a6de9f73d856dba81e1a2df91f3e606d2afbb6a0e910f258adfea6",
+        "bytes": 142,
+        "estimated_text_tokens": 55
+      },
+      {
+        "path": "README.md",
+        "sha256": "34cee8588081e0e13f2c26ca48fd95eae35736b2140e2dd698ed1dec21691c5e",
+        "bytes": 175,
+        "estimated_text_tokens": 49
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "3ba1a444a327fd91d2bc9009eb8f3d626c587f50b4683a784d82e93c19b9f6cc",
+        "bytes": 155,
+        "estimated_text_tokens": 49
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 4,
+    "text_bytes": 605,
+    "available_text_tokens": 199,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "d733154aca3a55d117846daf1269016b1589974869eaf4efe5a02bb414a7d2ce",
+        "bytes": 145,
+        "estimated_text_tokens": 46
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "60e497c4e7a6de9f73d856dba81e1a2df91f3e606d2afbb6a0e910f258adfea6",
+        "bytes": 142,
+        "estimated_text_tokens": 55
+      },
+      {
+        "path": "README.md",
+        "sha256": "34cee8588081e0e13f2c26ca48fd95eae35736b2140e2dd698ed1dec21691c5e",
+        "bytes": 175,
+        "estimated_text_tokens": 49
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "3ba1a444a327fd91d2bc9009eb8f3d626c587f50b4683a784d82e93c19b9f6cc",
+        "bytes": 155,
+        "estimated_text_tokens": 49
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred.",
+  "gold_sha256": "362500eae9427765fa5317c420241aa9564f34fde30b215dd9d3b43b2b0d6f3d",
+  "prompt_sha256": "79e596dab2caed819f7a3169568ccb4b37bc59f85e33b1a6e8306ccc7300ce3a"
+}

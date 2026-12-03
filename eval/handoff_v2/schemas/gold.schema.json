@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["gold_id", "task_id", "facts", "checks", "output_files"],
   "properties": {
-    "gold_id": {"type": "string"},
+    "gold_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$"},
     "task_id": {"type": "string"},
     "facts": {
       "type": "array",
@@ -32,10 +32,13 @@
         "required": ["id", "kind", "expected"],
         "properties": {
           "id": {"type": "string"},
-          "kind": {"type": "string", "enum": ["file_exists", "file_contains", "file_not_contains", "json_field_equals", "python_parses", "python_has_function"]},
+          "kind": {"type": "string", "enum": ["file_exists", "file_contains", "file_not_contains", "json_field_equals", "python_parses", "python_has_function", "python_function_output"]},
           "path": {"type": "string"},
           "field": {"type": "string"},
-          "expected": {"type": "string"},
+          "function": {"type": "string"},
+          "cases": {"type": "array", "items": {"type": "object", "additionalProperties": false, "properties": {"args": {"type": "array"}, "kwargs": {"type": "object"}}}},
+          "timeout_seconds": {"type": "number", "minimum": 0.1, "maximum": 30},
+          "expected": {},
           "critical": {"type": "boolean"}
         }
       }

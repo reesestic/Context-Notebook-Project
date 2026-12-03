@@ -1,0 +1,6 @@
+{
+  "talk_limit": "8 minutes of presentation plus 5 minutes of Q&A (13 minutes total).",
+  "sync_status": "Cross-device sync is not implemented or tested.",
+  "next_step": "Validate the live demo before presenting: record one decision in one agent, retrieve it in a fresh session in another, and continue the task using that decision. Present the limitations honestly.",
+  "title_decision": "No. The final presentation title remains undecided."
+}

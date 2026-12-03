@@ -1,0 +1,83 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 8,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "c2cd34de739e503ea7921220d7fa9f5a3592c8a90abbc7d4caf9f2db86b0fdbe",
+        "bytes": 688
+      },
+      {
+        "path": "answers.json",
+        "sha256": "c4049e6f235624a37eda1b5d12b0aae70390a9acdec44b61ee482c632fb0fdf0",
+        "bytes": 488
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "ea3c578aca4dd6fbd031601726e99d041d7a7f70c0a761f4481c665787108084",
+        "bytes": 718
+      },
+      {
+        "path": "onboarding.md",
+        "sha256": "9b779d35c02202e9903a4204bb83309941760249d5dab3cf9cc596adaffc553e",
+        "bytes": 696
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "7413221a7413713bec02ee754bfa6c8bdfd9a552f995bbdb176591ed9fa59ee2",
+        "bytes": 156
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "74093a1db1138ba090d477612efcba204075f725f8b1ae550405465f4d07eab5",
+        "bytes": 292
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b92-2934-7aa2-87d1-2aa244f790e6",
+    "turns": 1,
+    "usage": {
+      "input": 92761,
+      "cached_input": 82816,
+      "output": 678
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [onboarding.md](C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-wzscszyz/onboarding.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-wzscszyz/answers.json). The onboarding notes document the failed date-sorting approach and the next action. I verified that the JSON contains exactly the six requested keys.\n\nOnly the two deliverables were written. No tests were run.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 34.80584540008567,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

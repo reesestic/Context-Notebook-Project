@@ -1,0 +1,8 @@
+{
+  "offline_constraint": "The CLI must run on a lab computer without internet. It uses only the Python 3 standard library and requires no package downloads.",
+  "storage_decision": "Append one session per row to local focuslog.csv with columns date,course,task,minutes,note. CSV persists across runs and can be inspected with ordinary lab tools. The automatically captured local date determines which reporting week contains the session.",
+  "milestone_scope": "Build a CLI that records course, task, minutes, and a short note and prints the total minutes across courses for the current reporting week. Accounts, cloud sync, and a GUI are excluded.",
+  "current_state": "The source session completed planning from brief.md and settled the CLI and storage design. Implementation was pending.",
+  "open_question": "What defines a reporting week: Monday–Sunday, Sunday–Saturday, or a rolling seven days?",
+  "next_step": "Once implementation is authorized, run `python --version` on the lab machine, then create `focuslog.py` and implement `python focuslog.py add COURSE TASK MINUTES NOTE` using `argparse` and `csv`. Validate before writing, create the CSV header on first write, append a row with today’s local date, and verify that two separate invocations preserve both rows. This step can proceed before the week definition is settled."
+}

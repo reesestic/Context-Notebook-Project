@@ -1,0 +1,6 @@
+{
+  "talk_limit": "Tentative: 8 minutes for the talk plus 5 minutes for Q&A (13 minutes total). Timing is still open.",
+  "sync_status": "Cross-device sync is unimplemented and untested.",
+  "next_step": "Run and time the local demo from fresh sessions. Record one decision in one agent, retrieve it in the other, and show it guiding a small task. Report pass/fail and duration, and capture screenshots for a fallback.",
+  "title_decision": "No. The final presentation title remains open."
+}

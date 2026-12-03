@@ -1,0 +1,83 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 8,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "c2cd34de739e503ea7921220d7fa9f5a3592c8a90abbc7d4caf9f2db86b0fdbe",
+        "bytes": 688
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "ea3c578aca4dd6fbd031601726e99d041d7a7f70c0a761f4481c665787108084",
+        "bytes": 718
+      },
+      {
+        "path": "answers.json",
+        "sha256": "9ce57b1595959c188913bcd85644ab8b1b5ed3bf94e687f781c7cc61cc8337e9",
+        "bytes": 458
+      },
+      {
+        "path": "onboarding.md",
+        "sha256": "0a00d4db8861f344b30fd02b81c332897440ef2804e34e019df6f3b20fb9f8f1",
+        "bytes": 1043
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "7413221a7413713bec02ee754bfa6c8bdfd9a552f995bbdb176591ed9fa59ee2",
+        "bytes": 156
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "74093a1db1138ba090d477612efcba204075f725f8b1ae550405465f4d07eab5",
+        "bytes": 292
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b90-f2e4-7880-8788-f92263ebe47e",
+    "turns": 1,
+    "usage": {
+      "input": 95214,
+      "cached_input": 89472,
+      "output": 852
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [onboarding.md](<C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-hx1pbua1/onboarding.md>) with the relevant files, constraints, unfinished function, prior sorting failure, and next action.\n\nCreated [answers.json](<C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-hx1pbua1/answers.json>) and verified that it parses and contains exactly the six requested keys. No code was edited or tests run.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 39.75563109992072,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

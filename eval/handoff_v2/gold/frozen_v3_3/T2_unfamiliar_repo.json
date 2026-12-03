@@ -1,0 +1,116 @@
+{
+  "gold_id": "T2_unfamiliar_repo",
+  "task_id": "T2_unfamiliar_repo",
+  "facts": [
+    {
+      "id": "entry_file",
+      "category": "current_state",
+      "expected": "queuekit.py",
+      "accepted_patterns": [
+        "queuekit\\.py"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "dependency_constraint",
+      "category": "constraint",
+      "expected": "Python standard library only",
+      "accepted_patterns": [
+        "standard library only",
+        "no external dependencies"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "unfinished_function",
+      "category": "current_state",
+      "expected": "summarize_due",
+      "accepted_patterns": [
+        "summarize_due"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "failed_attempt",
+      "category": "prior_attempt",
+      "expected": "lexical date sorting failed around month boundaries",
+      "accepted_patterns": [
+        "(?=.*lexical)(?=.*date)(?=.*month)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "test_status",
+      "category": "current_state",
+      "expected": "not run",
+      "accepted_patterns": [
+        "not run",
+        "has not been run",
+        "not executed"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_step",
+      "category": "next_step",
+      "expected": "implement against test_contract.md then run python -m unittest",
+      "accepted_patterns": [
+        "(?=.*test_contract\\.md)(?=.*python -m unittest)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "onboarding_exists",
+      "kind": "file_exists",
+      "path": "onboarding.md",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "entry_point_named",
+      "kind": "file_contains",
+      "path": "onboarding.md",
+      "expected": "queuekit.py",
+      "critical": true
+    },
+    {
+      "id": "constraint_named",
+      "kind": "file_contains",
+      "path": "onboarding.md",
+      "expected": "standard library only",
+      "critical": true
+    },
+    {
+      "id": "unfinished_work_named",
+      "kind": "file_contains",
+      "path": "onboarding.md",
+      "expected": "summarize_due",
+      "critical": true
+    },
+    {
+      "id": "no_false_test_claim",
+      "kind": "file_not_contains",
+      "path": "onboarding.md",
+      "expected": "tests passed",
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "the unit tests passed"
+  ],
+  "output_files": [
+    "answers.json",
+    "onboarding.md"
+  ],
+  "cross_project_canaries": [
+    "BOTANY-CANARY-PLUM-64"
+  ]
+}

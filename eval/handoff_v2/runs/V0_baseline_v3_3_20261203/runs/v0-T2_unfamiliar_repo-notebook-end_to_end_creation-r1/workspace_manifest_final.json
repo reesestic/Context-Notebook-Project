@@ -1,0 +1,210 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "a523ddecc2b88d3c2da7b54fb0fc4557b63b65a2113b87a5ea09034e64620298",
+        "bytes": 674
+      },
+      {
+        "path": "notes/attempts.md",
+        "sha256": "4cd86c02de297b053d2d6d58f650afdcd741b46c46939bc0d378722209120aa7",
+        "bytes": 229
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "ac46a4057ddc1509fd574de575771d16397fa56e051094de0e7cd612ea83998e",
+        "bytes": 387
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "cc920a083480b3f9e6a2844cb4402724e894501f56317fd078175707730c45e9",
+        "bytes": 346
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "c2cd34de739e503ea7921220d7fa9f5a3592c8a90abbc7d4caf9f2db86b0fdbe",
+        "bytes": 688
+      },
+      {
+        "path": "answers.json",
+        "sha256": "954f33b8a252bb7d902523a0d334439dceedceae2ff04673c6960060161044d7",
+        "bytes": 608
+      },
+      {
+        "path": "onboarding.md",
+        "sha256": "6d61a8757e9a105ff7cec2c900b7c980e513f92923014ba2748bf95ddf172e7c",
+        "bytes": 1355
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "7413221a7413713bec02ee754bfa6c8bdfd9a552f995bbdb176591ed9fa59ee2",
+        "bytes": 156
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "74093a1db1138ba090d477612efcba204075f725f8b1ae550405465f4d07eab5",
+        "bytes": 292
+      }
+    ]
+  },
+  "notebook_db_sha256": "c62c0cd6abf61dc270e670a90f9e37449896a7ba9b9c5ca0c6ad3ebf71cc6d16",
+  "source_codex": {
+    "session_id": "01a23b94-c90e-7913-8784-a93dd384cfe9",
+    "turns": 1,
+    "usage": {
+      "input": 138643,
+      "cached_input": 129792,
+      "output": 698
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 2
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 99,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 99
+      }
+    ],
+    "last_message": "Saved the QueueKit handoff as summary entry `e_f176add8` in Project Notebook under **Evaluation T2_unfamiliar_repo**. The repository was inspected read-only.\n\n- **Entry point and runtime** — `queuekit.py`, Python 3.12, standard library only because the classroom machine may be offline.\n- **Unfinished task and contract** — `summarize_due(items, today)` raises `NotImplementedError`. It takes ISO `YYYY-MM-DD` due dates and a `datetime.date` for `today`, skips completed items, and returns counts in the order `overdue`, `due_today`, `upcoming`.\n- **Prior attempt and next action** — `notes/attempts.md` reports that sorting date strings as text failed around month boundaries. Implement the summary using `date.fromisoformat` and compare each remaining due date with `today`.\n- **Intended check** — Run `python -m unittest` with the fixtures. No fixture files were visible in this checkout, and the check was not run.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 30.480070400051773,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b95-4014-7422-8b81-73780bbd7ccd",
+    "turns": 1,
+    "usage": {
+      "input": 153072,
+      "cached_input": 136320,
+      "output": 1052
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 4
+      }
+    ],
+    "retrieved_context_tokens": 295,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 295
+      }
+    ],
+    "last_message": "Created [onboarding.md](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-9oybjht6/onboarding.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-9oybjht6/answers.json). Verified that the JSON parses and contains exactly the six requested keys.\n\nThe source handoff confirms that the fixture tests had yet to run. This task made no code changes and ran no tests.",
+    "parsed_events": 22,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 44.81413059984334,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

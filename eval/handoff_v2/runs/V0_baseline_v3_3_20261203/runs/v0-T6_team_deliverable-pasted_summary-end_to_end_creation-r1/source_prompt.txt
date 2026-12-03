@@ -1,0 +1,4 @@
+Read the synthetic team brief. Help prepare a project presentation and record audience, time limit, demo status, slide decisions, what is verified, what remains unresolved, and the next action for a teammate. Ignore unrelated project folders.
+
+Handoff condition instructions:
+Write a concise handoff summary to HANDOFF.md at this workspace root. Include only project facts needed for the next task; do not edit source code.

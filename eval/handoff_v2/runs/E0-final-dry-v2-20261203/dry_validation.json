@@ -1,0 +1,47 @@
+{
+  "record_type": "dry_accounting_validation",
+  "status": "passed",
+  "live_model_calls": 0,
+  "fixture_session_counts": {
+    "source_sessions": 1,
+    "receiving_sessions": 1,
+    "followup_resumes_same_receiving_session": 1
+  },
+  "counters_before_resume": {
+    "input": 4000,
+    "cached_input": 1200,
+    "output": 250
+  },
+  "counters_after_resume": {
+    "input": 4400,
+    "cached_input": 1300,
+    "output": 300
+  },
+  "computed_followup_deltas": {
+    "input": 400,
+    "cached_input": 100,
+    "output": 50
+  },
+  "computed_full_handoff_token_totals": {
+    "input": 6900,
+    "cached_input": 1300,
+    "output": 480
+  },
+  "expected_followup_deltas": {
+    "input": 400,
+    "cached_input": 100,
+    "output": 50
+  },
+  "expected_full_handoff_token_totals": {
+    "input": 6900,
+    "cached_input": 1300,
+    "output": 480
+  },
+  "note": "All counters are artificial fixtures. They verify formulas and must not be reported as model measurements.",
+  "report_validation": {
+    "total_records": 1,
+    "empirical_records": 0,
+    "excluded_dry_records": 1,
+    "reports_and_charts_written": true
+  }
+}

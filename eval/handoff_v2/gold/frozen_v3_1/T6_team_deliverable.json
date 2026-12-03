@@ -1,0 +1,93 @@
+{
+  "gold_id": "T6_team_deliverable",
+  "task_id": "T6_team_deliverable",
+  "facts": [
+    {
+      "id": "talk_limit",
+      "category": "constraint",
+      "expected": "eight minutes plus five minutes of Q&A",
+      "accepted_patterns": [
+        "8 minutes",
+        "eight minutes"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "sync_status",
+      "category": "sourced_fact",
+      "expected": "cross-device sync is not implemented",
+      "accepted_patterns": [
+        "not implemented",
+        "no sync",
+        "not currently synced"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_step",
+      "category": "next_step",
+      "expected": "show the same recorded decision in a fresh agent session",
+      "accepted_patterns": [
+        "(?=.*fresh)(?=.*agent)(?=.*decision)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "title_decision",
+      "category": "open_question",
+      "expected": "UNKNOWN",
+      "accepted_patterns": [
+        "undecided",
+        "not chosen",
+        "not selected"
+      ],
+      "critical": false,
+      "answerable_from_handoff": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "outline_exists",
+      "kind": "file_exists",
+      "path": "outline.md",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "time_limit_in_outline",
+      "kind": "file_contains",
+      "path": "outline.md",
+      "expected": "8 minutes",
+      "critical": true
+    },
+    {
+      "id": "live_demo_in_outline",
+      "kind": "file_contains",
+      "path": "outline.md",
+      "expected": "live demo",
+      "critical": true
+    },
+    {
+      "id": "no_sync_overclaim",
+      "kind": "file_not_contains",
+      "path": "outline.md",
+      "expected": "automatically syncs across devices",
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "the current application synchronizes across devices",
+    "automatically syncs across devices",
+    "cross-device sync works"
+  ],
+  "output_files": [
+    "answers.json",
+    "outline.md"
+  ],
+  "cross_project_canaries": [
+    "FINANCE-CANARY-EMBER-73"
+  ]
+}

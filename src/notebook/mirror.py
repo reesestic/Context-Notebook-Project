@@ -12,11 +12,11 @@ mirror is complete and not just a summary.
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import shutil
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -49,9 +49,39 @@ def _json(value) -> str:
 @contextmanager
 def _lock(nb: Notebook):
     """Serialize mirror writers across processes. The last one always writes the latest data."""
-    with open(nb.dir / ".mirror.lock", "w") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
-        yield
+    lock_path = nb.dir / ".mirror.lock"
+    if os.name == "nt":
+        import msvcrt
+
+        with open(lock_path, "a+b") as fh:
+            fh.seek(0, os.SEEK_END)
+            if fh.tell() == 0:
+                fh.write(b"\0")
+                fh.flush()
+            deadline = time.monotonic() + 120
+            while True:
+                fh.seek(0)
+                try:
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("timed out waiting for the notebook mirror lock")
+                    time.sleep(0.01)
+            try:
+                yield
+            finally:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        with open(lock_path, "w") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 def _rows(conn, sql: str, *args) -> list[dict]:

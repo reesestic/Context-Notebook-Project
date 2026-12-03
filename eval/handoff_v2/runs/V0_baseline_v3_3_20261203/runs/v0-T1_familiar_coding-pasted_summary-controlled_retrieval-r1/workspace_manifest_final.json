@@ -1,0 +1,78 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "f0faddb1c0bc31e205e7cab222e1e2765c3cdbe46ac3700545ffe0cab35c44dd",
+        "bytes": 442
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502",
+        "bytes": 520
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "639f84cb60f04ab29b35d7adad1ae3c99c0c68c76dd201fa7fadc828c47b60ce",
+        "bytes": 588
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b8b-6a46-7d30-8696-281970eb1302",
+    "turns": 1,
+    "usage": {
+      "input": 94095,
+      "cached_input": 88192,
+      "output": 839
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 7
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Completed StudyBoard’s report. It excludes tasks marked `done`, sorts unfinished tasks by due date, and returns the original task dictionaries without modifying them. A separate overdue-first rule remains undecided.\n\nWrote `answers.json` with exactly the six requested keys. Direct checks passed for filtering, ordering, dictionary preservation, empty results, and the JSON keys. `unittest` discovery ran and found zero tests.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 39.38026849995367,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

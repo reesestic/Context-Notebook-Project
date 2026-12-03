@@ -1,0 +1,4 @@
+Read the synthetic team brief. Help prepare a project presentation and record audience, time limit, demo status, slide decisions, what is verified, what remains unresolved, and the next action for a teammate. Ignore unrelated project folders.
+
+Handoff condition instructions:
+Use the Project Notebook MCP server to save the handoff in the project named 'Evaluation T6_team_deliverable'. Call list_projects first, create the project if it is absent, then save the minimum useful handoff as a summary entry. Do not create duplicate projects or edit project code.

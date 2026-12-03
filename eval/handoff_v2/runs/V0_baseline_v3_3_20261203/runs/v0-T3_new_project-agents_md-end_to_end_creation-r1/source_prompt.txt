@@ -1,0 +1,4 @@
+Read the FocusLog brief. In this source session, extract requirements, choose a minimal design, record the reason for each choice, separate settled decisions from the open question, and save the exact next implementation step. Do not build the application yet.
+
+Handoff condition instructions:
+Write a concise, reviewable handoff to AGENTS.md at this workspace root. Include only project facts needed for the next task; do not edit source code.

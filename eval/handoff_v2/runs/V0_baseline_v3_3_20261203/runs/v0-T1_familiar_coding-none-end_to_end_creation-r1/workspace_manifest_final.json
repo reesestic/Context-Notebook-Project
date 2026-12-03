@@ -1,0 +1,134 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "75b9ed3a49daa8f42a42e4116a82c45296a92caab1d99201d445d87eb6ba2035",
+        "bytes": 1047
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "3201ce6dfb67976b26117e8584d28315ee4f4a41d20ba874009dc7e1ab355c61",
+        "bytes": 267
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "24709125f25c149a2e7dc2654e69d9af9c79ef64c30c2d4735effedb6da144c6",
+        "bytes": 489
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b8c-0898-72e1-81da-3e96558a2a48",
+    "turns": 1,
+    "usage": {
+      "input": 73134,
+      "cached_input": 59904,
+      "output": 443
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Inspected `README.md`, `studyboard.py`, and `tasks.csv`. No project files were changed. This reply is the only handoff, so copy it into the fresh session if you want that agent to have it.\n\n- **Agreed constraints and decisions.** Store assignments in CSV because teammates inspect the file in Excel. Use only Python’s standard library because the classroom machine may be offline. The report should return unfinished tasks sorted by due date. The team considered JSON Lines and rejected it.\n- **Attempted work and current status.** `python -B studyboard.py list` exited with “Use the report function from the next implementation step.” The script entry point currently dispatches no commands. Calling `load_tasks(\"tasks.csv\")` loaded all three sample assignments, and passing them to `report(tasks)` raised `NotImplementedError`.\n- **Next step.** Implement `report(tasks)` using the agreed filtering and due-date ordering. The sample report should return `Team presentation` (December 3), followed by `Final ZIP` (December 13), and exclude `Review papers`, which is marked `done`.\n- **Unresolved question.** Whether overdue tasks should receive special priority remains undecided.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 24.745350999990478,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b8c-6955-7e01-8ac4-b714c93b9575",
+    "turns": 1,
+    "usage": {
+      "input": 93580,
+      "cached_input": 83584,
+      "output": 756
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Completed StudyBoard’s report. It excludes tasks marked `done` and returns the original unfinished task dictionaries in input order.\n\nWrote `answers.json` with all six requested keys. The storage rationale, dependency constraint, and overdue-first decision are marked `UNKNOWN` because the receiver workspace did not document them.\n\nThe report and JSON checks passed. `unittest` discovery found no tests.",
+    "parsed_events": 14,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 33.398783300071955,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-none-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

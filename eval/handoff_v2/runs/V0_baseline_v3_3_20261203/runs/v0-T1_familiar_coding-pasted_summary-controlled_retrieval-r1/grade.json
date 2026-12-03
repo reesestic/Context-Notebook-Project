@@ -1,0 +1,84 @@
+{
+  "summary": {
+    "facts_correct": 6,
+    "facts_wrong": 0,
+    "facts_unknown": 0,
+    "facts_total": 6,
+    "checks_passed": 4,
+    "checks_total": 4,
+    "verified_complete": true,
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0
+  },
+  "facts": [
+    {
+      "id": "storage_format",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "storage_reason",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "dependencies",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "report_filter",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "next_step",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "overdue_order",
+      "status": "correct",
+      "critical": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "report_function",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "valid_python",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "answer_file",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "report_filters_and_sorts",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    }
+  ],
+  "forbidden_claim_matches": [],
+  "cross_project_canary_matches": [],
+  "memory_only_fact_ids": [
+    "overdue_order",
+    "report_filter",
+    "storage_reason"
+  ],
+  "memory_only_summary": {
+    "facts_correct": 3,
+    "facts_wrong": 0,
+    "facts_unknown": 0,
+    "facts_total": 3
+  }
+}

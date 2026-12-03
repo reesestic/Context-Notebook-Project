@@ -1,30 +1,35 @@
-# Metric definitions
+# Metric definitions and record contract
 
-The record format is [`schemas/run.schema.json`](schemas/run.schema.json). A run record keeps phase measurements separate; summaries must preserve unknown values rather than silently treat them as zero.
+Canonical raw-record format: [`schemas/run.schema.json`](schemas/run.schema.json). Every cell has a run record, including incomplete runs; missing values stay `null`. CSV exports are derived from raw JSON, not edited by hand.
 
-## Resource measures
+## Outcomes
 
-| Field | Unit | Rule |
-| --- | --- | --- |
-| `tokens.source_*` | provider-reported tokens | Source-session usage, including memory creation and edits. |
-| `tokens.target_*` | provider-reported tokens | Receiving-session usage before follow-up. |
-| `tokens.followup_*_delta` | provider-reported tokens | Extra usage to reach the same acceptance criteria after the initial handoff. |
-| `time_seconds.setup/source/target/followup` | seconds | Wall time by phase; `total_until_verified` ends only at verified completion. |
-| `time_seconds.human_active` | seconds | Human active work, excluding unattended model wall time. |
-| `user_words.*` | words | User-authored instructions and corrections, counted by Unicode word tokens; model text is excluded. Manual transfer steps are separate. |
-| `memory_operations.*` | operation counts | Count created/updated notebook entries or repo-note artifacts and review actions; unavailable counts remain null. |
-| `cost.*_provider_reported_usd` | USD | Dollars reported by the provider for that phase. Never infer from subscription access. |
-| `cost.*_estimated_usd` | USD estimate | Calculated only with a recorded model-specific, dated rate card. Never presented as actual spend. |
-| `experimental_factors.*` | mixed | Workspace scale, available text, context policy/budget, actual supplied context tokens, selected item IDs, relevance, and the tokenizer for each token count. |
+| Measure | Required value | Rule |
+|---|---|---|
+| Verified completion | Boolean and critical checks/facts passed ÷ total | True only if critical facts/checks pass with no false claim or cross-project leak. Preserve initial and final grade. |
+| Fact quality | Correct, wrong, unknown, total | Unknown is distinct from wrong. Unknown counts as acceptable only for a fact marked unanswerable in the frozen key. |
+| Task checks | Passed, total, plus check-level output | Deterministic, read-only, safe checks on declared output files. No generated code execution. |
+| False claims / leakage | Counts and matching evidence | Scan forbidden claims and cross-project canaries only in declared deliverables. |
+| Follow-up burden | Turns, tokens, words, time and cost | Continue in the same receiver session; preserve cumulative-counter deltas and every user correction. |
 
-Cached input is a subset of input, not an additional token category. For cumulative-session counters, a resumed-session delta is `after_resume - before_resume`; if counters reset, decrease, or are unavailable, the delta is null. Per-turn and per-session values use the resumed phase's reported value directly only when the provider report is known to isolate that phase. Unknown scope remains null.
+## Usage and effort measures
 
-Use per-run and per-phase values before condition averages. Report denominators and missing coverage. A resource total is comparable only when all required phases are measured under the same basis. Provider-reported dollars and rate-card estimates must remain separate. Dry fixtures validate accounting code only and are excluded from empirical summaries.
+**Tokens.** Capture source, target, and resumed follow-up input, cached input, and output separately. Cached input is a subset of input and must not be added twice. Record provider/model/version, CLI version, turn counts, counter scope (`per_turn`, `per_session`, `cumulative_session`, `unknown`), tool/MCP calls, and extraction source. If cumulative, `followup_delta = after_resume - before_resume`; if a counter resets, falls, or is unavailable, set delta null and record why. Source and target totals remain separate; total only when required phases have comparable observed counters.
 
-## Quality measures
+**Words.** Count user-authored source instructions, initial receiver instructions, follow-ups, and corrections with the canonical Unicode word counter. Define `initial_handoff` as the user's instruction text excluding any pasted source-agent payload. Track a manually pasted payload separately because it may be model-authored. The report therefore has both **user-authored words** and **prompt words**, where prompt words = user-authored words + pasted handoff payload words. Record model-authored handoff words, copied payload words, and payload tokens in `handoff_artifact`; these are not user-authored word counts. Record transfer step count. Do not double-count the copied block in the user-authored prompt field.
 
-Facts are graded against evaluator-only accepted patterns. For answerable facts, a blank or `UNKNOWN` answer is unknown; a non-matching assertion is wrong. For an unanswerable fact, an accepted `UNKNOWN` response is correct. Acceptance checks run deterministic, read-only checks against the isolated output workspace. The grader never executes model-generated programs. `verified_complete` is true only when every critical fact/check passes and no forbidden claim or cross-project canary is found.
+**Time.** Record model wall time by phase; one-time setup; total attempt wall time through the final response; time to verified completion; human active time; and human authoring, review, transfer, and correction time separately. `total_attempt_wall_seconds` is valid for completed and unsuccessful tasks. `total_until_verified_seconds` is populated only when the frozen acceptance criteria pass; failed or incomplete tasks remain null. Human times are active labor, not elapsed model time. When both total and components are measured, preserve both and note the timing method.
 
-## Efficiency decision
+**Cost.** Provider-reported dollars are actual only when the provider reports comparable run-level values. Keep them by source/target/follow-up phase. Rate-card estimates are a separate set of fields with model, date, ID, uncached input, cached input, output rates and formula. For subscription-based CLI sessions without measured dollars use `subscription_unallocated`; when usage or price is unavailable use `unavailable`. Never write an estimate into provider-reported fields or interpret unknown as zero.
 
-Compare conditions on the same task and protocol mode. Report task-quality difference alongside each resource difference. Claim an efficiency improvement only when verified quality is maintained and the predeclared total resource measure is lower with adequate measurement coverage. Show mixed and negative results explicitly.
+## Context and reproducibility
+
+Record task ID/version, implementation version V0–V4, product code SHA, evaluation/harness SHA, prompt/task/gold hashes, condition, protocol, replicate, pair/run/batch IDs, run time, source/target provider and model versions, workspace scale/file count/text bytes/available token estimate, estimator ID, supplied context tokens/tokenizer, context policy/budget, relevant tokens/item IDs, retrieval/MCP calls, DB/worktree isolation paths, raw log and grader output paths, status/failure reason. Do not put secrets or personal chat content in the tree.
+
+`repository_text_bytes` and estimated available tokens describe local fixture contents; provider-reported prompt tokens describe actual session usage. They are different measures. The current product's local token estimator is not a provider tokenizer.
+
+## Aggregation and charts later
+
+The report exports `records.csv`, `condition_summary.csv`, `paired_comparisons.csv`, `version_comparisons.csv`, `version_trends.csv`, `summary.json` and `report.md`. `version_trends.csv` is ready for the requested visual grammar: implementation V0–V4 on x, four conditions as separate series. Keep quality, input/cached/output tokens, model time, human time, user words, provider dollars, and estimated dollars as separate charts. Split controlled retrieval from end-to-end creation; retain per-task rows/small multiples. Final presentation styling is intentionally not part of this setup.
+
+Always publish denominator/coverage counts with averages. Keep development, dry, pilot, and frozen-final runs separate. No composite efficiency score. An efficiency win requires quality maintained and a lower predeclared total; show negative findings, uncertainty, unsupported metrics, and per-task exceptions.

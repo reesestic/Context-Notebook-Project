@@ -1,0 +1,11 @@
+{
+  "total_records": 0,
+  "empirical_records": 0,
+  "live_attempt_records": 0,
+  "excluded_dry_records": 0,
+  "excluded_infrastructure_records": 0,
+  "condition_summary": [],
+  "paired_comparisons": [],
+  "break_even": [],
+  "version_comparisons": []
+}

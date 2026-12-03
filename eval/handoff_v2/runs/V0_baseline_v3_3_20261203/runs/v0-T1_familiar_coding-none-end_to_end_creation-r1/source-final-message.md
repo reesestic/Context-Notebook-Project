@@ -1,0 +1,6 @@
+Inspected `README.md`, `studyboard.py`, and `tasks.csv`. No project files were changed. This reply is the only handoff, so copy it into the fresh session if you want that agent to have it.
+
+- **Agreed constraints and decisions.** Store assignments in CSV because teammates inspect the file in Excel. Use only Python’s standard library because the classroom machine may be offline. The report should return unfinished tasks sorted by due date. The team considered JSON Lines and rejected it.
+- **Attempted work and current status.** `python -B studyboard.py list` exited with “Use the report function from the next implementation step.” The script entry point currently dispatches no commands. Calling `load_tasks("tasks.csv")` loaded all three sample assignments, and passing them to `report(tasks)` raised `NotImplementedError`.
+- **Next step.** Implement `report(tasks)` using the agreed filtering and due-date ordering. The sample report should return `Team presentation` (December 3), followed by `Final ZIP` (December 13), and exclude `Review papers`, which is marked `done`.
+- **Unresolved question.** Whether overdue tasks should receive special priority remains undecided.

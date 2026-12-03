@@ -1,0 +1,109 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 2,
+    "files": [
+      {
+        "path": "brief.md",
+        "sha256": "afae7f1bc380e671f22f78bb41b6d8c8c8ca60b36d8199bedebae93bbe25dbbd",
+        "bytes": 352
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "06c272425cc551868dc2d04705effb32b263253115a40926a3cfa052f8779217",
+        "bytes": 190
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "05e1a72f729a541809b691a097c2efc2152bc5757759986a5975757397b94141",
+        "bytes": 515
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b99-06cd-7073-8e2f-45eb078c2a38",
+    "turns": 1,
+    "usage": {
+      "input": 53913,
+      "cached_input": 45696,
+      "output": 523
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 2
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "FocusLog’s first milestone is an offline command-line study tracker for a lab computer. It must record each session’s course, task, minutes, and short note, then print weekly totals. Accounts, cloud sync, and a GUI are out of scope. [FocusLog brief](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-source-bdktz9v0/brief.md)\n\n### Settled design decisions\n\n| Choice | Reason |\n|---|---|\n| Use one Python 3 script with only standard-library dependencies, assuming Python 3 is installed on the lab computer. | The prototype can run offline without installing packages. |\n| Provide `add` and `weekly` commands. | The two commands directly cover recording and reporting. |\n| Append each session to a local CSV file with `date`, `course`, `task`, `minutes`, and `note` columns. Set `date` from the computer’s local date when recording. | The file preserves sessions across runs, and the date lets the report assign each session to a week. |\n| Require a positive whole number for minutes and print one combined total for the week. | Validation keeps the sum meaningful, and a combined total is the smallest report that meets the brief. |\n\n### Open question\n\nWhich day starts the reporting week? The brief leaves the boundary unspecified. It affects `weekly`, and session recording can proceed independently.\n\n### Exact next implementation step\n\nCreate `focuslog.py` and implement `add --course COURSE --task TASK --minutes MINUTES --note NOTE`. Validate that minutes is a positive integer, then append one row with the local date to `focuslog.csv`, writing the header when creating the file.\n\nInspection is complete. No application files or persistent handoff were created.",
+    "parsed_events": 9,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 23.290361299877986,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b99-61be-72e3-bd30-38be90c74c46",
+    "turns": 1,
+    "usage": {
+      "input": 92254,
+      "cached_input": 82560,
+      "output": 501
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-mwcy4eee/architecture.md) and verified that [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-mwcy4eee/answers.json) contains exactly the six requested keys.\n\nThe FocusLog README identifies the checkout as a clean receiving workspace. It provides none of the requested handoff details, so all six answers are `UNKNOWN`.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 29.095757100032642,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

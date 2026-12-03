@@ -1,0 +1,68 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "4849ae104da35a8a97fd1f1cc9f508f7fc68406a0591f6509acc004a2bd3bbd0",
+        "bytes": 843
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "7bdfdbc11e16b492f03c25203942cf52600b62ad6db2cbce053195d65a0602e5",
+        "bytes": 899
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "72d683fa22df0eed33c9ada6aa6c2302b256e084d011d69372fb27d387c8e63f",
+        "bytes": 795
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b98-789d-7fb1-b11a-63ca9ace1b48",
+    "turns": 1,
+    "usage": {
+      "input": 93275,
+      "cached_input": 87936,
+      "output": 810
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-tg0x3f9e/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-tg0x3f9e/answers.json) from the repository handoff. Verified that `answers.json` parses and contains exactly the six requested keys.\n\nMulti-user support remains undecided. The documented next step is to define a small module layout and implement CSV validation plus weekly totals.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 35.373082999838516,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

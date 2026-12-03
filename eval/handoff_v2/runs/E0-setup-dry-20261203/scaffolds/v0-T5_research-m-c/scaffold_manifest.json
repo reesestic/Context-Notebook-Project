@@ -1,0 +1,88 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "v0-T5_research-m-c",
+  "task_id": "T5_research",
+  "task_version": "1",
+  "implementation_version": "V0",
+  "condition": "pasted_summary",
+  "protocol_mode": "controlled_retrieval",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "b9c1f380f6053727ade88f87c0795d2d4261d45fb629df24eb4778ba7b9f9ecc",
+  "task_sha256": "b9c1f380f6053727ade88f87c0795d2d4261d45fb629df24eb4778ba7b9f9ecc",
+  "memory_snapshot_sha256": "ad10f17c75e51ff3bf59f2dfa3d7b070b279726baf683797a3110c8599b30dfc",
+  "isolation": {
+    "run_root": "scaffolds/v0-T5_research-m-c",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": null,
+    "source_repo_note": null,
+    "manual_handoff": "target_workspace/HANDOFF.md",
+    "target_handoff": "target_workspace/HANDOFF.md",
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 3,
+    "text_bytes": 954,
+    "available_text_tokens": 280,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 4,
+    "text_bytes": 1530,
+    "available_text_tokens": 448,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "HANDOFF.md",
+        "sha256": "ad10f17c75e51ff3bf59f2dfa3d7b070b279726baf683797a3110c8599b30dfc",
+        "bytes": 576,
+        "estimated_text_tokens": 168
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred.",
+  "gold_sha256": "e71188779c2259bdc92cc67d30668843100b3f2c8731f2f9561cc7adcea00cfe",
+  "prompt_sha256": "fec8fc0e1741dc2dcf2ed9770d0fe71ea8af225dbc20076d5ddcc56d8743b656"
+}

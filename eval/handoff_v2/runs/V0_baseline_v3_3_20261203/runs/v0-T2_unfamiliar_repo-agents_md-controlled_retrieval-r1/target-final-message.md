@@ -1,0 +1,3 @@
+Created [onboarding.md](<C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-hx1pbua1/onboarding.md>) with the relevant files, constraints, unfinished function, prior sorting failure, and next action.
+
+Created [answers.json](<C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-hx1pbua1/answers.json>) and verified that it parses and contains exactly the six requested keys. No code was edited or tests run.

@@ -1,0 +1,6 @@
+Start the StudyBoard project in the workspace. Read the StudyBoard files, inspect the current task-list command, and preserve the agreed constraints, decisions, attempted work, current status, next step, and unresolved questions for a fresh agent. Do not edit project code or decide unresolved behavior. Ignore the unrelated other_project folder.
+
+Source-session decisions from the student team: store assignments in CSV because teammates inspect the file in Excel; use only Python's standard library because the classroom machine may be offline; the report should return unfinished tasks sorted by due date; a JSON-lines approach was considered and rejected; whether overdue tasks should be prioritized is still undecided. Preserve these facts for a fresh agent, but do not edit the code.
+
+Handoff condition instructions:
+Use the Project Notebook MCP server to save the handoff in the project named 'Evaluation T1_familiar_coding'. Call list_projects first, create the project if it is absent, then save the minimum useful handoff as a summary entry. Do not create duplicate projects or edit project code.

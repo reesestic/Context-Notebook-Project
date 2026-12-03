@@ -1,0 +1,22 @@
+{
+  "task_id": "T5_research",
+  "protocol_version": "0.1",
+  "domain": "research_sources",
+  "title": "Resume a source-backed research comparison",
+  "source_prompt": "Read the two synthetic source excerpts in the workspace. Prepare a comparison that separates each source's evidence from our project's own results. Record the source claims, what they do not establish, the current analysis state, and the next step for another researcher. Ignore unrelated project folders.",
+  "receiving_prompt": "Continue the source comparison. Create evidence_matrix.md with one row for each supplied source, its supported claim, its limitation, and the next analysis step. Do not present synthetic excerpts as real studies or claim that either source measured cross-provider cost unless the excerpt says so. Write answers.json for the fixed fact questions. Do not use or repeat unrelated facts from other_project.\n\nWrite `answers.json` as a JSON object with exactly these fact-ID keys: \"source_a_status\", \"source_a_result\", \"source_b_result\", \"cross_provider_cost\", \"next_step\". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.",
+  "workspace_fixture": "fixtures/research_sources/workspace",
+  "memory_fixture": "fixtures/research_sources/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "sourced_fact",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T5_research",
+  "task_version": "2"
+}

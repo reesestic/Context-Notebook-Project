@@ -269,13 +269,13 @@ def test_the_stylesheet_is_whole_and_every_class_is_used():
     import notebook.web.app as app
 
     here = Path(app.__file__).parent
-    css = (here / "static" / "app.css").read_text()
+    css = (here / "static" / "app.css").read_text(encoding="utf-8")
     depth = 0
     for ch in css:
         depth += (ch == "{") - (ch == "}")
         assert 0 <= depth <= 2
     assert depth == 0
-    used = " ".join(f.read_text() for f in [*(here / "templates").glob("*.html"), here / "static" / "app.js", here / "app.py"])
+    used = " ".join(f.read_text(encoding="utf-8") for f in [*(here / "templates").glob("*.html"), here / "static" / "app.js", here / "app.py"])
     classes = {c for c in re.findall(r"\.([a-z][\w-]*)", re.sub(r"\{[^{}]*\}", "{}", css)) if not c.startswith("s-")}
     assert [c for c in sorted(classes) if not re.search(rf"(?<![\w-]){re.escape(c)}(?![\w-])", used)] == []
 

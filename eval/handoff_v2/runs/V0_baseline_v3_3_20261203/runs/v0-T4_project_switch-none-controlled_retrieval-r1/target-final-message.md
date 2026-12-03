@@ -1,0 +1,3 @@
+Created [resume.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-0o50k10j/resume.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-0o50k10j/answers.json).
+
+The workspace identifies NoteFlow as a local research-note organizer. It provides no evidence for the four requested facts, so all four JSON values are `UNKNOWN`. The resume covers NoteFlow only.

@@ -1,0 +1,20 @@
+{
+  "completed_cells": 1,
+  "expected_cells": 1,
+  "records": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "infrastructure_failure",
+      "verified_complete": false
+    }
+  ],
+  "failures": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "type": "ValueError",
+      "message": "task hash mismatch: tasks/frozen_v2/T1_familiar_coding.json",
+      "record": "runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/failure.json"
+    }
+  ],
+  "updated_at": "2026-12-03T09:57:30.107360+00:00"
+}

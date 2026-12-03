@@ -69,6 +69,12 @@ flowchart LR
 
 Automatic collection of workflows with no review is left out on purpose: the handout warns that a "self-evolving agent" leaves open what it learns and how that is measured. Meaning-based comparison and a shared team notebook are the obvious next steps.
 
+## Handoff research direction
+
+The current application is being studied as a shared, user-controlled memory/action path for agents—not as an autonomous multi-agent orchestrator. The class-facing question is whether project state in this local notebook helps a fresh session or another configured agent continue work, and what it costs in quality, human effort, time, prompt words, tokens, and dollars. MCP lets connected agents read and update structured project state; the user remains in control of imports and workflow approval. The application does not currently capture every chat, infer the active project, transfer hidden model reasoning, or sync across devices.
+
+The research keeps the product unchanged for V0, compares it with no saved memory, repo-local `AGENTS.md`, and manual AI-to-AI handoff, then considers four evidence-driven improvements. The fixed task battery, two separate protocols, metric/log schema, run budget, version candidates, and next-session handoff are maintained in [`eval/handoff_v2/RESEARCH_ROADMAP.md`](../eval/handoff_v2/RESEARCH_ROADMAP.md). These evaluation plans describe future tests, not product capabilities or measured wins.
+
 ## Mass import (Import, All my projects)
 
 1. The user picks their main AI and sends it one prompt (`prompts/all/`), or for Claude uploads the data export ZIP.

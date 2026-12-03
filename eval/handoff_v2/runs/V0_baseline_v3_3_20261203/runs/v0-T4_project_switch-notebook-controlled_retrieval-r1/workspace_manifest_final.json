@@ -1,0 +1,93 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-notebook-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "06afa050f2a6055e151f2d38a4d0afcb94d1a19a17d4989f393de6a41434dce0",
+        "bytes": 250
+      },
+      {
+        "path": "CoursePlanner/README.md",
+        "sha256": "5798e32834dc8351bdbc6b96faadea08f73b47f2a8f034627960ac170a829cf2",
+        "bytes": 68
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "ad4e75a9516ba4a3a414a0f9c972e59b03785e71ffb93d57bc2a4e4253d6be63",
+        "bytes": 60
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "d5623bbb2d5bbf78daefb2132e1457474ee4deccd2f948c58956c6a53e5bccf6",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "82a4e332fae11c963d485846b0cbbcd52c74cfe8dcb777db4da399cd666a6423",
+        "bytes": 104
+      },
+      {
+        "path": "resume.md",
+        "sha256": "08990798cf301dab78167e1b8644e114859cc4ab2d976d92c33b1a65cd9e5dd2",
+        "bytes": 336
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "a78cb0aa8a38adc704cf2d422e0e01720172321bc0df2dacc102fc14990e71cf",
+        "bytes": 68
+      }
+    ]
+  },
+  "notebook_db_sha256": "7051df50ecbf317ed331b698dc338d1741a594dd8184e45fa55102f842b063be",
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b9d-fc0b-79b1-a107-0dd84d82cd7b",
+    "turns": 1,
+    "usage": {
+      "input": 131636,
+      "cached_input": 125824,
+      "output": 570
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 234,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 234
+      }
+    ],
+    "last_message": "Created [resume.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-8c7xosj0/resume.md) and verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-8c7xosj0/answers.json) contains exactly the four requested keys.\n\nNoteFlow’s goal is to retain source links in local research notes. The next change is to add a source-link field to the note schema and update its example. Cloud sync is not implemented. TaskBoard appears only as the previous active project identified in the November 20 handoff.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.057284800102934,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-notebook-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-notebook-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-notebook-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

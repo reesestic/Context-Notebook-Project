@@ -1,0 +1,4 @@
+Read the two synthetic source excerpts in the workspace. Prepare a comparison that separates each source's evidence from our project's own results. Record the source claims, what they do not establish, the current analysis state, and the next step for another researcher. Ignore unrelated project folders.
+
+Handoff condition instructions:
+Write a concise, reviewable handoff to AGENTS.md at this workspace root. Include only project facts needed for the next task; do not edit source code.

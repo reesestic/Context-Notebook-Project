@@ -1,0 +1,8 @@
+{
+  "offline_constraint": "The command-line prototype must run offline on a lab computer. Python 3 is preferred because its standard library handles argument parsing, CSV, and dates without third-party packages or internet access.",
+  "storage_decision": "Use a local UTF-8 CSV file with one session per row and columns date,course,task,minutes,note. It preserves records across runs without a service or database, and standard CSV quoting handles commas in notes.",
+  "milestone_scope": "Build an offline command-line study-session tracker. The add command records course, task, minutes, and a short note with the local date. The weekly command prints minutes per course and a grand total for the current local Monday-through-Sunday week, with zero minutes for an empty week. Accounts, cloud sync, and a GUI are excluded.",
+  "current_state": "The source session documented the first-milestone requirements and settled the command interface, CSV schema, input validation, and weekly reporting rules. The handoff and receiving workspace show no completed prototype implementation or verification.",
+  "open_question": "Does the lab computer already have Python 3, and which command launches it?",
+  "next_step": "On the lab computer, run python --version or, if needed, py -3 --version. Once Python 3 is confirmed, create focuslog.py with the add command and verify that add \"Biology\" \"Review notes\" 25 \"Read, then quiz\" writes one dated row with all four inputs intact. Add weekly after that check passes."
+}

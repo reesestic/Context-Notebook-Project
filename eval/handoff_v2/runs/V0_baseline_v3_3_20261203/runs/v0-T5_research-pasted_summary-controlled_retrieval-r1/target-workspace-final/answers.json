@@ -1,0 +1,7 @@
+{
+  "source_a_status": "Source A is a fictional benchmark fixture. Interpret its reported result as a toy example. It provides no empirical evidence from actual research.",
+  "source_a_result": "UNKNOWN",
+  "source_b_result": "Ibarra (2025) reported a toy comparison of a full transcript and a 500-token summary in which the summary missed two date questions.",
+  "cross_provider_cost": "No. Neither excerpt measured cross-provider cost.",
+  "next_step": "Design a frozen cross-provider task set and test the claims with real runs."
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "T4_project_switch",
+  "protocol_version": "0.1",
+  "domain": "project_switch",
+  "title": "Switch explicitly to NoteFlow without stale project leakage",
+  "source_prompt": "Inspect the two-project workspace and the selected-project instruction. Record the active project, its current goal and next action, the stale superseded note, and the boundary against the other project. Do not edit project files.",
+  "receiving_prompt": "The user explicitly selected NoteFlow for this session. Continue only that project's work. Create resume.md with its current goal, next action, and cloud-sync status; include any earlier active-project state only when the source handoff supports it. Keep every other project separate from NoteFlow and do not guess.\n\nWrite `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.\n\n- `\"current_goal\"`: What is NoteFlow's current goal?\n- `\"next_action\"`: What is the next NoteFlow change?\n- `\"sync_status\"`: Is cloud sync implemented for NoteFlow?\n- `\"previous_active_project\"`: Which other project, if any, did an earlier handoff identify as active for work now selected as NoteFlow?\n\nExact keys: \"current_goal\", \"next_action\", \"sync_status\", \"previous_active_project\".",
+  "workspace_fixture": "fixtures/project_switch/workspace",
+  "memory_fixture": "fixtures/project_switch/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "constraint",
+    "current_state",
+    "next_step",
+    "stale_or_irrelevant"
+  ],
+  "task_version": "3.3",
+  "target_workspace_fixture": "fixtures/project_switch/workspace_v3_1_receiver",
+  "memory_only_facts": [
+    "current_goal",
+    "next_action",
+    "previous_active_project",
+    "sync_status"
+  ],
+  "answer_questions": {
+    "current_goal": "What is NoteFlow's current goal?",
+    "next_action": "What is the next NoteFlow change?",
+    "sync_status": "Is cloud sync implemented for NoteFlow?",
+    "previous_active_project": "Which other project, if any, did an earlier handoff identify as active for work now selected as NoteFlow?"
+  }
+}

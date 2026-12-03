@@ -1,0 +1,184 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 2,
+    "files": [
+      {
+        "path": "brief.md",
+        "sha256": "afae7f1bc380e671f22f78bb41b6d8c8c8ca60b36d8199bedebae93bbe25dbbd",
+        "bytes": 352
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "8069b0f7917dd1c12ac327a16f7c0886e0eb199d36a8e93f8cfc58a7c116c8f5",
+        "bytes": 1349
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "8a8f195e4e252886026d17b45f9be705b2d8af3a0ad1a4f7dfc52b65d23e8eaa",
+        "bytes": 1681
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": "ea9779f09a9e1881a3a57f8cb35d93df09d73077f7d58e943c7cce699970789e",
+  "source_codex": {
+    "session_id": "01a23b9a-f379-7ca0-b483-f16b395de706",
+    "turns": 1,
+    "usage": {
+      "input": 163476,
+      "cached_input": 151424,
+      "output": 933
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 2
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      },
+      {
+        "name": "record_decision",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "record_decision",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 105,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 105
+      }
+    ],
+    "last_message": "Saved the FocusLog handoff in **Evaluation T3_new_project** as summary `e_0aa5ee87`. No application was built and no project files were edited.\n\nThe handoff captures the offline CLI requirements and the rationale for a single Python 3 script with local CSV storage. The open question is how to define the reporting week.\n\n**Next implementation step** is to verify Python 3 on the lab machine, then implement `python focuslog.py add COURSE TASK MINUTES NOTE` and verify that two separate runs preserve both dated rows. This can proceed before the reporting week is defined.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 36.952309200074524,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b9b-83e9-7d92-a13b-da850bee9fb0",
+    "turns": 1,
+    "usage": {
+      "input": 181158,
+      "cached_input": 159360,
+      "output": 1136
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 6
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 6
+      }
+    ],
+    "retrieved_context_tokens": 460,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 460
+      }
+    ],
+    "last_message": "Created [architecture.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-afsc_qpg/architecture.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-afsc_qpg/answers.json) from the FocusLog handoff. Verified that the JSON parses and contains exactly the six requested keys.\n\nBoth files preserve the open reporting-week question and record the recommended next step: verify Python 3 on the lab machine, then implement and test the `add` command.",
+    "parsed_events": 27,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 48.115911699831486,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

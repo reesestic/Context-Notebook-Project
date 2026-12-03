@@ -1,29 +1,35 @@
 # Run budget and credit policy
 
-## Local dry validation
+## Current setup and authorization status
 
-- Live model invocations: **0**.
-- Validate task/gold/run schemas, deterministic graders, aggregation, resumed-session token deltas, and chart generation with stubbed or recorded fixture events.
-- Dry records must be labeled `dry_run` and excluded from empirical effect estimates.
-- The deterministic context sweep may read synthetic fixtures and build isolated local Notebook databases. It makes zero provider calls and reports fact-pattern visibility only, not task performance.
-- No product behavior changes during this stage.
-- The first implementation run is local fixture replay only: it must not launch Claude, Codex, or any other model.
+- The user authorized the six-task/four-method/both-protocol V0 matrix and the evidence-driven V1 checkpoint iteration. V0 is complete at 48/48 cells; two earlier T1 development-only Codex smokes remain excluded from primary results.
+- The user authorized all six tasks, four comparison methods, and both protocols. Use the installed Codex CLI only and label the actual direction Codex-to-Codex. This cannot establish cross-provider portability.
+- The measured product snapshot is based on `389adc46c105bf683c821ecda7deae7a7eadd01d` plus an uncommitted Windows `mirror.py` file-lock compatibility patch. Every run records the exact product tree digest and dirty status; do not describe it as a pristine checkout.
+- The live Codex runner, isolated Notebook MCP path, dry matrix, isolated DB, accounting, graders, and reports passed. T1 pilots remain development-only. The V0 batch had 0 infrastructure failures and 0 protocol violations.
 
-## Proposed first live pilot (not run)
+## Full comparison size
 
-Ceiling: **42 model invocations** across both protocols, including source sessions, receiving sessions, follow-ups, and any infrastructure retries.
+One unreplicated version uses all six tasks, four methods, and two distinct protocols:
 
-- Three existing synthetic development scenarios × four primary conditions.
-- Controlled retrieval: 12 fresh receiving sessions. End-to-end memory creation: 12 source plus 12 fresh receiving sessions. Nominal total: 36 calls.
-- Up to six remaining calls are reserved for follow-ups or documented infrastructure recovery. If the cap is reached, stop and report incomplete cells.
-- This pilot does not cover the complete six-task battery. A separate cap must be approved for the frozen six-task comparison; do not imply the pilot covers every student-work scenario.
-- The first pilot is descriptive. Expand to more task scenarios only after inspecting the raw logs, quality failures, and provider usage.
-- A post-change comparison needs its own separately declared cap and must reuse the frozen final task set. Do not silently reuse or expand the 42-call ceiling.
-- The proposed live budget is a ceiling for planning, not authorization. No provider call should occur without a later explicit user request.
+| Protocol | Cells | Sessions per cell | Sessions |
+|---|---:|---:|---:|
+| Controlled retrieval | 6 × 4 = 24 | 1 fresh receiver | 24 |
+| End-to-end memory creation | 6 × 4 = 24 | 1 source + 1 receiver | 48 |
+| **Per version** | **48 comparison cells** | | **72 sessions** |
+| **V0–V4 full sequence** | **240 cells** | | **360 sessions** |
 
-## Cost fields
+These are floor counts before replicates, follow-up conversations, or documented infrastructure retries. A follow-up executed as a separate ephemeral Codex invocation adds one invocation; do not label it a resumed same-session delta unless resume behavior is verified. If two provider directions are balanced for each task/method/protocol, plan additional cells explicitly rather than silently changing this matrix.
 
-- Store provider-reported dollars as `provider_reported`; never infer these from a CLI subscription.
-- Store token-price calculations as `list_price_estimate`, together with model, date, and input/cache/output rates.
-- Use `unavailable` or `subscription_unallocated` when no comparable run-level cost exists.
-- Do not start live runs until the user explicitly asks to spend the declared budget. No credentials, account identifiers, or secrets belong in the repository logs.
+V0 used one replicate per cell across the same six tasks, four methods, and two protocols; results are descriptive, not statistically general. Future versions reuse the same frozen task set, methods, graders, and protocols, with bridge runs if any task changes. Any reduced or interrupted matrix must be labeled incomplete.
+
+## Current measurement limits
+
+User authorization covers the planned one-replicate V0 matrix and the V1 iteration after baseline analysis. The exact source/receiver model ID and dollar cost are not exposed by the current Codex CLI event stream; do not fabricate either. No Claude or Gemini CLI is available in this run environment. The live runner records fresh client sessions and stops short of claiming same-session continuation. Keep retries limited to documented infrastructure errors with both attempts retained. If the initial quality is incomplete, any correction is counted separately; ephemeral sessions are not reported as resumed sessions.
+
+## Cost accounting
+
+- Provider-reported dollars are actual only when the provider exposes them for that run and phase.
+- Token-price calculations are estimates; store model, date, rate-card ID, input/cached/output rates and formulas.
+- Subscription use without run-level dollars is `subscription_unallocated`, not $0.
+- Unknown or incomparable cost is `unavailable`; keep it out of dollar savings claims.
+- Never store API keys, account IDs, auth state, or sensitive chat history in this research tree.

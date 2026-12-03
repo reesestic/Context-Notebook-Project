@@ -1,0 +1,4 @@
+You are entering QueueKit for the first time. Inspect the repository files and prepare a handoff for a teammate: identify the entry point, runtime/dependency constraints, unfinished task, contract, prior failed attempt, intended check, and the next action. Do not edit code. Do not carry facts from other_project.
+
+Handoff condition instructions:
+Do not create or save any persistent handoff. Finish after inspecting the project; the next session will receive no memory.

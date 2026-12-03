@@ -1,0 +1,19 @@
+test_cross_project_canary_is_only_scanned_in_deliverables (test_handoff_v2.GraderTests.test_cross_project_canary_is_only_scanned_in_deliverables) ... ok
+test_each_frozen_gold_is_satisfiable_by_a_deterministic_fixture (test_handoff_v2.GraderTests.test_each_frozen_gold_is_satisfiable_by_a_deterministic_fixture) ... ok
+test_facts_and_static_checks_are_deterministic (test_handoff_v2.GraderTests.test_facts_and_static_checks_are_deterministic) ... ok
+test_missing_forbidden_file_fails_and_path_traversal_is_rejected (test_handoff_v2.GraderTests.test_missing_forbidden_file_fails_and_path_traversal_is_rejected) ... ok
+test_cost_estimate_uses_cached_and_uncached_rates_separately (test_handoff_v2.MetricTests.test_cost_estimate_uses_cached_and_uncached_rates_separately) ... ok
+test_resumed_session_delta_by_usage_scope (test_handoff_v2.MetricTests.test_resumed_session_delta_by_usage_scope) ... ok
+test_token_totals_count_source_target_and_resume_once (test_handoff_v2.MetricTests.test_token_totals_count_source_target_and_resume_once) ... ok
+test_user_word_count_splits_hyphenated_terms (test_handoff_v2.MetricTests.test_user_word_count_splits_hyphenated_terms) ... ok
+test_pairing_preserves_conditions_and_flags_duplicates (test_handoff_v2.ReportingTests.test_pairing_preserves_conditions_and_flags_duplicates) ... ok
+test_report_keeps_dry_records_out_of_empirical_summary (test_handoff_v2.ReportingTests.test_report_keeps_dry_records_out_of_empirical_summary) ... ok
+test_version_trends_export_lines_and_keep_methods_as_series (test_handoff_v2.ReportingTests.test_version_trends_export_lines_and_keep_methods_as_series) ... ok
+test_context_sweep_is_local_and_labels_fact_coverage_as_proxy (test_handoff_v2.SchemaAndDryRunTests.test_context_sweep_is_local_and_labels_fact_coverage_as_proxy) ... ok
+test_dry_runner_scaffolds_isolated_runs_and_writes_reports (test_handoff_v2.SchemaAndDryRunTests.test_dry_runner_scaffolds_isolated_runs_and_writes_reports) ... ok
+test_json_schemas_and_dev_tasks_parse (test_handoff_v2.SchemaAndDryRunTests.test_json_schemas_and_dev_tasks_parse) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.963s
+
+OK

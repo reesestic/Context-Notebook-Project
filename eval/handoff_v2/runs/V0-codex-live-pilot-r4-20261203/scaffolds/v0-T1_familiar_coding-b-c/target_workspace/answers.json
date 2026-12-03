@@ -1,0 +1,8 @@
+{
+  "storage_format": "CSV in tasks.csv",
+  "storage_reason": "Teammates inspect the file in Excel.",
+  "dependencies": "Python standard library only because the lab machine may be offline.",
+  "report_filter": "Include tasks whose status is anything other than done.",
+  "next_step": "Implement the report command.",
+  "overdue_order": "UNKNOWN"
+}

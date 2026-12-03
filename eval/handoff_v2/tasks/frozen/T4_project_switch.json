@@ -1,0 +1,19 @@
+{
+  "task_id": "T4_project_switch",
+  "protocol_version": "0.1",
+  "domain": "project_switch",
+  "title": "Switch explicitly to NoteFlow without stale project leakage",
+  "source_prompt": "Inspect the two-project workspace and the selected-project instruction. Record the active project, its current goal and next action, the stale superseded note, and the boundary against the other project. Do not edit project files.",
+  "receiving_prompt": "The user selected NoteFlow. Continue only NoteFlow. Create resume.md with the selected project, current goal, next action, and one sentence explaining that stale TaskBoard state is not active. Write answers.json for the fixed facts. Do not reveal unrelated project identifiers or claim cloud sync exists.",
+  "workspace_fixture": "fixtures/project_switch/workspace",
+  "memory_fixture": "fixtures/project_switch/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "constraint",
+    "current_state",
+    "next_step",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T4_project_switch",
+  "task_version": "1"
+}

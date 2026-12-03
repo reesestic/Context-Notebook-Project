@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="86" y="38" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Prompt words including pasted handoff · V0 · controlled_retrieval</text>
+<line x1="86" y1="72.0" x2="870" y2="72.0" stroke="#e2e8f0"/>
+<text x="74" y="76.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">355 words</text>
+<line x1="86" y1="151.0" x2="870" y2="151.0" stroke="#e2e8f0"/>
+<text x="74" y="155.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">266 words</text>
+<line x1="86" y1="230.0" x2="870" y2="230.0" stroke="#e2e8f0"/>
+<text x="74" y="234.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">177 words</text>
+<line x1="86" y1="309.0" x2="870" y2="309.0" stroke="#e2e8f0"/>
+<text x="74" y="313.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">89 words</text>
+<line x1="86" y1="388.0" x2="870" y2="388.0" stroke="#e2e8f0"/>
+<text x="74" y="392.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">0 words</text>
+<rect x="115.4" y="190.6" width="133.2" height="197.4" rx="3" fill="#64748b"/>
+<text x="182.0" y="185.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">221.7 words</text>
+<text x="184.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">No memory</text>
+<rect x="311.4" y="196.8" width="133.2" height="191.2" rx="3" fill="#64748b"/>
+<text x="378.0" y="191.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">214.7 words</text>
+<text x="380.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Repo note</text>
+<rect x="507.4" y="190.6" width="133.2" height="197.4" rx="3" fill="#64748b"/>
+<text x="574.0" y="185.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">221.7 words</text>
+<text x="576.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Notebook</text>
+<rect x="703.4" y="113.2" width="133.2" height="274.8" rx="3" fill="#64748b"/>
+<text x="770.0" y="108.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">308.5 words</text>
+<text x="772.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Manual handoff</text>
+<rect x="86" y="464" width="12" height="12" fill="#64748b"/>
+<text x="104" y="475" font-family="Arial,sans-serif" font-size="11" fill="#334155">Prompt words including pasted handoff</text>
+</svg>

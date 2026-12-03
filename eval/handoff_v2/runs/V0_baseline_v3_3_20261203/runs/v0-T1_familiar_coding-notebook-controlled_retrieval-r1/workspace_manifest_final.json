@@ -1,0 +1,88 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "f609a1597be074fcda9e5abc32490294a5a24b4988f2c94f7f71f5b4550b7c27",
+        "bytes": 454
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "639f84cb60f04ab29b35d7adad1ae3c99c0c68c76dd201fa7fadc828c47b60ce",
+        "bytes": 588
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": "553f9d74f716d096f44218d91ae39ad156616322c8af6c8dac3578829779f24f",
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b8a-aa15-7633-b200-a0518dbd67f3",
+    "turns": 1,
+    "usage": {
+      "input": 172172,
+      "cached_input": 147840,
+      "output": 1145
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 228,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 228
+      }
+    ],
+    "last_message": "Completed `report()` in `studyboard.py`. It returns unfinished tasks sorted by due date and preserves the original task dictionaries. A separate overdue-first rule remains undecided.\n\nWrote `answers.json` with exactly the six requested keys. Test discovery found no tests. Direct checks passed for filtering, sorting, dictionary preservation, empty input, and the JSON keys.",
+    "parsed_events": 18,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 48.09882330009714,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

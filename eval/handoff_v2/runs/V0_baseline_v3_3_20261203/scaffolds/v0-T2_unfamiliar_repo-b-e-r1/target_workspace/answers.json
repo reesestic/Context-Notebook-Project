@@ -1,0 +1,8 @@
+{
+  "entry_file": "queuekit.py",
+  "dependency_constraint": "Python 3.12 and standard library only because the classroom machine may be offline.",
+  "unfinished_function": "summarize_due(items, today)",
+  "failed_attempt": "Sorting due-date strings as text failed around month boundaries, as reported in notes/attempts.md.",
+  "test_status": "No. The fixture tests had not been run at the source handoff cutoff.",
+  "next_step": "Implement summarize_due by skipping completed items, parsing due dates with date.fromisoformat, and comparing them with today. Then run python -m unittest with the fixtures."
+}

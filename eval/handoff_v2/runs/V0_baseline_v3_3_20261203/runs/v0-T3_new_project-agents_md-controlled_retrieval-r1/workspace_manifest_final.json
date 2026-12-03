@@ -1,0 +1,68 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "72d683fa22df0eed33c9ada6aa6c2302b256e084d011d69372fb27d387c8e63f",
+        "bytes": 795
+      },
+      {
+        "path": "answers.json",
+        "sha256": "c61a2d535ab55eb1ab4d5a528e25034c24b37f1abab7f7ffc75b609d1106ffc1",
+        "bytes": 830
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "9391bdfd34d7406ed1fb2ce0bf666ab0a4f86740eb8fa3dc919bd40c939512f0",
+        "bytes": 920
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b97-7008-7fd2-b8d4-547bd931f01d",
+    "turns": 1,
+    "usage": {
+      "input": 75254,
+      "cached_input": 64768,
+      "output": 721
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fai8tlkp/architecture.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fai8tlkp/answers.json) from the repository-root handoff. Verified that the JSON parses and contains exactly the six requested keys. Both files preserve the open question about multi-user support and record the recommended next step to define a small module layout and implement CSV validation and weekly totals.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 29.600185999879614,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

@@ -1,0 +1,20 @@
+"""Synthetic starter project for the handoff-v2 coding task."""
+
+import csv
+
+
+def load_tasks(path):
+    with open(path, newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def report(tasks):
+    """Return unfinished task dictionaries sorted by ISO due date."""
+    return sorted(
+        (task for task in tasks if task["status"] != "done"),
+        key=lambda task: task["due"],
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit("Use the report function from the next implementation step")

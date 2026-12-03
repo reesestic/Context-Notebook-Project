@@ -1,0 +1,4 @@
+Read the two synthetic source excerpts in the workspace. Prepare a comparison that separates each source's evidence from our project's own results. Record the source claims, what they do not establish, the current analysis state, and the next step for another researcher. Ignore unrelated project folders.
+
+Handoff condition instructions:
+Use the Project Notebook MCP server to save the handoff in the project named 'Evaluation T5_research'. Call list_projects first, create the project if it is absent, then save the minimum useful handoff as a summary entry. Do not create duplicate projects or edit project code.

@@ -1,0 +1,1 @@
+Created [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-source-z9pq2ss1/HANDOFF.md) with QueueKit’s entry point, Python constraints, unfinished due-date summary, contract, prior failed attempt, and next action. Source code was untouched, and tests were left for the implementation step.

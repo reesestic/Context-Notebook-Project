@@ -1,0 +1,8 @@
+{
+  "storage_format": "CSV",
+  "storage_reason": "UNKNOWN",
+  "dependencies": "UNKNOWN",
+  "report_filter": "Include unfinished tasks and exclude tasks with status done.",
+  "next_step": "Finish the report function in studyboard.py.",
+  "overdue_order": "UNKNOWN"
+}

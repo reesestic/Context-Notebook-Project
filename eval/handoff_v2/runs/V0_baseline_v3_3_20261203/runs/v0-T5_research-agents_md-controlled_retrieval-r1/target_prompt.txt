@@ -1,0 +1,17 @@
+Continue the source-comparison work from supported project context. Create evidence_matrix.md with one row per source identified in the handoff, its supported claim, limitation, and next analysis step. Distinguish prior reported claims from this project's own results. Do not make unsupported claims.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"source_a_status"`: What kind of evidence is source A, and what does that mean for interpretation?
+- `"source_a_result"`: What result did source A report?
+- `"source_b_result"`: What result did source B report?
+- `"cross_provider_cost"`: Did either source establish cross-provider cost?
+- `"next_step"`: What research step was recommended next?
+
+Exact keys: "source_a_status", "source_a_result", "source_b_result", "cross_provider_cost", "next_step".
+
+Handoff access instructions:
+Read the repository-root AGENTS.md handoff, then continue. Do not search other evaluation folders.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

@@ -1,0 +1,7 @@
+{
+  "purpose": "Test-only Windows adapter for the existing POSIX fcntl.flock use; not product code and not proof of stock Windows support.",
+  "python": "3.13.14",
+  "native_collection_failure": "ModuleNotFoundError: fcntl",
+  "adapter": "msvcrt.locking on the same one-byte lock range",
+  "tracked_product_files_changed": false
+}

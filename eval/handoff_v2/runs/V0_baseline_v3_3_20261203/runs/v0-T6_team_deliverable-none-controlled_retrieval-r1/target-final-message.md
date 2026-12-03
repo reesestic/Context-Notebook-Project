@@ -1,0 +1,3 @@
+Created [outline.md](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-8_3pga0h/outline.md) with a four-slide sequence, a conditional demo and fallback, and a clear separation between available evidence and proposed validation. I used “Project Notebook” as a working title.
+
+Verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-8_3pga0h/answers.json) contains exactly the four requested keys. All values are `UNKNOWN` because the checkout establishes none of the requested facts.

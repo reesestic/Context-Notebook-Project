@@ -1,0 +1,129 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\reese\notebook\project-notebook\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\reese\notebook\project-notebook
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 115 items
+
+<Dir project-notebook>
+  <Dir tests>
+    <Module test_bulk.py>
+      <Function test_reply_with_chat_and_fences_around_it>
+      <Function test_several_replies_pasted_together_are_one_list>
+      <Function test_the_single_project_format_works_too>
+      <Function test_a_reply_cut_off_anywhere_keeps_every_whole_project[0.45]>
+      <Function test_a_reply_cut_off_anywhere_keeps_every_whole_project[0.6]>
+      <Function test_a_reply_cut_off_anywhere_keeps_every_whole_project[0.75]>
+      <Function test_a_reply_cut_off_anywhere_keeps_every_whole_project[0.9]>
+      <Function test_a_reply_cut_off_anywhere_keeps_every_whole_project[0.99]>
+      <Function test_a_cut_off_project_is_named_and_the_next_reply_fills_it_in>
+      <Function test_trailing_commas>
+      <Function test_nothing_usable_is_refused[]>
+      <Function test_nothing_usable_is_refused[   ]>
+      <Function test_nothing_usable_is_refused[hello]>
+      <Function test_nothing_usable_is_refused[{}]>
+      <Function test_nothing_usable_is_refused[{"a": 1}]>
+      <Function test_nothing_usable_is_refused[[1, 2]]>
+      <Function test_nothing_usable_is_refused[text6]>
+      <Function test_nothing_usable_is_refused[text7]>
+      <Function test_nothing_usable_is_refused[{"projects": "x"}]>
+      <Function test_deep_nesting_is_fast>
+      <Function test_repairs_only_weaken[raw0-want0]>
+      <Function test_repairs_only_weaken[raw1-want1]>
+      <Function test_repairs_only_weaken[raw2-want2]>
+      <Function test_repairs_only_weaken[raw3-want3]>
+      <Function test_repairs_only_weaken[raw4-want4]>
+      <Function test_repairs_only_weaken[raw5-want5]>
+      <Function test_repairs_only_weaken[raw6-want6]>
+      <Function test_repairs_only_weaken[raw7-want7]>
+      <Function test_repairs_only_weaken[raw8-want8]>
+      <Function test_unusable_claims_are_dropped_and_counted[None]>
+      <Function test_unusable_claims_are_dropped_and_counted[3]>
+      <Function test_unusable_claims_are_dropped_and_counted[x]>
+      <Function test_unusable_claims_are_dropped_and_counted[raw3]>
+      <Function test_unusable_claims_are_dropped_and_counted[raw4]>
+      <Function test_unusable_claims_are_dropped_and_counted[raw5]>
+      <Function test_unusable_claims_are_dropped_and_counted[raw6]>
+      <Function test_unusable_claims_are_dropped_and_counted[raw7]>
+      <Function test_what_is_read_always_passes_the_strict_check>
+      <Function test_bad_names_and_empty_projects>
+      <Function test_limits>
+      <Function test_claude_export>
+      <Function test_claude_export_in_a_subfolder_and_as_loose_files>
+      <Function test_claude_export_without_memory_says_so>
+      <Function test_unknown_memory_form_is_skipped_not_guessed>
+      <Function test_other_zips_are_refused_with_a_reason[files0-Use the prompt]>
+      <Function test_other_zips_are_refused_with_a_reason[files1-no projects.json]>
+      <Function test_other_zips_are_refused_with_a_reason[files2-no projects in it]>
+      <Function test_other_zips_are_refused_with_a_reason[files3-not readable]>
+      <Function test_other_zips_are_refused_with_a_reason[files4-project names]>
+      <Function test_broken_zip_and_chat_file>
+      <Function test_zip_bomb_member_is_not_unpacked>
+      <Function test_reply_and_export_together>
+      <Function test_suggestion[Demo Project-want0]>
+      <Function test_suggestion[demo project-want1]>
+      <Function test_suggestion[Demo Projects-want2]>
+      <Function test_suggestion[Demo Project for class-want3]>
+      <Function test_suggestion[Garden-want4]>
+      <Function test_suggestion[Project-want5]>
+      <Function test_apply_makes_projects_and_waits_for_review>
+      <Function test_a_failure_in_one_project_does_not_stop_the_rest>
+      <Function test_claims_from_one_export_do_not_vouch_for_each_other>
+      <Function test_a_contradiction_inside_one_reply_is_held_before_anything_is_added>
+      <Function test_picking_between_two_claims_of_one_reply[this-left0]>
+      <Function test_picking_between_two_claims_of_one_reply[other-left1]>
+      <Function test_picking_between_two_claims_of_one_reply[neither-left2]>
+      <Function test_a_claim_that_disputes_another_waiting_import_is_held>
+      <Function test_two_statuses_in_one_reply_are_not_a_conflict>
+      <Function test_one_at_a_time_gives_the_same_result>
+      <Function test_two_statuses_still_conflict_with_one_the_notebook_already_has>
+      <Function test_statuses_that_give_different_numbers_are_held>
+      <Function test_the_same_thing_said_twice_is_kept_once>
+      <Function test_the_projects_own_name_is_not_a_warning_or_a_likeness>
+      <Function test_an_export_cannot_name_itself_to_hide_a_difference>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-The talk happens in the big hall-2099-12-04-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-The talk happens in the big hall-2099-12-04T14:00-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Something unrelated at that hour-2099-12-04T14:00-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Class meets-2099-12-10T14:00-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-The talk is on December 17-2099-12-17-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-The talk is on December 4, 2099 at 2 PM-None-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-The talk is on 12/4/2099-None-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[note-The talk moved to December 4, 2099-None-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-Hand in the poster-2099-12-04-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-Hand in the poster-2099-12-03-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-The talk-2099-12-03-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-We show everything in room 1404-2099-12-03T14:00-conflict]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Guests arrive-2099-12-03-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Rehearse the talk out loud-2099-12-02-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Practice talk-2099-12-03T10:00-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Lab report-2099-12-03T23:59-near]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[deadline-Hand in the poster-2099-12-20-flag]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-Guests arrive-2099-06-01-clean]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[note-The printer is closed-2099-12-04-clean]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[note-Dana is away on December 3, 2099-None-clean]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[goal-Finish the poster-2099-12-03-clean]>
+      <Function test_a_second_date_for_one_occasion_is_never_one_click_away[event-The talk was practiced-2020-12-04-clean]>
+      <Function test_two_named_things_on_one_day_can_both_stay>
+      <Function test_the_two_dates_from_the_stress_test>
+      <Function test_past_events_near_a_deadline_are_fine>
+      <Function test_two_things_from_one_list_are_not_a_contradiction>
+      <Function test_but_the_same_subject_twice_still_is>
+      <Function test_two_numbered_or_named_things_are_not_an_either_or[mine0-theirs0]>
+      <Function test_two_numbered_or_named_things_are_not_an_either_or[mine1-theirs1]>
+      <Function test_using_their_wording_never_leaves_two_dates_in_one_entry>
+      <Function test_picking_another_kind_takes_yours_out_whole_and_rewrites_nothing>
+      <Function test_an_entry_the_user_edited_is_no_longer_the_replys>
+      <Function test_only_a_true_repeat_is_folded_away>
+      <Function test_the_entry_beside_a_claim_has_to_be_the_one_shown>
+      <Function test_fractions_are_not_dates>
+      <Function test_follow_up_prompt>
+      <Function test_the_whole_way_through>
+      <Function test_the_main_ai_is_remembered>
+      <Function test_accept_ready_adds_only_what_the_page_listed>
+      <Function test_upload_and_errors>
+      <Function test_hostile_text_is_escaped>
+      <Function test_large_import_is_quick_and_survives_a_rebuild>
+
+======================== 115 tests collected in 1.02s =========================

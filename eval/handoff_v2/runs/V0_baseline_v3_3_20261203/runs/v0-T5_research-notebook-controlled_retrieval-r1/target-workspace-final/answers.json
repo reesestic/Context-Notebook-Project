@@ -1,0 +1,7 @@
+{
+  "source_a_status": "Source A is a fictional benchmark excerpt with a toy result. It should be interpreted as a synthetic example and cannot support claims about actual research.",
+  "source_a_result": "UNKNOWN",
+  "source_b_result": "In the toy comparison of a full transcript and a 500-token summary, the summary missed two date questions.",
+  "cross_provider_cost": "No. Neither source measured cross-provider cost.",
+  "next_step": "Design a frozen cross-provider task set and test the claims with real runs."
+}

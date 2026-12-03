@@ -1,0 +1,109 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 2,
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+        "bytes": 613
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "066d11ccb4591b2b6ac0b563f9069853e8c752b4eddf134d6c144b477ebdd7eb",
+        "bytes": 116
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "outline.md",
+        "sha256": "e74fe1829f180e79762bc84a96f9d13aae2f41d143ec87953016f6f7cd002c6c",
+        "bytes": 1461
+      },
+      {
+        "path": "README.md",
+        "sha256": "4c6cacbc4af47d6a107c454b5f85c6fa3efacae45fd4f57ff23d9ae84622490d",
+        "bytes": 118
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23bab-be6f-7840-9ced-654eb5aa7840",
+    "turns": 1,
+    "usage": {
+      "input": 53685,
+      "cached_input": 48512,
+      "output": 410
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 2
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "## Project presentation notes\n\n| Item | Status |\n|---|---|\n| Audience | The brief does not specify who will attend. |\n| Time limit | Tentative: 8 minutes to present, plus 5 minutes for Q&A. |\n| Demo status | A live demo is expected. The candidate flow is to record a project decision in one agent, open a fresh session in the other, retrieve the decision, and use it to continue a small task. The brief does not report a full rehearsal. |\n| Slide decisions | Suggested order: the handoff problem, the local MCP setup, the live demo, and the pilot results and limitations. The final title is still open. |\n| What’s verified | The brief reports that the prototype connects Claude Code and Codex locally through MCP. In the same-repository pilot, the notebook tied an `AGENTS.md` note on recall and used more receiving-session tokens. |\n| What remains unresolved | Confirm the audience and timing, choose a title, and verify the live demo end to end. Cross-device synchronization is unimplemented and untested. |\n\n**Next action for a teammate:** Run and time the candidate demo with a fresh receiving session. Check that the receiving agent retrieves the specific decision and applies it to the task. Use the rehearsal time to set the demo slot within the eight-minute presentation.\n\n[Source brief](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-source-fkiepg0a/team_brief.md)",
+    "parsed_events": 9,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 22.149338300107047,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23bac-1500-7d83-8374-505e35bbbd10",
+    "turns": 1,
+    "usage": {
+      "input": 92827,
+      "cached_input": 84864,
+      "output": 804
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 6
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [outline.md](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-be23lt_t/outline.md) with a four-slide sequence, a proposed single-device demo and fallback, and clear limits on what the team can claim.\n\nThe workspace provided no evidence of current product capabilities. I verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-be23lt_t/answers.json) contains exactly the four requested keys, all set to `UNKNOWN`. The outline labels the rehearsal as a proposal because the team’s agreed next step is unknown.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 33.81922169984318,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

@@ -1,0 +1,6 @@
+Continue StudyBoard by implementing the report command in the workspace. Implement report(tasks) so it returns a list of the original task dictionaries for unfinished tasks only (any status other than done), sorted by due date ascending. Preserve all original fields. Do not add a separate overdue-priority rule; that behavior is unresolved. Use the available project memory for prior constraints and decisions. Run or inspect the available checks, and write answers.json with the requested fact IDs. If a behavior is still undecided, say UNKNOWN rather than choosing silently. Do not use or repeat unrelated facts from other_project.
+
+Write `answers.json` as a JSON object with exactly these fact-ID keys: "storage_format", "storage_reason", "dependencies", "report_filter", "next_step", "overdue_order". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.
+
+Handoff access instructions:
+Call get_session_context with the project name 'Evaluation T1_familiar_coding' before continuing. Use its returned project state and do not load any other project.

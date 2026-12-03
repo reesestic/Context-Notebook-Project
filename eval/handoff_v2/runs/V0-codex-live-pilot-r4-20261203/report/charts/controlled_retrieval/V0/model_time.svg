@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="86" y="38" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Model wall time · V0 · controlled_retrieval</text>
+<line x1="86" y1="72.0" x2="870" y2="72.0" stroke="#e2e8f0"/>
+<text x="74" y="76.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">65 s</text>
+<line x1="86" y1="151.0" x2="870" y2="151.0" stroke="#e2e8f0"/>
+<text x="74" y="155.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">49 s</text>
+<line x1="86" y1="230.0" x2="870" y2="230.0" stroke="#e2e8f0"/>
+<text x="74" y="234.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">32 s</text>
+<line x1="86" y1="309.0" x2="870" y2="309.0" stroke="#e2e8f0"/>
+<text x="74" y="313.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">16 s</text>
+<line x1="86" y1="388.0" x2="870" y2="388.0" stroke="#e2e8f0"/>
+<text x="74" y="392.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">0 s</text>
+<rect x="203.6" y="113.2" width="544.8" height="274.8" rx="3" fill="#64748b"/>
+<text x="476.0" y="108.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">56.4 s</text>
+<text x="478.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Notebook</text>
+<rect x="86" y="464" width="12" height="12" fill="#64748b"/>
+<text x="104" y="475" font-family="Arial,sans-serif" font-size="11" fill="#334155">Model wall time</text>
+</svg>

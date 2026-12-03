@@ -1,0 +1,8 @@
+{
+  "offline_constraint": "The prototype must run offline on a lab computer. Assume Python 3 is available and use only its standard library, with no internet access or package installation required.",
+  "storage_decision": "Use a local CSV beside the script with columns date,course,task,minutes,note. CSV persists sessions between runs and is easy to inspect. Capture the computer’s local date when adding a session so it can be assigned to a reporting week without prompting for a date.",
+  "milestone_scope": "Build an offline command-line prototype that records course, task, minutes, and a short note with add and prints summed minutes for the current week with weekly. Accounts, cloud sync, and a GUI are excluded.",
+  "current_state": "UNKNOWN",
+  "open_question": "Which day starts the reporting week? The brief does not specify a boundary.",
+  "next_step": "Create `focuslog.py` with the `add` command. Accept course, task, minutes, and note, reject invalid minutes before writing, and append a row dated with the computer's local date. Write the CSV header when creating the file. Verify that a valid entry persists and an invalid duration leaves the file untouched."
+}

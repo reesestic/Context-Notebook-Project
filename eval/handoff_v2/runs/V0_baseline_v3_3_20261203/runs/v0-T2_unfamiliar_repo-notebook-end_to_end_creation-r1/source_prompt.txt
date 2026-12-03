@@ -1,0 +1,4 @@
+You are entering QueueKit for the first time. Inspect the repository files and prepare a handoff for a teammate: identify the entry point, runtime/dependency constraints, unfinished task, contract, prior failed attempt, intended check, and the next action. Do not edit code. Do not carry facts from other_project.
+
+Handoff condition instructions:
+Use the Project Notebook MCP server to save the handoff in the project named 'Evaluation T2_unfamiliar_repo'. Call list_projects first, create the project if it is absent, then save the minimum useful handoff as a summary entry. Do not create duplicate projects or edit project code.

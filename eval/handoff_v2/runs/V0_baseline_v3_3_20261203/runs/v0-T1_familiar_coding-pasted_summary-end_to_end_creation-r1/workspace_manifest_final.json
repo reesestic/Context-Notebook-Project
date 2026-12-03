@@ -1,0 +1,144 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "75b9ed3a49daa8f42a42e4116a82c45296a92caab1d99201d445d87eb6ba2035",
+        "bytes": 1047
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "50d50aaaa9b0defefeb58b0546b0eb1777c394507e15c4c8bf27e8f696a1ae37",
+        "bytes": 895
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "871a2b89f56df7d090befd516e3a654defcb5b9b7dc82b1820c5b69df0f928c7",
+        "bytes": 447
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "50d50aaaa9b0defefeb58b0546b0eb1777c394507e15c4c8bf27e8f696a1ae37",
+        "bytes": 895
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "fcdfd9762a239a16ea185b9336ead45d3ca6f55d9ec0d0a05cd435cec04ac09d",
+        "bytes": 532
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b8f-520a-71b3-a789-6a05b15fdf22",
+    "turns": 1,
+    "usage": {
+      "input": 110641,
+      "cached_input": 100352,
+      "output": 497
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Wrote and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-source-8wp8ju6n/HANDOFF.md). It records the team’s decisions, the current command’s exit behavior, and the next step of implementing `report(tasks)` to return unfinished assignments sorted by due date. Overdue priority remains open. No project code was edited.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 31.293931999942288,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b8f-cc6d-7092-b900-ee97a11f0d01",
+    "turns": 1,
+    "usage": {
+      "input": 113552,
+      "cached_input": 97280,
+      "output": 807
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Implemented `report(tasks)` to exclude completed tasks and sort the original task dictionaries by due date without modifying them. Overdue priority remains undecided.\n\n[answers.json](C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-target-f5uiccbi/answers.json) contains the six requested handoff answers.\n\nThe report and JSON checks passed. Running `python -B studyboard.py` still exits with status 1 at the existing command-line placeholder. The handoff specifies the function’s return value and leaves command-line behavior unspecified.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 40.60138059989549,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

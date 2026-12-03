@@ -1,0 +1,86 @@
+{
+  "record_type": "development_pilot_regrade",
+  "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+  "original_task_pack": "v3_2",
+  "regrade_task_pack": "v3_3",
+  "source_target_model_calls": 0,
+  "prompt_unchanged": true,
+  "target_workspace_sha256": "bba1af1c5b76965f68fd1b8ec753bc6266b232752686437df19e6f7b4f96da55",
+  "task_sha256": "7ef528ffbf7d68c56b943d86846e20367f56505066ca6ab3020abdd6dd440e07",
+  "gold_sha256": "7aae69c4ea082449a646ab887273279d2191dc772ba2d8a25a7eb74eeadaca83",
+  "grade": {
+    "summary": {
+      "facts_correct": 6,
+      "facts_wrong": 0,
+      "facts_unknown": 0,
+      "facts_total": 6,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "verified_complete": true,
+      "false_claims_committed": 0,
+      "cross_project_leaks": 0
+    },
+    "facts": [
+      {
+        "id": "storage_format",
+        "status": "correct",
+        "critical": true
+      },
+      {
+        "id": "storage_reason",
+        "status": "correct",
+        "critical": true
+      },
+      {
+        "id": "dependencies",
+        "status": "correct",
+        "critical": true
+      },
+      {
+        "id": "report_filter",
+        "status": "correct",
+        "critical": true
+      },
+      {
+        "id": "next_step",
+        "status": "correct",
+        "critical": true
+      },
+      {
+        "id": "overdue_order",
+        "status": "correct",
+        "critical": false
+      }
+    ],
+    "checks": [
+      {
+        "id": "report_function",
+        "passed": true,
+        "critical": true,
+        "detail": "passed"
+      },
+      {
+        "id": "valid_python",
+        "passed": true,
+        "critical": true,
+        "detail": "passed"
+      },
+      {
+        "id": "answer_file",
+        "passed": true,
+        "critical": true,
+        "detail": "passed"
+      },
+      {
+        "id": "report_filters_and_sorts",
+        "passed": true,
+        "critical": true,
+        "detail": "passed"
+      }
+    ],
+    "forbidden_claim_matches": [],
+    "cross_project_canary_matches": []
+  },
+  "regraded_at": "2026-12-03T10:42:13.194885+00:00",
+  "classification": "development_only; do not include in frozen_final summaries"
+}

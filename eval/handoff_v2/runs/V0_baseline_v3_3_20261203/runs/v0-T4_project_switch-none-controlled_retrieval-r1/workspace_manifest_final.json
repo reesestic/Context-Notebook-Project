@@ -1,0 +1,78 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-none-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "4354e74ed389cc0c65fc73cd730028c4a56fa993e3b6980f3d5d28d45e65ef62",
+        "bytes": 134
+      },
+      {
+        "path": "CoursePlanner/README.md",
+        "sha256": "5798e32834dc8351bdbc6b96faadea08f73b47f2a8f034627960ac170a829cf2",
+        "bytes": 68
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "ad4e75a9516ba4a3a414a0f9c972e59b03785e71ffb93d57bc2a4e4253d6be63",
+        "bytes": 60
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "d5623bbb2d5bbf78daefb2132e1457474ee4deccd2f948c58956c6a53e5bccf6",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "82a4e332fae11c963d485846b0cbbcd52c74cfe8dcb777db4da399cd666a6423",
+        "bytes": 104
+      },
+      {
+        "path": "resume.md",
+        "sha256": "7c1d397080a89fa61867433922e9920f0209cce95e417bb5843bbd3ef5fdaf4e",
+        "bytes": 89
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "a78cb0aa8a38adc704cf2d422e0e01720172321bc0df2dacc102fc14990e71cf",
+        "bytes": 68
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b9d-44b5-7652-aea7-5bedce2e2856",
+    "turns": 1,
+    "usage": {
+      "input": 73503,
+      "cached_input": 68608,
+      "output": 398
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [resume.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-0o50k10j/resume.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-0o50k10j/answers.json).\n\nThe workspace identifies NoteFlow as a local research-note organizer. It provides no evidence for the four requested facts, so all four JSON values are `UNKNOWN`. The resume covers NoteFlow only.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 24.262477099895477,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-none-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-none-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-none-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

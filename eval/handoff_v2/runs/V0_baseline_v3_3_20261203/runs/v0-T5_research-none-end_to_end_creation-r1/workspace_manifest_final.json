@@ -1,0 +1,114 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 3,
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "3c09599b878405a38b6499b48e643d767f9b8675048fa5272b7bd0cf3bd73479",
+        "bytes": 162
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "98540ef8387dad3c076e64035d9042c54978dd5ffeac85b10151b610203aaa17",
+        "bytes": 625
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23ba5-0199-7932-be61-5cb63bcdc20e",
+    "turns": 1,
+    "usage": {
+      "input": 53802,
+      "cached_input": 45696,
+      "output": 388
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "| Source | Reported evidence | What it leaves open |\n|---|---|---|\n| [Chen (2024), fictional](source_a.md) | In a toy coding handoff, a short note preserved a design decision, its rationale, and one failed attempt. The note condition answered more of the benchmark’s fixed questions than the condition without a persistent note. | Performance across providers or devices, token cost, and human time. |\n| [Ibarra (2025), fictional](source_b.md) | In a toy handoff, a 500-token summary used fewer prompt tokens than the full transcript and missed two date questions the transcript answered. | Dollar costs, task completion across real AI providers, and user effort. |\n\n**Project state.** The comparison is based on the two synthetic excerpts. The inspected project files contain no independent experiment or results. The excerpts use different baselines, so they leave the relative performance of a short note, a 500-token summary, and a full transcript untested.\n\n**Next step for a researcher.** Run a matched comparison on the same handoff tasks using four conditions: no persistent context, a short project note, a 500-token summary, and a full transcript. Score factual recall and task completion separately, and record prompt tokens for each condition.\n\nNo persistent handoff was created.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 21.770954799838364,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23ba5-568f-7951-bfa8-1cb4edd63957",
+    "turns": 1,
+    "usage": {
+      "input": 92422,
+      "cached_input": 83072,
+      "output": 646
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [evidence_matrix.md](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-6mq6w21p/evidence_matrix.md) with one row each for Source A and Source B, and verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-6mq6w21p/answers.json) contains exactly the five requested keys.\n\nAll five answers are `UNKNOWN`. The workspace contains no source excerpts or project results, so the matrix records prior reported claims and this project’s own results as unavailable.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 33.8041006999556,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

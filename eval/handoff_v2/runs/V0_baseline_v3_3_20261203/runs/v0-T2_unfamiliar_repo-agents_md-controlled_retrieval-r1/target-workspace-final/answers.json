@@ -1,0 +1,8 @@
+{
+  "entry_file": "queuekit.py",
+  "dependency_constraint": "Python 3.12, standard library only.",
+  "unfinished_function": "summarize_due(items, today)",
+  "failed_attempt": "Lexical date-string sorting failed at month boundaries.",
+  "test_status": "No. The intended check, python -m unittest, had not been run at the source handoff cutoff.",
+  "next_step": "Implement summarize_due(items, today) against test_contract.md, then run python -m unittest."
+}

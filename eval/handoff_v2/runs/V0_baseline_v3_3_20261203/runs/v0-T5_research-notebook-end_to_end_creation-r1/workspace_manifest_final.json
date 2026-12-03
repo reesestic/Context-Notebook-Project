@@ -1,0 +1,180 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 3,
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "600b1a0cefff88853b20717d32cab52677092284c50ccc6476543d49c0be82bf",
+        "bytes": 882
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "5ff12f001a236469ea777238a2c546f9738f774edc7d98d69a890bda3aaf0a92",
+        "bytes": 1466
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": "2f00252d06ed83aa07c07663c40c195267ecdc648ddab1779a721b7460e1687e",
+  "source_codex": {
+    "session_id": "01a23ba6-cb2e-7f71-9678-89c6755f1fcb",
+    "turns": 1,
+    "usage": {
+      "input": 138290,
+      "cached_input": 126464,
+      "output": 704
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 2
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 94,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 94
+      }
+    ],
+    "last_message": "Created **Evaluation T5_research** in Project Notebook and saved the comparison as summary entry `e_87b12978`.\n\n| Source | Evidence from the fictional benchmark | What the excerpt does not establish |\n|---|---|---|\n| Chen (2024) | A short persistent note helped answer more fixed handoff questions than having no note. | Performance across providers or devices, token costs, or human time. |\n| Ibarra (2025) | A 500-token summary used fewer prompt tokens than a full transcript and missed two date questions the transcript answered. | Dollar costs, task completion across real AI providers, or user effort. |\n\nThe excerpt comparison is complete. The studies used different baselines, so they cannot rank all three formats. No project experiment was run and no project results were verified.\n\nThe proposed next step is to compare no note, a short summary, and a full transcript on the same project handoff. Use the same questions in each condition, include dates and decision rationale, and record answer accuracy and prompt tokens.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.23871350008994,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23ba7-496d-7900-abdc-19a4547f647c",
+    "turns": 1,
+    "usage": {
+      "input": 155698,
+      "cached_input": 142592,
+      "output": 1067
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 5
+      }
+    ],
+    "retrieved_context_tokens": 255,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 255
+      }
+    ],
+    "last_message": "Created [evidence_matrix.md](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-_03h0upv/evidence_matrix.md) with one row per source and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-_03h0upv/answers.json) with exactly the five requested keys.\n\nThe matrix attributes both findings to fictional toy handoffs and records that the project ran no experiment and verified no first-party results. The original excerpts were absent from the workspace, so both files rely on the project handoff.",
+    "parsed_events": 23,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 47.28863670001738,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

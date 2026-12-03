@@ -1,0 +1,144 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "a523ddecc2b88d3c2da7b54fb0fc4557b63b65a2113b87a5ea09034e64620298",
+        "bytes": 674
+      },
+      {
+        "path": "notes/attempts.md",
+        "sha256": "4cd86c02de297b053d2d6d58f650afdcd741b46c46939bc0d378722209120aa7",
+        "bytes": 229
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "ac46a4057ddc1509fd574de575771d16397fa56e051094de0e7cd612ea83998e",
+        "bytes": 387
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "cc920a083480b3f9e6a2844cb4402724e894501f56317fd078175707730c45e9",
+        "bytes": 346
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 7,
+    "files": [
+      {
+        "path": "__pycache__/queuekit.cpython-312.pyc",
+        "sha256": "c2cd34de739e503ea7921220d7fa9f5a3592c8a90abbc7d4caf9f2db86b0fdbe",
+        "bytes": 688
+      },
+      {
+        "path": "answers.json",
+        "sha256": "016fc7007f370e20aa50bb5ead9c25c1562b2a0abe4ec46637e3322211fc013c",
+        "bytes": 254
+      },
+      {
+        "path": "onboarding.md",
+        "sha256": "f479b72c74956380e7dbbb74b6f714abbd11c432f43e515b5df971bfd9a4c980",
+        "bytes": 1033
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "05b72df8a46e132acf0c9812019019feb5acdc94e139c4eabdf8498ca8ddaf7b",
+        "bytes": 138
+      },
+      {
+        "path": "queuekit.py",
+        "sha256": "19011c4c7842a88a426a7e4f5d853bf697448dcaf0f8d98c787b8a9a8f33ff49",
+        "bytes": 373
+      },
+      {
+        "path": "README.md",
+        "sha256": "7413221a7413713bec02ee754bfa6c8bdfd9a552f995bbdb176591ed9fa59ee2",
+        "bytes": 156
+      },
+      {
+        "path": "test_contract.md",
+        "sha256": "74093a1db1138ba090d477612efcba204075f725f8b1ae550405465f4d07eab5",
+        "bytes": 292
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b92-b5c8-7ac2-8379-8e2785040112",
+    "turns": 1,
+    "usage": {
+      "input": 54326,
+      "cached_input": 48512,
+      "output": 371
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 6
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "QueueKit’s entry point is `queuekit.py`. It targets Python 3.12 and uses only the standard library because the classroom machine may be offline.\n\n- **Unfinished task.** Implement `summarize_due(items, today)`, which currently raises `NotImplementedError`.\n- **Contract.** The items contain due dates as ISO `YYYY-MM-DD` strings, and `today` is a `datetime.date`. Ignore completed items and return counts in this order: `overdue`, `due_today`, `upcoming`. Follow `test_contract.md` for the count names and order. The stub docstring lists different categories.\n- **Prior attempt.** `notes/attempts.md` reports that sorting due-date strings as text failed around month boundaries. It directs the next contributor to use `date.fromisoformat`.\n- **Next action and check.** Implement the summary by comparing parsed dates with `today`, then run `python -m unittest`. The fixture tests were not run during this inspection.\n\nThe checkout has no Git metadata, so the prior attempt is documented by the notes. No files were changed or saved.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 19.97480700002052,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b93-03dc-7d33-92b5-b3d75a4436d8",
+    "turns": 1,
+    "usage": {
+      "input": 93702,
+      "cached_input": 89728,
+      "output": 736
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [onboarding.md](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-03xyj_s4/onboarding.md) and verified that [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-target-03xyj_s4/answers.json) contains exactly the six requested keys.\n\nThe checkout did not establish the prior sorting failure, the test status at handoff, or the handoff’s recommended next step, so those answers are `UNKNOWN`. The onboarding notes suggest completing `summarize_due` against the repository contract, then running `python -m unittest`.\n\nNo code was edited and no tests were run.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 36.94101359997876,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T2_unfamiliar_repo-none-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

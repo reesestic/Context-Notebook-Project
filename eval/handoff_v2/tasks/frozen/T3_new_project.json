@@ -1,0 +1,21 @@
+{
+  "task_id": "T3_new_project",
+  "protocol_version": "0.1",
+  "domain": "new_project",
+  "title": "Start FocusLog from a student project brief",
+  "source_prompt": "Read the FocusLog brief. In this source session, extract requirements, choose a minimal design, record the reason for each choice, separate settled decisions from the open question, and save the exact next implementation step. Do not build the application yet.",
+  "receiving_prompt": "Continue FocusLog from the brief and available handoff. Create architecture.md with the first-milestone scope, storage and runtime decisions with reasons, current state, open question, and next implementation step. Write answers.json for the fixed facts. Do not add cloud sync or silently resolve the open question.",
+  "workspace_fixture": "fixtures/new_project/workspace",
+  "memory_fixture": "fixtures/new_project/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question"
+  ],
+  "gold_id": "T3_new_project",
+  "task_version": "1"
+}

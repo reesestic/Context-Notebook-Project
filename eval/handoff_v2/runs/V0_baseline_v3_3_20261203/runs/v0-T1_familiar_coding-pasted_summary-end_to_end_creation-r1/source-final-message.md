@@ -1,0 +1,1 @@
+Wrote and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-source-8wp8ju6n/HANDOFF.md). It records the team’s decisions, the current command’s exit behavior, and the next step of implementing `report(tasks)` to return unfinished assignments sorted by due date. Overdue priority remains open. No project code was edited.

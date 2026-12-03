@@ -1,0 +1,248 @@
+{
+  "completed_cells": 48,
+  "expected_cells": 48,
+  "records": [
+    {
+      "run_id": "v0-T1_familiar_coding-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": true
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": true
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    }
+  ],
+  "failures": [],
+  "updated_at": "2026-12-03T11:35:20.924518+00:00"
+}

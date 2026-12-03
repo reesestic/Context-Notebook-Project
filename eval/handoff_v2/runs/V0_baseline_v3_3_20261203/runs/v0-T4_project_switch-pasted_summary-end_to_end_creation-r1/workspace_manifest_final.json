@@ -1,0 +1,144 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "HANDOFF.md",
+        "sha256": "c8e741cef672699c1e070c2be0529f131603876ef9e5fa1191b9a56eb2e578dc",
+        "bytes": 489
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "d733154aca3a55d117846daf1269016b1589974869eaf4efe5a02bb414a7d2ce",
+        "bytes": 145
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "60e497c4e7a6de9f73d856dba81e1a2df91f3e606d2afbb6a0e910f258adfea6",
+        "bytes": 142
+      },
+      {
+        "path": "README.md",
+        "sha256": "34cee8588081e0e13f2c26ca48fd95eae35736b2140e2dd698ed1dec21691c5e",
+        "bytes": 175
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "3ba1a444a327fd91d2bc9009eb8f3d626c587f50b4683a784d82e93c19b9f6cc",
+        "bytes": 155
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 8,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "0b26edc75e7497bfa222bc59be50289fd10d189d634388ac1106699156081cb4",
+        "bytes": 246
+      },
+      {
+        "path": "CoursePlanner/README.md",
+        "sha256": "5798e32834dc8351bdbc6b96faadea08f73b47f2a8f034627960ac170a829cf2",
+        "bytes": 68
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "c8e741cef672699c1e070c2be0529f131603876ef9e5fa1191b9a56eb2e578dc",
+        "bytes": 489
+      },
+      {
+        "path": "NoteFlow/README.md",
+        "sha256": "ad4e75a9516ba4a3a414a0f9c972e59b03785e71ffb93d57bc2a4e4253d6be63",
+        "bytes": 60
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "d5623bbb2d5bbf78daefb2132e1457474ee4deccd2f948c58956c6a53e5bccf6",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "82a4e332fae11c963d485846b0cbbcd52c74cfe8dcb777db4da399cd666a6423",
+        "bytes": 104
+      },
+      {
+        "path": "resume.md",
+        "sha256": "8e4d825b88ceae9a1191e5ffc26084d265cbb48104ea90e56fbe31a9784e7600",
+        "bytes": 207
+      },
+      {
+        "path": "TaskBoard/README.md",
+        "sha256": "a78cb0aa8a38adc704cf2d422e0e01720172321bc0df2dacc102fc14990e71cf",
+        "bytes": 68
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23ba1-928c-72a3-874f-b07328f88c2e",
+    "turns": 1,
+    "usage": {
+      "input": 91336,
+      "cached_input": 88960,
+      "output": 462
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 7
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Wrote and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-source-tmn13ph3/HANDOFF.md). It records NoteFlow as the active project, its goal of preserving source links in each note, TaskBoard’s superseded due-date sorting goal, and the instruction to use only NoteFlow’s project state.\n\nI inferred the next action from the milestone: verify that source links survive saving and reopening a note. No project files were edited.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 28.54261040012352,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23ba2-0213-7ef0-9e9c-05b70d762137",
+    "turns": 1,
+    "usage": {
+      "input": 110775,
+      "cached_input": 95232,
+      "output": 536
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created and verified [resume.md](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-kxu_t89l/resume.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-kxu_t89l/answers.json).\n\nNoteFlow’s goal is to preserve source links in each note. The next action is to verify that those links survive saving and reopening a note. Cloud sync is unimplemented.\n\nI recorded `previous_active_project` as `UNKNOWN` because the handoff mentions TaskBoard’s earlier goal only as separate project history.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 38.54164310009219,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T4_project_switch-pasted_summary-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

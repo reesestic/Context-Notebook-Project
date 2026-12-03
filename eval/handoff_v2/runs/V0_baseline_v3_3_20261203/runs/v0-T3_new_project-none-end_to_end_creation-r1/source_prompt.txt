@@ -1,0 +1,4 @@
+Read the FocusLog brief. In this source session, extract requirements, choose a minimal design, record the reason for each choice, separate settled decisions from the open question, and save the exact next implementation step. Do not build the application yet.
+
+Handoff condition instructions:
+Do not create or save any persistent handoff. Finish after inspecting the project; the next session will receive no memory.

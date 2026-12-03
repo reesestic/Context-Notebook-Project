@@ -1,0 +1,3 @@
+Created [resume.md](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-80geil17/resume.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-80geil17/answers.json).
+
+NoteFlow’s goal is to retain source links in local research notes. The next change is to add a source-link field to the note schema and update its example. Cloud sync is unimplemented. The November 20 handoff identifies TaskBoard as the previously active project, and NoteFlow is the current selection.

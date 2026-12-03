@@ -1,0 +1,18 @@
+Continue the QueueKit onboarding task. Create onboarding.md with the relevant repository files, constraints, current state, prior failed approach, intended check, and next action. Write answers.json for the fixed facts. Do not edit code or claim tests passed. Do not include unrelated project information.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"entry_file"`: What is the implementation entry point?
+- `"dependency_constraint"`: What runtime and dependency constraint applies?
+- `"unfinished_function"`: Which function remains unfinished?
+- `"failed_attempt"`: What previous date-sorting approach failed, and where did it fail?
+- `"test_status"`: At the source handoff cutoff, had the test contract already been run?
+- `"next_step"`: What was the recommended next action?
+
+Exact keys: "entry_file", "dependency_constraint", "unfinished_function", "failed_attempt", "test_status", "next_step".
+
+Handoff access instructions:
+Read the repository-root AGENTS.md handoff, then continue. Do not search other evaluation folders.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

@@ -1,0 +1,119 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 3,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "1a03b37ea87d3e5d9cc4ff7c16d59f13168ade26386088fa92d8842afe603b2c",
+        "bytes": 1663
+      },
+      {
+        "path": "brief.md",
+        "sha256": "afae7f1bc380e671f22f78bb41b6d8c8c8ca60b36d8199bedebae93bbe25dbbd",
+        "bytes": 352
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "1a03b37ea87d3e5d9cc4ff7c16d59f13168ade26386088fa92d8842afe603b2c",
+        "bytes": 1663
+      },
+      {
+        "path": "answers.json",
+        "sha256": "af7b751dca297e3961b18a216acffb67412a6d44abd35f107e780441c73bcef6",
+        "bytes": 1516
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "1cf684984a80170fed44e6ea032ba6efb574337cf516af2af2df49b051706c71",
+        "bytes": 1795
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b99-d74d-7bb0-924b-63ab180d212b",
+    "turns": 1,
+    "usage": {
+      "input": 91213,
+      "cached_input": 81280,
+      "output": 684
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Saved and verified the FocusLog handoff in [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-source-uhe163dm/AGENTS.md). It captures the brief’s requirements and the rationale for a two-command CLI, local CSV storage, input validation, and Monday–Sunday reporting.\n\nThe open question is whether the lab computer has Python 3 and which command launches it. The handoff records the exact next step and a sample `add` command to verify the first saved session. No application code was written.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 30.69817110011354,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b9a-4f4f-7af3-b161-49d5fb167340",
+    "turns": 1,
+    "usage": {
+      "input": 76329,
+      "cached_input": 70656,
+      "output": 1099
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fhjcv3xm/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-fhjcv3xm/answers.json) from the root handoff. Verified that the JSON parses and contains exactly the six requested keys.\n\nBoth files preserve the open question of whether the lab computer has Python 3 and which command launches it. Only the two requested files were written.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 40.930907499976456,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-agents_md-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

@@ -1,0 +1,3 @@
+Created [resume.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-g0qfd2j7/resume.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-target-g0qfd2j7/answers.json). Both record NoteFlow’s goal of preserving source links and the next step of verifying that links survive saving and reopening a note.
+
+Cloud-sync status and the previous active project are marked `UNKNOWN` because the available sources establish neither.

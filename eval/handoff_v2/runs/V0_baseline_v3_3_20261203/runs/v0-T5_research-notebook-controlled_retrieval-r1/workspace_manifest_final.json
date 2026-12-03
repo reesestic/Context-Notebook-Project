@@ -1,0 +1,78 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "21803e223cc89b48657ecd44056b61fad2cdac7cd9324b759f7f9922df986bbd",
+        "bytes": 520
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "df865525ea333f68d8a5321ff5372cdc990d0a694b64622918e73ee9e46155b9",
+        "bytes": 1105
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": "0b02f4c1e331f55a26922e0c28f241acefb50a36162eb4a265b4520e32df61c1",
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23ba3-ae19-7930-9787-e284b3059d89",
+    "turns": 1,
+    "usage": {
+      "input": 132294,
+      "cached_input": 120960,
+      "output": 894
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 228,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 228
+      }
+    ],
+    "last_message": "Created [evidence_matrix.md](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-u5nttw9h/evidence_matrix.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-u5nttw9h/answers.json). Verified that the matrix has one row per source and the JSON has exactly the five requested keys.\n\nThe matrix identifies both excerpts as fictional benchmark fixtures. Source A’s specific outcome is `UNKNOWN` because the handoff describes the topic of the result without stating the outcome.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 38.68227509991266,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-notebook-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

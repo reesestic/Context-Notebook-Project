@@ -1,0 +1,3 @@
+Completed `report(tasks)` in [studyboard.py](/C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-target-ae8eiolt/studyboard.py). It excludes `done` tasks, sorts the remaining tasks by due date, and returns the original dictionaries without modifying them. The overdue-first rule remains undecided.
+
+Wrote [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-target-ae8eiolt/answers.json) with exactly the six requested keys. Unittest discovery found zero tests. Direct checks passed for filtering, sorting, tied dates, empty input, dictionary preservation, and the JSON key set.

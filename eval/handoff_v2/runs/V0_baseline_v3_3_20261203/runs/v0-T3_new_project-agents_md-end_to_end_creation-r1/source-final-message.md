@@ -1,0 +1,3 @@
+Saved and verified the FocusLog handoff in [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-source-uhe163dm/AGENTS.md). It captures the brief’s requirements and the rationale for a two-command CLI, local CSV storage, input validation, and Monday–Sunday reporting.
+
+The open question is whether the lab computer has Python 3 and which command launches it. The handoff records the exact next step and a sample `add` command to verify the first saved session. No application code was written.

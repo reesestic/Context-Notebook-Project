@@ -1,0 +1,120 @@
+{
+  "setup_id": "E0",
+  "event": "evaluation_setup_validation",
+  "recorded_at": "2026-12-03T06:22:37.879064+00:00",
+  "branch": "research/handoff-v0-evaluation",
+  "research_head_sha": "85e02206298158ccb45e418b01ff429b3e3b6fb0",
+  "product_baseline_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "python_version": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "product_behavior_changes": 0,
+  "live_model_sessions": 0,
+  "credits_spent": 0,
+  "dry_batch": "E0-setup-dry-20261203",
+  "frozen_tasks": 6,
+  "comparison_methods": 4,
+  "protocol_modes": 2,
+  "scaffold_checks": {
+    "expected_scaffolds": 48,
+    "created_scaffolds": 48,
+    "unique_run_roots": 48,
+    "unique_source_workspaces": 48,
+    "unique_target_workspaces": 48,
+    "unique_notebook_databases": 12,
+    "controlled_manual_handoffs": 6,
+    "no_gold_in_receiver_workspaces": true,
+    "all_paths_exclusive": true
+  },
+  "accounting_validation": {
+    "record_type": "dry_accounting_validation",
+    "status": "passed",
+    "live_model_calls": 0,
+    "fixture_session_counts": {
+      "source_sessions": 1,
+      "receiving_sessions": 1,
+      "followup_resumes_same_receiving_session": 1
+    },
+    "counters_before_resume": {
+      "input": 4000,
+      "cached_input": 1200,
+      "output": 250
+    },
+    "counters_after_resume": {
+      "input": 4400,
+      "cached_input": 1300,
+      "output": 300
+    },
+    "computed_followup_deltas": {
+      "input": 400,
+      "cached_input": 100,
+      "output": 50
+    },
+    "computed_full_handoff_token_totals": {
+      "input": 6900,
+      "cached_input": 1300,
+      "output": 480
+    },
+    "expected_followup_deltas": {
+      "input": 400,
+      "cached_input": 100,
+      "output": 50
+    },
+    "expected_full_handoff_token_totals": {
+      "input": 6900,
+      "cached_input": 1300,
+      "output": 480
+    },
+    "note": "All counters are artificial fixtures. They verify formulas and must not be reported as model measurements.",
+    "report_validation": {
+      "total_records": 1,
+      "empirical_records": 0,
+      "excluded_dry_records": 1,
+      "reports_and_charts_written": true
+    }
+  },
+  "report_validation": {
+    "total_records": 1,
+    "empirical_records": 0,
+    "excluded_dry_records": 1,
+    "condition_summary": [],
+    "paired_comparisons": [],
+    "break_even": [],
+    "version_comparisons": []
+  },
+  "test_command": "python -m unittest discover -s eval/handoff_v2/tests -v",
+  "test_result": {
+    "status": "passed",
+    "tests_run": 14,
+    "failures": 0,
+    "errors": 0,
+    "suite_runtime_seconds": 3.963,
+    "stdout_path": "eval/handoff_v2/runs/E0-setup-dry-20261203/test_output_final.txt"
+  },
+  "development_test_history": [
+    {
+      "status": "failed",
+      "tests_run": 13,
+      "failure_summary": "Initial setup run: run.py treated TASK_FREEZE.json as a task and the local Python environment lacked jsonschema. Fixed task-file selection and added dependency-free schema-shape validation."
+    },
+    {
+      "status": "failed",
+      "tests_run": 13,
+      "failure_summary": "Frozen-task glob included TASK_FREEZE.json in the test suite. Tightened the task filename pattern."
+    },
+    {
+      "status": "passed",
+      "tests_run": 13,
+      "failure_summary": "After the task-file selection fixes."
+    },
+    {
+      "status": "failed",
+      "tests_run": 14,
+      "failure_summary": "New gold satisfiability test overwrote a generated Python function while adding a parse check. Fixed the test fixture to append the parse-safe statement."
+    }
+  ],
+  "evidence_limits": [
+    "Dry fixtures validate isolation, accounting and report plumbing only.",
+    "Synthetic token counters are not provider usage.",
+    "No agent task-quality, time, prompt-word, token-saving, cost-saving, or productivity outcome was measured.",
+    "The harness remains dry-only; live V0 needs a separately approved budget and a live-runner implementation."
+  ]
+}

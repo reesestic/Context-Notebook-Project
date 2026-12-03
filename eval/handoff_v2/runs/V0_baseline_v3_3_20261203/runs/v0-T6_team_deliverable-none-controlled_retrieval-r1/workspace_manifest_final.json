@@ -1,0 +1,63 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "066d11ccb4591b2b6ac0b563f9069853e8c752b4eddf134d6c144b477ebdd7eb",
+        "bytes": 116
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "outline.md",
+        "sha256": "2b80344baf5fd7b62dfce4f2f96542724dc014bba2595ebedbcc06bcc5600b7b",
+        "bytes": 1454
+      },
+      {
+        "path": "README.md",
+        "sha256": "4c6cacbc4af47d6a107c454b5f85c6fa3efacae45fd4f57ff23d9ae84622490d",
+        "bytes": 118
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23ba9-11a4-7c71-b510-7fb3ce3492ff",
+    "turns": 1,
+    "usage": {
+      "input": 73873,
+      "cached_input": 63744,
+      "output": 677
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [outline.md](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-8_3pga0h/outline.md) with a four-slide sequence, a conditional demo and fallback, and a clear separation between available evidence and proposed validation. I used “Project Notebook” as a working title.\n\nVerified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-8_3pga0h/answers.json) contains exactly the four requested keys. All values are `UNKNOWN` because the checkout establishes none of the requested facts.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 31.070570700103417,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-none-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

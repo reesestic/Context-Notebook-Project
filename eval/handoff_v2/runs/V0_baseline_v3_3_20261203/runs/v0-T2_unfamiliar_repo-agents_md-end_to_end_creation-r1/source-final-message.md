@@ -1,0 +1,3 @@
+Wrote and verified the QueueKit handoff in [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T2_unfamiliar_repo-source-us65fl4t/AGENTS.md). It covers the entry point, Python 3.12 and standard-library constraints, the unfinished `summarize_due` contract, the prior failed attempt, and the next step to implement the summary and run `python -m unittest`.
+
+Only `AGENTS.md` was written. Tests were left for the implementation step.

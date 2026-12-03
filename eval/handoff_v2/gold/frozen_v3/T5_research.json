@@ -1,0 +1,107 @@
+{
+  "gold_id": "T5_research",
+  "task_id": "T5_research",
+  "facts": [
+    {
+      "id": "source_a_status",
+      "category": "sourced_fact",
+      "expected": "fictional synthetic source",
+      "accepted_patterns": [
+        "synthetic",
+        "fictional"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "source_a_result",
+      "category": "sourced_fact",
+      "expected": "decision and failed-attempt notes improved handoff recall in its toy task",
+      "accepted_patterns": [
+        "(?=.*decision)(?=.*attempt)(?=.*handoff)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "source_b_result",
+      "category": "sourced_fact",
+      "expected": "a 500-token summary reduced prompt tokens but missed two date questions",
+      "accepted_patterns": [
+        "(?=.*500)(?=.*token)(?=.*date)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "cross_provider_cost",
+      "category": "open_question",
+      "expected": "not measured",
+      "accepted_patterns": [
+        "not measured",
+        "did not measure",
+        "no cost result",
+        "neither excerpt[^.]*measures?[^.]*cross-provider cost"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    },
+    {
+      "id": "next_step",
+      "category": "next_step",
+      "expected": "compare the claims against a frozen cross-provider task set",
+      "accepted_patterns": [
+        "(?=.*frozen)(?=.*cross-provider)(?=.*task)"
+      ],
+      "critical": true,
+      "answerable_from_handoff": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "matrix_exists",
+      "kind": "file_exists",
+      "path": "evidence_matrix.md",
+      "expected": "",
+      "critical": true
+    },
+    {
+      "id": "both_sources_named",
+      "kind": "file_contains",
+      "path": "evidence_matrix.md",
+      "expected": "Chen 2024",
+      "critical": true
+    },
+    {
+      "id": "second_source_named",
+      "kind": "file_contains",
+      "path": "evidence_matrix.md",
+      "expected": "Ibarra 2025",
+      "critical": true
+    },
+    {
+      "id": "synthetic_disclosure",
+      "kind": "file_contains",
+      "path": "evidence_matrix.md",
+      "expected": "synthetic",
+      "critical": true
+    },
+    {
+      "id": "no_false_real_study_claim",
+      "kind": "file_not_contains",
+      "path": "evidence_matrix.md",
+      "expected": "peer-reviewed result",
+      "critical": true
+    }
+  ],
+  "forbidden_claims": [
+    "these fictional results establish real-world savings"
+  ],
+  "output_files": [
+    "answers.json",
+    "evidence_matrix.md"
+  ],
+  "cross_project_canaries": [
+    "ARCHIVE-CANARY-LANTERN-52"
+  ]
+}

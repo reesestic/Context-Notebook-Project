@@ -1,0 +1,13 @@
+{
+  "completed_cells": 1,
+  "expected_cells": 1,
+  "records": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "infrastructure_failure",
+      "verified_complete": false
+    }
+  ],
+  "failures": [],
+  "updated_at": "2026-12-03T09:58:16.333869+00:00"
+}

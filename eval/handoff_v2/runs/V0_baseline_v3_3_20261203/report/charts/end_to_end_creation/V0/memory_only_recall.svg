@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="86" y="38" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Memory-only fact recall · V0 · end_to_end_creation</text>
+<line x1="86" y1="72.0" x2="870" y2="72.0" stroke="#e2e8f0"/>
+<text x="74" y="76.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">100%</text>
+<line x1="86" y1="151.0" x2="870" y2="151.0" stroke="#e2e8f0"/>
+<text x="74" y="155.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">75%</text>
+<line x1="86" y1="230.0" x2="870" y2="230.0" stroke="#e2e8f0"/>
+<text x="74" y="234.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">50%</text>
+<line x1="86" y1="309.0" x2="870" y2="309.0" stroke="#e2e8f0"/>
+<text x="74" y="313.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">25%</text>
+<line x1="86" y1="388.0" x2="870" y2="388.0" stroke="#e2e8f0"/>
+<text x="74" y="392.0" text-anchor="end" font-family="Arial,sans-serif" font-size="11" fill="#64748b">0%</text>
+<rect x="115.4" y="388.0" width="133.2" height="0.0" rx="3" fill="#64748b"/>
+<text x="182.0" y="383.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">0.0%</text>
+<text x="184.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">No memory</text>
+<rect x="311.4" y="318.7" width="133.2" height="69.3" rx="3" fill="#64748b"/>
+<text x="378.0" y="313.7" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">21.9%</text>
+<text x="380.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Repo note</text>
+<rect x="507.4" y="279.2" width="133.2" height="108.8" rx="3" fill="#64748b"/>
+<text x="574.0" y="274.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">34.4%</text>
+<text x="576.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Notebook</text>
+<rect x="703.4" y="309.9" width="133.2" height="78.1" rx="3" fill="#64748b"/>
+<text x="770.0" y="304.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#334155">24.7%</text>
+<text x="772.0" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">Manual handoff</text>
+<rect x="86" y="464" width="12" height="12" fill="#64748b"/>
+<text x="104" y="475" font-family="Arial,sans-serif" font-size="11" fill="#334155">Memory-only recall</text>
+</svg>

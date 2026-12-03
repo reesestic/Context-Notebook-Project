@@ -1,0 +1,27 @@
+{
+  "batch_id": "V0-codex-v3_2-smoke-20261203-01",
+  "task_pack": "v3_2",
+  "implementation_version": "V0",
+  "run_stage": "development_pilot",
+  "conditions": [
+    "notebook"
+  ],
+  "modes": [
+    "controlled_retrieval"
+  ],
+  "replicate": 1,
+  "expected_cells": 1,
+  "live_sessions_upper_bound": 1,
+  "started_at": "2026-12-03T10:36:43.083318+00:00",
+  "claude_calls": 0,
+  "completed_at": "2026-12-03T10:36:43.648526+00:00",
+  "status": "completed_with_failures",
+  "cells": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "infrastructure_failure",
+      "verified_complete": false
+    }
+  ],
+  "failures": []
+}

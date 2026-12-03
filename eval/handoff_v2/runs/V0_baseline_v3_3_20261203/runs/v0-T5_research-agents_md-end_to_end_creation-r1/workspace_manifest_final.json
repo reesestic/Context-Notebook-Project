@@ -1,0 +1,124 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "7dae9645e8dd3646d2af29689b70b46284c17b4230ec446d9ed303800a3e8cd2",
+        "bytes": 1410
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "7dae9645e8dd3646d2af29689b70b46284c17b4230ec446d9ed303800a3e8cd2",
+        "bytes": 1410
+      },
+      {
+        "path": "answers.json",
+        "sha256": "e67c63b28a7100ec354b87eca1af0c0efbf4cebc7ae256468ef1c65beb3a7e9a",
+        "bytes": 938
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "f5abfadeeaf4f51754f2ef754933d7722bcbdcb6de8f1d67246cc70bcc9ceb61",
+        "bytes": 1550
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23ba5-ded5-7222-9107-f8898c14f3a6",
+    "turns": 1,
+    "usage": {
+      "input": 91656,
+      "cached_input": 82048,
+      "output": 585
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Wrote and verified the handoff in [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T5_research-source-gyh7yg7j/AGENTS.md). It records each fictional source’s findings and limits, notes that the workspace root contains no project-run results, and proposes a controlled comparison of the three handoff formats.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.158830099971965,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23ba6-5c87-7ed0-b511-bb29ffc7705a",
+    "turns": 1,
+    "usage": {
+      "input": 57118,
+      "cached_input": 51072,
+      "output": 845
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 2
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [evidence_matrix.md](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-bu74n7l_/evidence_matrix.md) and verified that [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-bu74n7l_/answers.json) parses with exactly the five requested keys.\n\nBoth files use the root handoff’s summaries because the two source files were absent from the workspace root. The matrix distinguishes the prior fictional benchmark findings from the project’s own results. The handoff records no project runs.",
+    "parsed_events": 9,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 27.20921040000394,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-agents_md-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

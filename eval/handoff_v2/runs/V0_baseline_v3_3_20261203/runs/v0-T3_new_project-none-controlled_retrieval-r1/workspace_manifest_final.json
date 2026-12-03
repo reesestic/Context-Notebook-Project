@@ -1,0 +1,63 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "db5c513de1186d5546e4c96299bfa0ecfada63e447807172b048d630a53c3f4b",
+        "bytes": 189
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "c916c7ceb0cb28ca382e457b77cb88b4f2c2b168dd7a73d924e6c0526a4300ff",
+        "bytes": 567
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b96-dbca-7913-9cb6-ce0197369b9b",
+    "turns": 1,
+    "usage": {
+      "input": 92660,
+      "cached_input": 82560,
+      "output": 652
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 6
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-e0k01g56/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-e0k01g56/answers.json).\n\nThe FocusLog README identifies the project and describes the checkout as a clean receiving workspace. It provides no milestone scope, technical decisions, source-session progress, open requirement, or next step. I verified that `answers.json` contains exactly the six requested keys, each marked `UNKNOWN`.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 36.80747160012834,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-none-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

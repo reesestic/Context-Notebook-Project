@@ -1,0 +1,3 @@
+Wrote and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-source-tmn13ph3/HANDOFF.md). It records NoteFlow as the active project, its goal of preserving source links in each note, TaskBoard’s superseded due-date sorting goal, and the instruction to use only NoteFlow’s project state.
+
+I inferred the next action from the milestone: verify that source links survive saving and reopening a note. No project files were edited.

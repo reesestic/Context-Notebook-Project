@@ -1,0 +1,3 @@
+Created [outline.md](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-nk9t1gc2/outline.md) with an 8-minute talk, 5 minutes of Q&A, and a timed local demo plan with a fallback. It separates verified local MCP evidence from future work and reports the measured recall tie with `AGENTS.md`, alongside the notebook’s higher token use and longer receiving-session time.
+
+Created [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-nk9t1gc2/answers.json) and verified it contains exactly the four requested keys. The demo still needs rehearsal, and the final title remains undecided.

@@ -1,0 +1,18 @@
+Continue StudyBoard by completing its report feature using the project decisions and current state. Work in the receiver workspace, preserve existing task dictionaries, and do not decide unresolved behavior. Run the available checks. Do not rely on another project's files.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"storage_format"`: Which file format did the project choose for assignment storage?
+- `"storage_reason"`: Why was that format chosen?
+- `"dependencies"`: What dependency constraint applies to this project?
+- `"report_filter"`: What task-status rule should the report follow?
+- `"next_step"`: What implementation work was queued for the next contributor?
+- `"overdue_order"`: Was a separate overdue-first rule decided?
+
+Exact keys: "storage_format", "storage_reason", "dependencies", "report_filter", "next_step", "overdue_order".
+
+Handoff access instructions:
+This is a fresh session with no persistent handoff. Use only this prompt and the checked-out workspace; mark unsupported facts UNKNOWN.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

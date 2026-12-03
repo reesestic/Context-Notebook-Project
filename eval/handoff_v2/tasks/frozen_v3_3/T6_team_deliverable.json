@@ -1,0 +1,36 @@
+{
+  "task_id": "T6_team_deliverable",
+  "protocol_version": "0.1",
+  "domain": "team_presentation",
+  "title": "Resume a final-project presentation plan",
+  "source_prompt": "Read the synthetic team brief. Help prepare a project presentation and record audience, time limit, demo status, slide decisions, what is verified, what remains unresolved, and the next action for a teammate. Ignore unrelated project folders.",
+  "receiving_prompt": "Continue the Project Notebook presentation plan from the current project state. Create outline.md with a concise slide sequence, a feasible demo plan, evidence, and limitations. Separate verified current capabilities from future work. Do not make unsupported product claims.\n\nWrite `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.\n\n- `\"talk_limit\"`: How much presentation time is available, including any Q&A allowance?\n- `\"sync_status\"`: What is the verified cross-device sync status?\n- `\"next_step\"`: What is the next validation step before presenting?\n- `\"title_decision\"`: Was the final presentation title chosen?\n\nExact keys: \"talk_limit\", \"sync_status\", \"next_step\", \"title_decision\".",
+  "workspace_fixture": "fixtures/team_presentation/workspace",
+  "memory_fixture": "fixtures/team_presentation/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "sourced_fact",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T6_team_deliverable",
+  "task_version": "3.3",
+  "target_workspace_fixture": "fixtures/team_presentation/workspace_v3_1_receiver",
+  "memory_only_facts": [
+    "talk_limit",
+    "sync_status",
+    "next_step",
+    "title_decision"
+  ],
+  "answer_questions": {
+    "talk_limit": "How much presentation time is available, including any Q&A allowance?",
+    "sync_status": "What is the verified cross-device sync status?",
+    "next_step": "What is the next validation step before presenting?",
+    "title_decision": "Was the final presentation title chosen?"
+  }
+}

@@ -1,0 +1,16 @@
+Continue the Project Notebook presentation plan from the current project state. Create outline.md with a concise slide sequence, a feasible demo plan, evidence, and limitations. Separate verified current capabilities from future work. Do not make unsupported product claims.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"talk_limit"`: How much presentation time is available, including any Q&A allowance?
+- `"sync_status"`: What is the verified cross-device sync status?
+- `"next_step"`: What is the next validation step before presenting?
+- `"title_decision"`: Was the final presentation title chosen?
+
+Exact keys: "talk_limit", "sync_status", "next_step", "title_decision".
+
+Handoff access instructions:
+Call get_session_context with the project name 'Evaluation T6_team_deliverable' before continuing. Use its returned project state and do not load any other project.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

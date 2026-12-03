@@ -111,6 +111,9 @@ def test_decision_date_is_local_not_utc(nb, project, monkeypatch):
     import time
     import notebook.store as store
 
+    if not hasattr(time, "tzset"):
+        pytest.skip("this platform cannot change the process timezone with time.tzset")
+
     class Late(dt.datetime):
         @classmethod
         def now(cls, tz=None):  # 9:46 PM in Boston is already tomorrow in UTC

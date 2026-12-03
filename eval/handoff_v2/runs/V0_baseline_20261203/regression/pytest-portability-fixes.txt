@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\reese\notebook\project-notebook\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\reese\notebook\project-notebook
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_link.py::test_link_refuses_bad_folder PASSED                  [ 20%]
+tests/test_link.py::test_link_refuses_symlink SKIPPED (Windows symli...) [ 40%]
+tests/test_review_3.py::test_link_follows_the_usual_claude_to_agents_symlink SKIPPED [ 60%]
+tests/test_review_3.py::test_cli_mistakes_give_one_line_not_a_traceback PASSED [ 80%]
+tests/test_stress.py::test_the_stylesheet_is_whole_and_every_class_is_used PASSED [100%]
+
+======================== 3 passed, 2 skipped in 2.44s =========================

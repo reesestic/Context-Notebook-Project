@@ -21,11 +21,14 @@ def test_link_keeps_what_was_there(nb, project, tmp_path):
     assert "Use tabs." in text and "other-one" in text and "demo-project" not in text
 
 
-def test_link_refuses_bad_folder_and_symlink(nb, project, tmp_path):
+def test_link_refuses_bad_folder(nb, project, tmp_path):
     with pytest.raises(NotebookError, match="not a folder"):
         link(nb, project, tmp_path / "nope")
+
+
+def test_link_refuses_symlink(nb, project, tmp_path, make_symlink):
     (tmp_path / "real.md").write_text("x")
-    (tmp_path / "AGENTS.md").symlink_to(tmp_path / "real.md")
+    make_symlink(tmp_path / "AGENTS.md", tmp_path / "real.md")
     with pytest.raises(NotebookError, match="symbolic link"):
         link(nb, project, tmp_path)
     assert (tmp_path / "real.md").read_text() == "x" and not (tmp_path / "CLAUDE.md").exists()

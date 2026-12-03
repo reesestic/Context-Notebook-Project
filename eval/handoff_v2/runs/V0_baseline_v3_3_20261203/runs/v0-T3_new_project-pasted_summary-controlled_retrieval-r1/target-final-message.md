@@ -1,0 +1,3 @@
+Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-tg0x3f9e/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-tg0x3f9e/answers.json) from the repository handoff. Verified that `answers.json` parses and contains exactly the six requested keys.
+
+Multi-user support remains undecided. The documented next step is to define a small module layout and implement CSV validation plus weekly totals.

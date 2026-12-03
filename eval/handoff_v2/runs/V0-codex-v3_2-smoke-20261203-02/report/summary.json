@@ -1,0 +1,13 @@
+{
+  "total_records": 1,
+  "empirical_records": 0,
+  "live_attempt_records": 0,
+  "excluded_dry_records": 0,
+  "excluded_development_records": 1,
+  "excluded_infrastructure_records": 0,
+  "protocol_violation_records": 0,
+  "condition_summary": [],
+  "paired_comparisons": [],
+  "break_even": [],
+  "version_comparisons": []
+}

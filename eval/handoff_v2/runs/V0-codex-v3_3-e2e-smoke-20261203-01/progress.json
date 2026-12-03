@@ -1,0 +1,13 @@
+{
+  "completed_cells": 1,
+  "expected_cells": 1,
+  "records": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": true
+    }
+  ],
+  "failures": [],
+  "updated_at": "2026-12-03T10:44:35.748791+00:00"
+}

@@ -1,0 +1,191 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "75b9ed3a49daa8f42a42e4116a82c45296a92caab1d99201d445d87eb6ba2035",
+        "bytes": 1047
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "7ec84d9f5e2ebc452b2097a093b21d941b28230cbdaee444d7edac23982c6d9c",
+        "bytes": 411
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "639f84cb60f04ab29b35d7adad1ae3c99c0c68c76dd201fa7fadc828c47b60ce",
+        "bytes": 588
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": "aa1a5d66326a1c05ca51b09bf784e85107d1ef60fa9a9bbf0adfb2d968e8e878",
+  "source_codex": {
+    "session_id": "01a23b8e-1d04-7270-b021-c2a9d5881f35",
+    "turns": 1,
+    "usage": {
+      "input": 139511,
+      "cached_input": 123648,
+      "output": 643
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 3
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 114,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 114
+      }
+    ],
+    "last_message": "Saved the StudyBoard handoff as summary entry `e_ef8d8207` in Project Notebook under **Evaluation T1_familiar_coding**.\n\nThe command currently exits with a placeholder message. The CSV loader reads all three sample tasks, and `report(tasks)` raises `NotImplementedError`.\n\nThe handoff records why the team chose CSV and Python’s standard library, the rejected JSON Lines approach, and the next step of implementing and verifying the unfinished-task report in due-date order. Overdue prioritization remains open. No project files were edited.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 30.67352439998649,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b8e-94df-7403-aeed-44d4370ea183",
+    "turns": 1,
+    "usage": {
+      "input": 133296,
+      "cached_input": 122496,
+      "output": 834
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 6
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 289,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 289
+      }
+    ],
+    "last_message": "Implemented `report(tasks)` in `studyboard.py`. It excludes tasks marked `done`, sorts by due date, and returns the original task dictionaries. A separate overdue-first rule remains undecided.\n\nWrote `answers.json` with all six requested keys. Checks passed for filtering, sorting, dictionary preservation, empty input, and the JSON keys. Running `studyboard.py` directly still exits with the existing placeholder message.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 47.241891799960285,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

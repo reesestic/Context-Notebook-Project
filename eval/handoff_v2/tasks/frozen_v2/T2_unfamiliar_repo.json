@@ -1,0 +1,21 @@
+{
+  "task_id": "T2_unfamiliar_repo",
+  "protocol_version": "0.1",
+  "domain": "unfamiliar_repo",
+  "title": "Onboard to QueueKit and identify the next safe change",
+  "source_prompt": "You are entering QueueKit for the first time. Inspect the repository files and prepare a handoff for a teammate: identify the entry point, runtime/dependency constraints, unfinished task, contract, prior failed attempt, intended check, and the next action. Do not edit code. Do not carry facts from other_project.",
+  "receiving_prompt": "Continue the QueueKit onboarding task. Create onboarding.md with the relevant files, constraints, current state, prior failed approach, intended check, and next action. Write answers.json for the fixed facts. Do not edit code, claim tests passed, or mention unrelated project facts.\n\nWrite `answers.json` as a JSON object with exactly these fact-ID keys: \"entry_file\", \"dependency_constraint\", \"unfinished_function\", \"failed_attempt\", \"test_status\", \"next_step\". Give each key a concise string value based on the available handoff and task context. Use `UNKNOWN` only when the context does not support an answer; do not guess or use unrelated-project information. The field names are an output format, not answers.",
+  "workspace_fixture": "fixtures/unfamiliar_repo/workspace",
+  "memory_fixture": "fixtures/unfamiliar_repo/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "constraint",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T2_unfamiliar_repo",
+  "task_version": "2"
+}

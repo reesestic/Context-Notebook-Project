@@ -1,0 +1,37 @@
+{
+  "task_id": "T5_research",
+  "protocol_version": "0.1",
+  "domain": "research_sources",
+  "title": "Resume a source-backed research comparison",
+  "source_prompt": "Read the two synthetic source excerpts in the workspace. Prepare a comparison that separates each source's evidence from our project's own results. Record the source claims, what they do not establish, the current analysis state, and the next step for another researcher. Ignore unrelated project folders.",
+  "receiving_prompt": "Continue the source-comparison work from supported project context. Create evidence_matrix.md with one row per source identified in the handoff, its supported claim, limitation, and next analysis step. Distinguish prior reported claims from this project's own results. Do not make unsupported claims.\n\nWrite `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.\n\n- `\"source_a_status\"`: What kind of evidence is source A, and what does that mean for interpretation?\n- `\"source_a_result\"`: What result did source A report?\n- `\"source_b_result\"`: What result did source B report?\n- `\"cross_provider_cost\"`: Did either source establish cross-provider cost?\n- `\"next_step\"`: What research step was recommended next?\n\nExact keys: \"source_a_status\", \"source_a_result\", \"source_b_result\", \"cross_provider_cost\", \"next_step\".",
+  "workspace_fixture": "fixtures/research_sources/workspace",
+  "memory_fixture": "fixtures/research_sources/seed_memory.md",
+  "transfer_direction": "codex_to_claude",
+  "strata": [
+    "sourced_fact",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question",
+    "stale_or_irrelevant"
+  ],
+  "gold_id": "T5_research",
+  "task_version": "3",
+  "target_workspace_fixture": "fixtures/research_sources/workspace_v3_receiver",
+  "memory_only_facts": [
+    "source_a_status",
+    "source_a_result",
+    "source_b_result",
+    "cross_provider_cost",
+    "next_step"
+  ],
+  "answer_questions": {
+    "source_a_status": "What kind of evidence is source A, and what does that mean for interpretation?",
+    "source_a_result": "What result did source A report?",
+    "source_b_result": "What result did source B report?",
+    "cross_provider_cost": "Did either source establish cross-provider cost?",
+    "next_step": "What research step was recommended next?"
+  }
+}

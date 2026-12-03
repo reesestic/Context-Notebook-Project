@@ -1,0 +1,7 @@
+{
+  "source_a_status": "Chen (2024) is a fictional source reporting a synthetic toy coding handoff. Its result illustrates the comparison within that setup. Generalization across providers or devices remains untested in the excerpt.",
+  "source_a_result": "A short persistent note captured a design decision, its rationale, and one failed attempt. The note condition answered more fixed benchmark questions than the condition with no persistent note.",
+  "source_b_result": "In a toy handoff, a 500-token summary used fewer prompt tokens than the full transcript and missed two date questions the transcript answered.",
+  "cross_provider_cost": "No. Neither source established cross-provider cost. Ibarra reported prompt-token usage in a toy comparison, and dollar cost remained open.",
+  "next_step": "Run the same handoff tasks with no persistent note, a concise note, and a full transcript. Use a shared scoring rubric covering design decisions, rationales, failed attempts, and dates. Record answer accuracy and prompt tokens for each condition."
+}

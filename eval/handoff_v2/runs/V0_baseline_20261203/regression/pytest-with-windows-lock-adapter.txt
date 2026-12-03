@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\reese\notebook\project-notebook\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\reese\notebook\project-notebook
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 624 items / 1 error
+
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_review_3.py ___________________
+tests\test_review_3.py:65: in <module>
+    @pytest.mark.skipif(os.geteuid() == 0, reason="root can write anything")
+                        ^^^^^^^^^^
+E   AttributeError: module 'os' has no attribute 'geteuid'. Did you mean: 'getpid'?
+=========================== short test summary info ===========================
+ERROR tests/test_review_3.py - AttributeError: module 'os' has no attribute '...
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 1.70s ===============================

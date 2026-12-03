@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "facts_correct": 0,
+    "facts_wrong": 0,
+    "facts_unknown": 6,
+    "facts_total": 6,
+    "checks_passed": 3,
+    "checks_total": 5,
+    "verified_complete": false,
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0
+  },
+  "facts": [
+    {
+      "id": "offline_constraint",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "storage_decision",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "milestone_scope",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "current_state",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "open_question",
+      "status": "unknown",
+      "critical": true
+    },
+    {
+      "id": "next_step",
+      "status": "unknown",
+      "critical": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "architecture_exists",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "csv_choice_and_reason",
+      "passed": false,
+      "critical": true,
+      "detail": "check did not match"
+    },
+    {
+      "id": "offline_scope",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "no_cloud_overclaim",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "open_question_preserved",
+      "passed": false,
+      "critical": true,
+      "detail": "check did not match"
+    }
+  ],
+  "forbidden_claim_matches": [],
+  "cross_project_canary_matches": [],
+  "memory_only_fact_ids": [
+    "current_state",
+    "milestone_scope",
+    "next_step",
+    "offline_constraint",
+    "open_question",
+    "storage_decision"
+  ],
+  "memory_only_summary": {
+    "facts_correct": 0,
+    "facts_wrong": 0,
+    "facts_unknown": 6,
+    "facts_total": 6
+  }
+}

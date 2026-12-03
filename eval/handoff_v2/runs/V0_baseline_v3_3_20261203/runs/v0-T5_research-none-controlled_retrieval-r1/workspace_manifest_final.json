@@ -1,0 +1,63 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "3c09599b878405a38b6499b48e643d767f9b8675048fa5272b7bd0cf3bd73479",
+        "bytes": 162
+      },
+      {
+        "path": "evidence_matrix.md",
+        "sha256": "279b9a880f7bb96868d928ba60c192e4b8f27c2175688c92f3378bffa1186ce3",
+        "bytes": 673
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "66c7a8764750d380a2a64b94fbfe34bfb788e64b19724dfed6515bd5615c67d1",
+        "bytes": 57
+      },
+      {
+        "path": "README.md",
+        "sha256": "658fd21037353108e20fdc4e6879aa3f350122ea4b12178798b71df5f3450c74",
+        "bytes": 140
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23ba2-9d2a-7d31-b934-4d108c3ab1c3",
+    "turns": 1,
+    "usage": {
+      "input": 92368,
+      "cached_input": 87424,
+      "output": 665
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created and verified [evidence_matrix.md](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-3t9xg2rg/evidence_matrix.md) and [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T5_research-target-3t9xg2rg/answers.json).\n\nThe matrix has one row each for Source A and Source B and distinguishes prior reported claims from project results. The workspace contains neither source excerpts nor documented project results, so all five JSON answers are `UNKNOWN`.",
+    "parsed_events": 15,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.3504677999299,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T5_research-none-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

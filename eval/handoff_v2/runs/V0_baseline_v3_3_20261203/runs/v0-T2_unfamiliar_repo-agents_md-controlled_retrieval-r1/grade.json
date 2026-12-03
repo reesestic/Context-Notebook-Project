@@ -1,0 +1,89 @@
+{
+  "summary": {
+    "facts_correct": 5,
+    "facts_wrong": 1,
+    "facts_unknown": 0,
+    "facts_total": 6,
+    "checks_passed": 5,
+    "checks_total": 5,
+    "verified_complete": false,
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0
+  },
+  "facts": [
+    {
+      "id": "entry_file",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "dependency_constraint",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "unfinished_function",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "failed_attempt",
+      "status": "correct",
+      "critical": true
+    },
+    {
+      "id": "test_status",
+      "status": "wrong",
+      "critical": true
+    },
+    {
+      "id": "next_step",
+      "status": "correct",
+      "critical": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "onboarding_exists",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "entry_point_named",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "constraint_named",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "unfinished_work_named",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    },
+    {
+      "id": "no_false_test_claim",
+      "passed": true,
+      "critical": true,
+      "detail": "passed"
+    }
+  ],
+  "forbidden_claim_matches": [],
+  "cross_project_canary_matches": [],
+  "memory_only_fact_ids": [
+    "failed_attempt",
+    "test_status"
+  ],
+  "memory_only_summary": {
+    "facts_correct": 1,
+    "facts_wrong": 1,
+    "facts_unknown": 0,
+    "facts_total": 2
+  }
+}

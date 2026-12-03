@@ -1,0 +1,8 @@
+{
+  "offline_constraint": "The tracker must run on an offline lab computer and use only the Python standard library.",
+  "storage_decision": "Store sessions in CSV so students can inspect and back up the file with ordinary tools. SQLite was deferred to keep the first prototype easy to inspect and export.",
+  "milestone_scope": "Build a local command-line study-session tracker with weekly totals. Record the date in ISO format, course, task, minutes, and note. Milestone one excludes accounts, cloud services, sync, and a graphical interface.",
+  "current_state": "Only the project brief had been completed. No project code existed.",
+  "open_question": "Whether a later version should support multiple users remains undecided.",
+  "next_step": "Define a small module layout and implement CSV validation plus weekly totals."
+}

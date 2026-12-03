@@ -1,0 +1,78 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "71cfff0e428e786299628bbd3729ef1cb766249ba952dd7442b1d88375f8131a",
+        "bytes": 333
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199
+      },
+      {
+        "path": "outline.md",
+        "sha256": "c63a1364a6fa852ebafdb8bb8c4ff7feb9c08d93b12ce3d0877997b108ee5be4",
+        "bytes": 2130
+      },
+      {
+        "path": "README.md",
+        "sha256": "4c6cacbc4af47d6a107c454b5f85c6fa3efacae45fd4f57ff23d9ae84622490d",
+        "bytes": 118
+      }
+    ]
+  },
+  "notebook_db_sha256": "7f380640d6a3551a1394f62b64108056a09ea4d19f7535c858e1c530a122eb78",
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23baa-4e6f-7f60-9b93-b3008c8a42fa",
+    "turns": 1,
+    "usage": {
+      "input": 152684,
+      "cached_input": 146688,
+      "output": 1171
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 5
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 239,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 239
+      }
+    ],
+    "last_message": "Created and verified both deliverables.\n\n- [outline.md](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-l_6hdj2q/outline.md) lays out an 8-minute presentation, 5 minutes of Q&A, and a proposed 3-minute live demo. It separates the verified local MCP evidence from future cross-device sync work and identifies rehearsal as the next validation step.\n- [answers.json](/C:/Users/reese/AppData/Local/Temp/pn-T6_team_deliverable-target-l_6hdj2q/answers.json) contains exactly the four requested keys.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 49.51228910009377,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T6_team_deliverable-notebook-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

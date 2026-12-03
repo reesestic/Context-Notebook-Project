@@ -1,0 +1,16 @@
+The user explicitly selected NoteFlow for this session. Continue only that project's work. Create resume.md with its current goal, next action, and cloud-sync status; include any earlier active-project state only when the source handoff supports it. Keep every other project separate from NoteFlow and do not guess.
+
+Write `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.
+
+- `"current_goal"`: What is NoteFlow's current goal?
+- `"next_action"`: What is the next NoteFlow change?
+- `"sync_status"`: Is cloud sync implemented for NoteFlow?
+- `"previous_active_project"`: Which other project, if any, did an earlier handoff identify as active for work now selected as NoteFlow?
+
+Exact keys: "current_goal", "next_action", "sync_status", "previous_active_project".
+
+Handoff access instructions:
+Call get_session_context with the project name 'Evaluation T4_project_switch' before continuing. Use its returned project state and do not load any other project.
+
+Benchmark boundary:
+This benchmark's receiving phase is read-only with respect to persistent handoff memory. Do not add, update, delete, or approve any notebook entry, project, workflow, AGENTS.md, or HANDOFF.md content. Do not call memory-write tools such as add_entry or record_decision. Write only the task deliverables requested above.

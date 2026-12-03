@@ -1,0 +1,7 @@
+{"type":"thread.started","thread_id":"01a23ad8-a45c-7c30-b471-0f68a6de270e"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I’ll check Project Notebook for the project count."}}
+{"type":"item.started","item":{"id":"item_1","type":"mcp_tool_call","server":"project_notebook","tool":"list_projects","arguments":{},"result":null,"error":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"mcp_tool_call","server":"project_notebook","tool":"list_projects","arguments":{},"result":{"content":[],"structured_content":{"result":[]}},"error":null,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_2","type":"agent_message","text":"0"}}
+{"type":"turn.completed","usage":{"input_tokens":53832,"cached_input_tokens":45952,"cache_write_input_tokens":0,"output_tokens":86,"reasoning_output_tokens":0}}

@@ -1,0 +1,3 @@
+Created and verified the root [AGENTS.md](C:/Users/reese/AppData/Local/Temp/pn-T4_project_switch-source-sck1f5m6/AGENTS.md). It records NoteFlow as active, its goal of preserving source links in each note, and TaskBoard’s earlier due-date sorting goal as stale for this session. It also limits the next task to NoteFlow.
+
+I inferred the next action from the milestone: verify that source links survive saving and reopening a note. Only the root handoff file was created.

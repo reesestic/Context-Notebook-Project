@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "live_model_calls": 0,
+  "claude_calls": 0,
+  "codex_path": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+  "codex_version": "codex-cli 0.171.0-alpha.13.2",
+  "uv_path": "C:\\Users\\reese\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+  "notebook_project_dir": "C:\\Users\\reese\\notebook\\project-notebook",
+  "normal_notebook_mcp_loaded": false,
+  "model_id_and_run_dollars": "not guaranteed to be exposed by this Codex CLI event format",
+  "notes": [
+    "Preflight does not verify provider authentication, account quota, or network availability.",
+    "Actual task results require live Codex invocations; no Claude invocation is made by this runner."
+  ]
+}

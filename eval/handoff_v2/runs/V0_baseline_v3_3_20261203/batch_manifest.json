@@ -1,0 +1,271 @@
+{
+  "batch_id": "V0_baseline_v3_3_20261203",
+  "task_pack": "v3_3",
+  "implementation_version": "V0",
+  "run_stage": "frozen_final",
+  "product_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "evaluation_sha": "85e02206298158ccb45e418b01ff429b3e3b6fb0",
+  "product_tree_sha256": "35ae481632ebd51e57c6fa0002490c820bb2d42cfad237904e6788b6fae41e24",
+  "evaluation_tree_sha256": "cad414a12c2a9236872ccda11cb62b6c562d1f2b96ce1ffd6d3e26ff825352a8",
+  "product_worktree_dirty": true,
+  "conditions": [
+    "none",
+    "agents_md",
+    "notebook",
+    "pasted_summary"
+  ],
+  "modes": [
+    "controlled_retrieval",
+    "end_to_end_creation"
+  ],
+  "replicate": 1,
+  "expected_cells": 48,
+  "live_sessions_upper_bound": 72,
+  "started_at": "2026-12-03T10:53:15.338529+00:00",
+  "claude_calls": 0,
+  "completed_at": "2026-12-03T11:35:20.924518+00:00",
+  "status": "completed",
+  "cells": [
+    {
+      "run_id": "v0-T1_familiar_coding-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": true
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": true
+    },
+    {
+      "run_id": "v0-T1_familiar_coding-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T2_unfamiliar_repo-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T3_new_project-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T4_project_switch-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T5_research-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-none-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-agents_md-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-notebook-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-pasted_summary-controlled_retrieval-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-none-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-agents_md-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    },
+    {
+      "run_id": "v0-T6_team_deliverable-pasted_summary-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": false
+    }
+  ],
+  "failures": []
+}

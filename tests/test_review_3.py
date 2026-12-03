@@ -55,14 +55,14 @@ def test_link_leaves_the_rest_of_the_file_alone(nb, project, tmp_path, old):
     assert b"\r\n" not in old or b"\n" not in once.replace(b"\r\n", b"")
 
 
-def test_link_follows_the_usual_claude_to_agents_symlink(nb, project, tmp_path):
+def test_link_follows_the_usual_claude_to_agents_symlink(nb, project, tmp_path, make_symlink):
     (tmp_path / "AGENTS.md").write_text("rules\n")
-    (tmp_path / "CLAUDE.md").symlink_to("AGENTS.md")
+    make_symlink(tmp_path / "CLAUDE.md", "AGENTS.md")
     link(nb, project, tmp_path)
     assert (tmp_path / "AGENTS.md").read_text().count("get_session_context") == 1 and (tmp_path / "CLAUDE.md").is_symlink()
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root can write anything")
+@pytest.mark.skipif(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0), reason="POSIX permission mode is unavailable or root can write anything")
 def test_link_is_all_or_nothing(nb, project, tmp_path):
     (tmp_path / "CLAUDE.md").write_text("x")
     (tmp_path / "CLAUDE.md").chmod(0o444)
@@ -137,8 +137,10 @@ def test_cli_mistakes_give_one_line_not_a_traceback(nb, project, tmp_path):
     (tmp_path / "bad.json").write_bytes(b"\xff\xfe\x00bad")
     (tmp_path / "broken").mkdir()
     (tmp_path / "broken" / "notebook.db").write_text("this is not a database, it is a text file that is long enough to notice")
+    blocked_parent = tmp_path / "not-a-directory"
+    blocked_parent.write_text("a file blocks this target's parent directory")
     for args, env in ((("import", str(tmp_path / "bad.json")), {}), (("serve", "--port", "99999"), {}), (("context", "nope"), {}),
-                      (("backup", "/no/such/place/x.db"), {}), (("rebuild", str(tmp_path / "none"), str(tmp_path / "o")), {}),
+                      (("backup", str(blocked_parent / "x.db")), {}), (("rebuild", str(tmp_path / "none"), str(tmp_path / "o")), {}),
                       (("context", "x"), {"PROJECT_NOTEBOOK_DIR": str(tmp_path / "broken")}), (("link", "nope", str(tmp_path)), {})):
         r = run(*args, **{"PROJECT_NOTEBOOK_DIR": str(nb.dir), **env})
         assert r.returncode == 1 and r.stderr.startswith("error:") and "Traceback" not in r.stderr, (args, r.stderr[-300:])

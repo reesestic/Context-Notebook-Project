@@ -1,4 +1,8 @@
 import json
+import os
+import sys
+import builtins
+import importlib
 
 import pytest
 
@@ -45,3 +49,19 @@ def test_history_file_is_valid_jsonl(nb, project):
 
 def test_no_temp_files_left(nb, project):
     assert not list(nb.dir.rglob(".tmp-*"))
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows-only mirror lock import path")
+def test_windows_mirror_writes_do_not_import_fcntl(nb, project, monkeypatch):
+    original_import = builtins.__import__
+
+    def reject_fcntl(name, *args, **kwargs):
+        if name == "fcntl":
+            raise AssertionError("Windows mirror path imported POSIX fcntl")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_fcntl)
+    sys.modules.pop("fcntl", None)
+    importlib.reload(mirror)
+    nb.add_entry(project, "note", "Windows mirror lock works")
+    assert "Windows mirror lock works" in (nb.dir / "projects" / project / "project.md").read_text(encoding="utf-8")

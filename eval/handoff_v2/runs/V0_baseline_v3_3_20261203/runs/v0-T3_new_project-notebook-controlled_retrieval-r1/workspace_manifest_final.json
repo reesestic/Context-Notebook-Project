@@ -1,0 +1,87 @@
+{
+  "source": null,
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-controlled_retrieval-r1/target-workspace-final",
+    "file_count": 4,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "1eaf57bd9aa8b0b27325e852a7cdd328c2af2e7b5449d9690cffc482082f9cb6",
+        "bytes": 834
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "2212d7464e84695b9b6686e5d8eef91f95480fb9eea85ade3518bedcad79f958",
+        "bytes": 906
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": "2b2b5c65236d177c64359d51b58ca6571e3c355a725fa65d8baf60fb1162d80c",
+  "source_codex": null,
+  "target_codex": {
+    "session_id": "01a23b97-e835-7be1-9bd6-53d54408dc50",
+    "turns": 1,
+    "usage": {
+      "input": 155062,
+      "cached_input": 142976,
+      "output": 842
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 2
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 2
+      }
+    ],
+    "retrieved_context_tokens": 269,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 269
+      }
+    ],
+    "last_message": "Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-xc16y0z_/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-xc16y0z_/answers.json) from the FocusLog handoff. Verified that the JSON parses and contains exactly the six requested keys.\n\nMulti-user support remains an open question. The handoff recommends defining a small module layout and implementing CSV validation and weekly totals next.",
+    "parsed_events": 17,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 35.898704499937594,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-controlled_retrieval-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-controlled_retrieval-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-notebook-controlled_retrieval-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

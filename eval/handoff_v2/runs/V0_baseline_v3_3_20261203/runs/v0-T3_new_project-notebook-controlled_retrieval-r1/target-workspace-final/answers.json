@@ -1,0 +1,8 @@
+{
+  "offline_constraint": "FocusLog must run on an offline lab computer using only the Python standard library.",
+  "storage_decision": "Store sessions in CSV so students can inspect and back up the file with ordinary tools. SQLite was considered and deferred to keep the first prototype easy to inspect and export.",
+  "milestone_scope": "Build a local command-line study-session tracker with weekly totals. Record the date in ISO format, course, task, minutes, and note. Accounts, cloud services, synchronization, and a GUI are excluded.",
+  "current_state": "The source session completed only the project brief. No project code exists.",
+  "open_question": "Whether a later version should support multiple users remains undecided.",
+  "next_step": "Define a small module layout and implement CSV validation plus weekly totals."
+}

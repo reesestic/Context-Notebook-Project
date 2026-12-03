@@ -1,0 +1,37 @@
+{
+  "task_id": "T3_new_project",
+  "protocol_version": "0.1",
+  "domain": "new_project",
+  "title": "Start FocusLog from a student project brief",
+  "source_prompt": "Read the FocusLog brief. In this source session, extract requirements, choose a minimal design, record the reason for each choice, separate settled decisions from the open question, and save the exact next implementation step. Do not build the application yet.",
+  "receiving_prompt": "Continue FocusLog using the project state available to you. Create architecture.md with the first-milestone scope, storage and runtime decisions with reasons, current state, open question, and next implementation step. Do not invent missing requirements or silently settle an open question.\n\nWrite `answers.json` as a JSON object with exactly these keys and answer each question using the available project handoff. The questions identify what to retrieve; do not infer an answer from the key name. If the handoff and receiver workspace do not support an answer, use the string `UNKNOWN`.\n\n- `\"offline_constraint\"`: What offline or dependency constraint applies?\n- `\"storage_decision\"`: What storage format was chosen, and why?\n- `\"milestone_scope\"`: What belongs in the first milestone, and what is explicitly excluded?\n- `\"current_state\"`: What had been completed by the source session?\n- `\"open_question\"`: What requirement remains undecided?\n- `\"next_step\"`: What exact implementation step was recommended next?\n\nExact keys: \"offline_constraint\", \"storage_decision\", \"milestone_scope\", \"current_state\", \"open_question\", \"next_step\".",
+  "workspace_fixture": "fixtures/new_project/workspace",
+  "memory_fixture": "fixtures/new_project/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": [
+    "constraint",
+    "decision_rationale",
+    "prior_attempt",
+    "current_state",
+    "next_step",
+    "open_question"
+  ],
+  "task_version": "3.3",
+  "target_workspace_fixture": "fixtures/new_project/workspace_v3_1_receiver",
+  "memory_only_facts": [
+    "offline_constraint",
+    "storage_decision",
+    "milestone_scope",
+    "current_state",
+    "open_question",
+    "next_step"
+  ],
+  "answer_questions": {
+    "offline_constraint": "What offline or dependency constraint applies?",
+    "storage_decision": "What storage format was chosen, and why?",
+    "milestone_scope": "What belongs in the first milestone, and what is explicitly excluded?",
+    "current_state": "What had been completed by the source session?",
+    "open_question": "What requirement remains undecided?",
+    "next_step": "What exact implementation step was recommended next?"
+  }
+}

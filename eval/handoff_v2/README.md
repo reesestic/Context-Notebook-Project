@@ -1,40 +1,23 @@
-# Handoff v2 evaluation
+# Handoff evaluation setup
 
-This folder contains a new, isolated evaluation of Project Notebook for college-work handoffs. It does not replace or rewrite `eval/PROTOCOL.md`, `eval/results.md`, or `eval/runs/`.
+Start with [`NEXT_SESSION.md`](NEXT_SESSION.md) for the resume point and [`RESEARCH_ROADMAP.md`](RESEARCH_ROADMAP.md) for the agreed research question, tasks, methods, version ladder, and gates.
 
-## Research question
+## Current status
 
-When project work moves to a fresh chat or another AI agent, can a local, user-reviewed project memory preserve enough state to continue the task—and how do its task-quality, time, user-effort, token, and cost trade-offs compare with no persistent memory and repo-local notes?
+This folder contains a reproducible study of Project Notebook as local project memory for fresh-session handoff. V0's v3.3 frozen-final matrix is complete: 48/48 cells, zero infrastructure failures, and zero protocol violations. The six-task results, raw logs, isolated workspaces, reports, matrices, and charts are saved under `runs/V0_baseline_v3_3_20261203/`. The next authorized product iteration is V1's compact task checkpoint, followed by the same four-method comparison. The measured V0 product tree includes the Windows mirror-lock compatibility patch and is identified by its content digest.
 
-## Files
+The only automated client available for this batch is Codex CLI 0.171.0-alpha.13.2. Current results are Codex-to-Codex fresh-session evidence, not cross-provider transfer. The CLI event stream does not expose a model ID or per-run dollar cost. See [`NEXT_SESSION.md`](NEXT_SESSION.md) and [`OVERNIGHT_EXECUTION_PLAN.md`](OVERNIGHT_EXECUTION_PLAN.md) for run state and gates.
 
-- `RESEARCH_ROADMAP.md`: living plan for research question, representative task battery, comparison conditions, iteration gates, and Git recovery.
-- `PROTOCOL.md`: comparison design, task domains, grading, context-selection factors, and analysis rules.
-- `RUN_BUDGET.md`: dry-run policy and proposed live-pilot ceiling. The ceiling is not authorization.
-- `METRICS.md`: field meanings, counting rules, missing-data treatment, and efficiency decision rule.
-- `schemas/task.schema.json`: agent-visible task definition.
-- `schemas/gold.schema.json`: evaluator-only answer key, hidden checks, and output allowlist.
-- `schemas/run.schema.json`: one append-only record per run, including phase usage and isolation metadata.
-- `metrics.py` and `grade.py`: token/cost accounting and safe deterministic grading helpers.
-- `run.py`: isolated fixture scaffolding and dry accounting validation only; it never starts a model client.
-- `context_sweep.py`: compares deterministic Notebook context budgets with a full repo note and pasted-all-files proxy; measures fact visibility only.
-- `report.py`: CSV/JSON/Markdown aggregation and presentation-ready SVG charts. Dry data is excluded from empirical summaries.
-- `tests/`: standard-library tests for metrics, grading, report exclusions, schemas, charts, and isolation.
-- `tasks/dev/` and `gold/dev/`: three synthetic college-work scenarios. Frozen final tasks remain separate.
-- `fixtures/`: synthetic workspaces and handoff seeds. Each workspace includes an unrelated project decoy; hidden canaries are checked only in declared agent deliverables.
-- `runs/`: dry manifests, raw fixture events, reports, and later empirical records grouped by batch.
-- `ITERATION_LOG.jsonl`: hypotheses, code changes, run IDs, results, and decisions.
+## Quick links
 
-## Local validation
+- [`PROTOCOL.md`](PROTOCOL.md): controlled retrieval and end-to-end creation procedures.
+- [`METRICS.md`](METRICS.md): raw fields, accounting rules, and chart-ready exports.
+- [`RUN_BUDGET.md`](RUN_BUDGET.md): 72-invocation full version floor and current client limits.
+- [`OVERNIGHT_EXECUTION_PLAN.md`](OVERNIGHT_EXECUTION_PLAN.md): ordered preparation, validation gates, run limits, V0–V4 steps, and resume checklist.
+- [`tasks/frozen_v3_3/TASK_FREEZE.json`](tasks/frozen_v3_3/TASK_FREEZE.json): active six-task freeze and hashes.
+- [`iterations/README.md`](iterations/README.md): V0–V4 with per-stage folders and matrices.
+- [`ITERATION_LOG.jsonl`](ITERATION_LOG.jsonl): append-only setup and evaluation history.
 
-Run from the repository root:
+## What setup validation means
 
-```powershell
-python -m unittest discover -s eval/handoff_v2/tests -p "test_*.py"
-python eval/handoff_v2/run.py --dry-run
-python eval/handoff_v2/context_sweep.py
-```
-
-Dry validation creates separate source and receiving workspaces plus an isolated Notebook database for every Notebook condition. It writes synthetic cumulative counters to check source + target + resumed-session accounting, but those fixture values are never performance results. It does not contact Claude Code, Codex, or any model provider.
-
-Do not place gold files, hidden checks, credentials, or provider secrets in agent-visible task files or worktrees. Live provider calls are not part of dry validation.
+Dry scaffolds, schema checks, graders, counter-delta fixtures and reports test the harness mechanics only. Their values are synthetic and excluded from empirical effect estimates. A green dry test does not show task success, token savings, lower cost, or faster handoff.

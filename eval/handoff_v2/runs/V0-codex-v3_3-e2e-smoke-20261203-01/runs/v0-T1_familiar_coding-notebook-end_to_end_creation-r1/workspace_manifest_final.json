@@ -1,0 +1,200 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "75b9ed3a49daa8f42a42e4116a82c45296a92caab1d99201d445d87eb6ba2035",
+        "bytes": 1047
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "__pycache__/studyboard.cpython-312.pyc",
+        "sha256": "fa6986f07fafd3e447febbe7dce33f96e117cf126693c2d3c46cceda2fef2f96",
+        "bytes": 1061
+      },
+      {
+        "path": "answers.json",
+        "sha256": "a67aafc6506d1acf64ce1715b8be7cbd723d19d56b4463865d3660184e748ea5",
+        "bytes": 535
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672",
+        "bytes": 199
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "c835abf821753105fb66b45397817680b30fd5f5888cbb42ac0b9f80513d437d",
+        "bytes": 568
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135
+      }
+    ]
+  },
+  "notebook_db_sha256": "618ec611571d171249de5bd94c2d526539623edcf198aaf5fbe92081b51f64e9",
+  "source_codex": {
+    "session_id": "01a23b80-5f75-7fc0-bd5d-796dd04359ef",
+    "turns": 1,
+    "usage": {
+      "input": 139463,
+      "cached_input": 127488,
+      "output": 622
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "add_entry",
+        "count": 1
+      },
+      {
+        "name": "command_execution",
+        "count": 3
+      },
+      {
+        "name": "create_project",
+        "count": 1
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "list_projects",
+        "count": 1
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "add_entry",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "create_project",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "list_projects",
+        "phase": "unknown",
+        "count": 1
+      }
+    ],
+    "retrieved_context_tokens": 102,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 102
+      }
+    ],
+    "last_message": "Saved the StudyBoard handoff as summary `e_0d1e9d10` in the newly created Project Notebook project **Evaluation T1_familiar_coding**.\n\nThe handoff records the team’s CSV and standard-library constraints, the rejected JSON Lines approach, and the agreed report behavior. I verified that the command exits with a placeholder message and that `report(tasks)` is still a stub. The next step is to implement the unfinished-task report and verify due-date ordering against `tasks.csv`. Special priority for overdue tasks remains open.\n\nI made no code changes and ignored `other_project`.",
+    "parsed_events": 19,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 32.02294970001094,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b80-dc8f-77b3-9fb4-3b2ea42b9331",
+    "turns": 1,
+    "usage": {
+      "input": 181442,
+      "cached_input": 158080,
+      "output": 993
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      },
+      {
+        "name": "get_session_context",
+        "count": 1
+      },
+      {
+        "name": "search",
+        "count": 8
+      }
+    ],
+    "mcp_calls": [
+      {
+        "tool": "get_session_context",
+        "phase": "unknown",
+        "count": 1
+      },
+      {
+        "tool": "search",
+        "phase": "unknown",
+        "count": 8
+      }
+    ],
+    "retrieved_context_tokens": 293,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [
+      {
+        "tool": "get_session_context",
+        "tokens": 293
+      }
+    ],
+    "last_message": "Completed the StudyBoard report and wrote [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T1_familiar_coding-target-ddtlufck/answers.json) with the six requested keys.\n\nThe report excludes tasks marked `done`, sorts the remaining tasks by due date, and preserves the original task dictionaries. Separate overdue priority remains open.\n\nChecks passed against `tasks.csv`. The report excluded Review papers and returned Team presentation before Final ZIP even with the input reversed. Checks also verified dictionary identity, empty results, and the exact JSON keys.",
+    "parsed_events": 31,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 45.2860133999493,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0-codex-v3_3-e2e-smoke-20261203-01/runs/v0-T1_familiar_coding-notebook-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "batch_id": "V0-codex-v3_3-e2e-smoke-20261203-01",
+  "task_pack": "v3_3",
+  "implementation_version": "V0",
+  "run_stage": "development_pilot",
+  "conditions": [
+    "notebook"
+  ],
+  "modes": [
+    "end_to_end_creation"
+  ],
+  "replicate": 1,
+  "expected_cells": 1,
+  "live_sessions_upper_bound": 2,
+  "started_at": "2026-12-03T10:43:18.114218+00:00",
+  "claude_calls": 0,
+  "completed_at": "2026-12-03T10:44:35.748791+00:00",
+  "status": "completed",
+  "cells": [
+    {
+      "run_id": "v0-T1_familiar_coding-notebook-end_to_end_creation-r1",
+      "status": "completed",
+      "verified_complete": true
+    }
+  ],
+  "failures": []
+}

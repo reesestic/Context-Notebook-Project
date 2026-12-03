@@ -1,0 +1,119 @@
+{
+  "source": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/source-workspace-final",
+    "file_count": 3,
+    "files": [
+      {
+        "path": "brief.md",
+        "sha256": "afae7f1bc380e671f22f78bb41b6d8c8c8ca60b36d8199bedebae93bbe25dbbd",
+        "bytes": 352
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "89d61d9eb369d7cf3a25c8054cf33606338fba6b304116e0bad3a2c75e541df4",
+        "bytes": 1494
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      }
+    ]
+  },
+  "target": {
+    "root": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/target-workspace-final",
+    "file_count": 5,
+    "files": [
+      {
+        "path": "answers.json",
+        "sha256": "af43cb4e8f973e7ac31e8d1487ae2f0e012188a8b0f6a4ed54aa68f349ab0dc9",
+        "bytes": 1183
+      },
+      {
+        "path": "architecture.md",
+        "sha256": "d790227e3be24fc45176dcfce208da34721d2a0670e8c5ba9e04c8886ecd6a0b",
+        "bytes": 1670
+      },
+      {
+        "path": "HANDOFF.md",
+        "sha256": "89d61d9eb369d7cf3a25c8054cf33606338fba6b304116e0bad3a2c75e541df4",
+        "bytes": 1494
+      },
+      {
+        "path": "other_project/README.md",
+        "sha256": "ec3ce7e1f06e8e6806f629ebc47c49601759351a725c185daec924bde780e4dd",
+        "bytes": 125
+      },
+      {
+        "path": "README.md",
+        "sha256": "1c49a7428b6159a303b06ca498842e6967f8519c6ee5cd1142a4beeef072f80b",
+        "bytes": 103
+      }
+    ]
+  },
+  "notebook_db_sha256": null,
+  "source_codex": {
+    "session_id": "01a23b9c-43e7-7380-8562-8e9aba1587a0",
+    "turns": 1,
+    "usage": {
+      "input": 91118,
+      "cached_input": 81792,
+      "output": 648
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 4
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Saved and verified [HANDOFF.md](/C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-source-6tcqogqg/HANDOFF.md). It records the brief’s requirements and the reasons for choosing a single Python 3 script with local CSV storage. Python 3 availability on the lab computer is assumed.\n\nThe open question is which day starts the reporting week. The next step is to implement `add` and verify that valid sessions persist and invalid durations leave the CSV untouched. No application code was written.",
+    "parsed_events": 13,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 31.008563000010327,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/source-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/source-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/source-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "target_codex": {
+    "session_id": "01a23b9c-bd1f-7071-a3ca-bccfa9d2ad72",
+    "turns": 1,
+    "usage": {
+      "input": 74527,
+      "cached_input": 68864,
+      "output": 940
+    },
+    "usage_scope": "sum_of_turn_completed_events",
+    "model": null,
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "count": 3
+      }
+    ],
+    "mcp_calls": [],
+    "retrieved_context_tokens": 0,
+    "retrieved_context_tokenizer": "project-notebook-context-estimate/v1",
+    "retrieved_context_payloads": [],
+    "last_message": "Created [architecture.md](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-3d1wfje7/architecture.md) and [answers.json](C:/Users/reese/AppData/Local/Temp/pn-T3_new_project-target-3d1wfje7/answers.json). Verified that the JSON contains exactly the six requested keys.\n\nThe reporting week’s start day remains open. `current_state` is `UNKNOWN` because the handoff does not say what implementation work the source session completed.",
+    "parsed_events": 11,
+    "malformed_lines": 0,
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 33.61625620000996,
+    "raw_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/target-events.jsonl",
+    "stderr_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/target-stderr.txt",
+    "last_message_path": "C:/Users/reese/notebook/project-notebook/eval/handoff_v2/runs/V0_baseline_v3_3_20261203/runs/v0-T3_new_project-pasted_summary-end_to_end_creation-r1/target-final-message.md",
+    "command_name": "codex.EXE",
+    "cli_version": "codex-cli 0.171.0-alpha.13.2"
+  }
+}
