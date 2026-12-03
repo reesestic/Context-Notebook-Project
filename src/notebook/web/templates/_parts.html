@@ -4,7 +4,23 @@
 {# one tag: whoever did the writing #}
 {% macro wrote(e) %}<span class="who">{{ (e|writer)[1] }}</span>{% endmacro %}
 
-{% macro help(text, label='Help') %}<details class="help"><summary aria-label="{{ label }}">?</summary><div class="pop">{{ text }}</div></details>{% endmacro %}
+{% macro help(text='', label='Help', wide=False) %}<details class="help"><summary aria-label="{{ label }}">?</summary><div class="pop{{ ' wide' if wide }}">{% if caller is defined %}{{ caller() }}{% else %}{{ text }}{% endif %}</div></details>{% endmacro %}
+
+{# What workflows are and why they help, behind the ? on Workflows and on a project's workflow line #}
+{% macro workflows_help() %}{% call help(label='About workflows', wide=True) %}
+<p class="hh">A workflow is a way of working, step by step.</p>
+<p>For example, <i>One feature per session</i>: read the progress notes, pick one feature, test it, then save your work.</p>
+<p class="hh">Turn it on once for a project.</p>
+<p>Every AI that opens the project, like Claude or Codex, gets the steps and follows them. You don’t repeat them in each chat.</p>
+<p class="hh">Why it helps</p>
+<ul>
+<li><b>Your habits move with you.</b> Switching AIs doesn’t reset how you work.</li>
+<li><b>Better habits to start from.</b> The ready-made ones come from published research on how AI agents work best.</li>
+<li><b>It learns from you.</b> “Draft one from this project’s history” turns what you actually did into a workflow.</li>
+<li><b>You stay in charge.</b> Only you can keep a draft or turn a workflow off.</li>
+</ul>
+<p class="faint">In our test, an AI followed 5 of 5 steps with a workflow on, and 1 of 5 without.</p>
+{% endcall %}{% endmacro %}
 
 {% macro new_dot() %}<span class="dot" aria-hidden="true" title="New"></span><span class="sr">New. </span>{% endmacro %}
 

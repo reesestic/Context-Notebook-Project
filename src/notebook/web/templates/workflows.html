@@ -2,7 +2,7 @@
 {% import "_parts.html" as parts with context %}
 {% block title %}Workflows{% endblock %}
 {% block main %}
-<div class="head"><div><h1>Workflows {{ parts.help('A way of working, step by step. Switch one on for a project and every AI gets its steps.') }}</h1></div><div class="actions"><a class="link" href="#from-url">From a web page</a><a class="plus" href="/workflows/new" aria-label="New workflow" title="New workflow">+</a></div></div>
+<div class="head"><div><h1>Workflows {{ parts.workflows_help() }}</h1></div><div class="actions"><a class="link" href="#from-url">From a web page</a><a class="plus" href="/workflows/new" aria-label="New workflow" title="New workflow">+</a></div></div>
 <details class="add" id="from-url"><summary hidden>From a web page</summary>
 <form class="panel fields sec" method="post" action="/workflows/from-url"><label>Address<input name="url" type="url" placeholder="https://" required></label><div class="actions"><button class="primary">Get steps</button><button type="button" class="link" data-close="from-url">Cancel</button></div></form></details>
 {% if pending %}<a class="waiting" href="{{ '/w/' ~ pending[0].workflow_id ~ '?v=' ~ pending[0].version if pending|length == 1 else '/review#drafts' }}"><span><b>{{ n_of(pending|length, 'draft') }} to review.</b></span><span class="go">{{ 'Read it' if pending|length == 1 else 'Review' }} &rarr;</span></a>{% endif %}

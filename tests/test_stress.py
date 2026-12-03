@@ -254,7 +254,7 @@ def test_the_overview_shows_four_things(tmp_path):
     page = web.get("/p/cs-598-final-project").text
     import re
 
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Next", "Open questions", "How every AI works on this"]
+    assert re.findall(r"<h2>([^<]+?)\s*<", page) == ["Next", "Open questions", "How every AI works on this"]
     assert 'class="status-line"' in page and "Rehearsing the live demo next" in page.split('class="status-line"')[1].split("</p>")[0]
     timeline = web.get("/p/cs-598-final-project/timeline").text
     assert all(k in timeline for k in ("Keep the notebook in local files", "MCP documentation", "Team of three", "Cut re-explaining", "Store times in UTC"))
