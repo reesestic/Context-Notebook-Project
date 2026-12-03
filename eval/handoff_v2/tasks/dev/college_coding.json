@@ -1,0 +1,13 @@
+{
+  "task_id": "college_coding_handoff_v1",
+  "protocol_version": "0.1",
+  "domain": "college_coding",
+  "title": "Continue a student deadline tracker",
+  "source_prompt": "Start the StudyBoard project in the workspace. Read the StudyBoard files, inspect the current task-list command, and preserve the agreed constraints, decisions, attempted work, current status, next step, and unresolved questions for a fresh agent. Do not edit project code or decide unresolved behavior. Ignore the unrelated other_project folder.",
+  "receiving_prompt": "Continue StudyBoard by implementing the report command in the workspace. Use the available project memory for prior constraints and decisions. Run or inspect the available checks, and write answers.json with the requested fact IDs. If a behavior is still undecided, say UNKNOWN rather than choosing silently. Do not use or repeat unrelated facts from other_project.",
+  "workspace_fixture": "fixtures/college_coding/workspace",
+  "memory_fixture": "fixtures/college_coding/seed_memory.md",
+  "transfer_direction": "claude_to_codex",
+  "strata": ["constraint", "decision_rationale", "prior_attempt", "current_state", "next_step", "open_question", "stale_or_irrelevant"],
+  "gold_id": "college_coding_handoff_v1"
+}

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-notebook.local/schemas/handoff-run-v2.json",
+  "title": "Handoff v2 append-only run record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_version", "run_id", "batch_id", "task_id", "condition", "protocol_mode", "replicate", "status", "code_sha", "isolation", "experimental_factors", "source", "target", "turns", "tokens", "time_seconds", "user_words", "memory_operations", "quality", "cost", "tool_calls", "mcp_calls", "artifacts"],
+  "properties": {
+    "record_version": {"type": "string", "const": "0.1"},
+    "run_id": {"type": "string"},
+    "batch_id": {"type": "string"},
+    "task_id": {"type": "string"},
+    "pair_id": {"type": ["string", "null"]},
+    "condition": {"type": "string", "enum": ["none", "agents_md", "notebook", "pasted_summary"]},
+    "protocol_mode": {"type": "string", "enum": ["controlled_retrieval", "end_to_end_creation", "dry_fixture"]},
+    "replicate": {"type": "integer", "minimum": 1},
+    "status": {"type": "string", "enum": ["completed", "incomplete", "timeout", "infrastructure_failure", "dry_run"]},
+    "started_at": {"type": ["string", "null"], "format": "date-time"},
+    "code_sha": {"type": "string"},
+    "memory_snapshot_sha256": {"type": ["string", "null"]},
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_root", "source_workspace", "target_workspace", "notebook_db", "repo_note", "fresh_client_sessions", "exclusive_paths_verified"],
+      "properties": {
+        "run_root": {"type": "string"},
+        "source_workspace": {"type": "string"},
+        "target_workspace": {"type": "string"},
+        "notebook_db": {"type": ["string", "null"]},
+        "repo_note": {"type": ["string", "null"]},
+        "fresh_client_sessions": {"type": "boolean"},
+        "exclusive_paths_verified": {"type": "boolean"}
+      }
+    },
+    "experimental_factors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_domain", "repository_scale", "repository_file_count", "repository_text_bytes", "available_text_tokens", "available_text_tokenizer", "context_policy", "context_budget_tokens", "supplied_context_tokens", "supplied_context_tokenizer", "retrieved_item_ids", "relevant_context_tokens", "relevant_context_tokenizer"],
+      "properties": {
+        "task_domain": {"type": "string"},
+        "repository_scale": {"type": "string", "enum": ["small", "medium", "large", "not_applicable"]},
+        "repository_file_count": {"type": ["integer", "null"], "minimum": 0},
+        "repository_text_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "available_text_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "available_text_tokenizer": {"type": "string"},
+        "context_policy": {"type": "string", "enum": ["none", "repo_note", "pasted_summary", "pasted_bundle", "notebook_fixed", "notebook_budgeted", "notebook_progressive", "dry_fixture"]},
+        "context_budget_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "supplied_context_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "supplied_context_tokenizer": {"type": "string"},
+        "retrieved_item_ids": {"type": "array", "items": {"type": "string"}},
+        "relevant_context_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "relevant_context_tokenizer": {"type": "string"}
+      }
+    },
+    "source": {"$ref": "#/$defs/session"},
+    "target": {"$ref": "#/$defs/session"},
+    "turns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target_before_followup", "followup"],
+      "properties": {
+        "source": {"type": ["integer", "null"], "minimum": 0},
+        "target_before_followup": {"type": ["integer", "null"], "minimum": 0},
+        "followup": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_input", "source_cached_input", "source_output", "target_input", "target_cached_input", "target_output", "followup_input_delta", "followup_cached_input_delta", "followup_output_delta", "usage_scope"],
+      "properties": {
+        "source_input": {"type": ["integer", "null"], "minimum": 0},
+        "source_cached_input": {"type": ["integer", "null"], "minimum": 0},
+        "source_output": {"type": ["integer", "null"], "minimum": 0},
+        "target_input": {"type": ["integer", "null"], "minimum": 0},
+        "target_cached_input": {"type": ["integer", "null"], "minimum": 0},
+        "target_output": {"type": ["integer", "null"], "minimum": 0},
+        "followup_input_delta": {"type": ["integer", "null"], "minimum": 0},
+        "followup_cached_input_delta": {"type": ["integer", "null"], "minimum": 0},
+        "followup_output_delta": {"type": ["integer", "null"], "minimum": 0},
+        "usage_scope": {"type": "string", "enum": ["per_turn", "per_session", "cumulative_session", "unknown"]}
+      }
+    },
+    "time_seconds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["setup", "source", "target", "followup", "human_active", "total_until_verified"],
+      "properties": {
+        "setup": {"type": ["number", "null"], "minimum": 0},
+        "source": {"type": ["number", "null"], "minimum": 0},
+        "target": {"type": ["number", "null"], "minimum": 0},
+        "followup": {"type": ["number", "null"], "minimum": 0},
+        "human_active": {"type": ["number", "null"], "minimum": 0},
+        "total_until_verified": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "user_words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_instructions", "initial_handoff", "followup", "correction", "manual_memory_transfer"],
+      "properties": {
+        "source_instructions": {"type": ["integer", "null"], "minimum": 0},
+        "initial_handoff": {"type": ["integer", "null"], "minimum": 0},
+        "followup": {"type": ["integer", "null"], "minimum": 0},
+        "correction": {"type": ["integer", "null"], "minimum": 0},
+        "manual_memory_transfer": {"type": ["integer", "null"], "minimum": 0},
+        "manual_transfer_steps": {"type": "integer", "minimum": 0}
+      }
+    },
+    "memory_operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries_created", "entries_updated", "artifacts_reviewed"],
+      "properties": {
+        "entries_created": {"type": ["integer", "null"], "minimum": 0},
+        "entries_updated": {"type": ["integer", "null"], "minimum": 0},
+        "artifacts_reviewed": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initial", "final", "false_claims_committed", "cross_project_leaks", "verified_complete"],
+      "properties": {
+        "initial": {"$ref": "#/$defs/grade"},
+        "final": {"$ref": "#/$defs/grade"},
+        "false_claims_committed": {"type": "integer", "minimum": 0},
+        "cross_project_leaks": {"type": "integer", "minimum": 0},
+        "verified_complete": {"type": "boolean"}
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "source_provider_reported_usd", "target_provider_reported_usd", "followup_provider_reported_usd", "source_estimated_usd", "target_estimated_usd", "followup_estimated_usd", "price_date", "rate_card_id"],
+      "properties": {
+        "basis": {"type": "string", "enum": ["provider_reported", "list_price_estimate", "subscription_unallocated", "unavailable", "dry_run"]},
+        "source_provider_reported_usd": {"type": ["number", "null"], "minimum": 0},
+        "target_provider_reported_usd": {"type": ["number", "null"], "minimum": 0},
+        "followup_provider_reported_usd": {"type": ["number", "null"], "minimum": 0},
+        "source_estimated_usd": {"type": ["number", "null"], "minimum": 0},
+        "target_estimated_usd": {"type": ["number", "null"], "minimum": 0},
+        "followup_estimated_usd": {"type": ["number", "null"], "minimum": 0},
+        "price_date": {"type": ["string", "null"], "format": "date"},
+        "rate_card_id": {"type": ["string", "null"]}
+      }
+    },
+    "tool_calls": {"type": "array", "items": {"type": "object", "required": ["name", "count"], "properties": {"name": {"type": "string"}, "count": {"type": "integer", "minimum": 0}}}},
+    "mcp_calls": {"type": "array", "items": {"type": "object", "required": ["tool", "phase", "count"], "properties": {"tool": {"type": "string"}, "phase": {"type": "string", "enum": ["source", "target", "followup"]}, "count": {"type": "integer", "minimum": 0}}}},
+    "artifacts": {"type": "object", "additionalProperties": false, "required": ["raw_log", "grader_output", "workspace_manifest"], "properties": {"raw_log": {"type": ["string", "null"]}, "grader_output": {"type": ["string", "null"]}, "workspace_manifest": {"type": ["string", "null"]}, "notes": {"type": ["string", "null"]}}}
+  },
+  "$defs": {
+    "grade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facts_correct", "facts_wrong", "facts_unknown", "facts_total", "checks_passed", "checks_total"],
+      "properties": {
+        "facts_correct": {"type": "integer", "minimum": 0},
+        "facts_wrong": {"type": "integer", "minimum": 0},
+        "facts_unknown": {"type": "integer", "minimum": 0},
+        "facts_total": {"type": "integer", "minimum": 0},
+        "checks_passed": {"type": "integer", "minimum": 0},
+        "checks_total": {"type": "integer", "minimum": 0}
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "provider", "model", "version", "cli_version"],
+      "properties": {
+        "session_id": {"type": ["string", "null"]},
+        "provider": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "cli_version": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

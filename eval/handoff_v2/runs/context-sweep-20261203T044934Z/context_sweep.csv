@@ -1,0 +1,25 @@
+run_id,task_id,task_domain,policy,context_budget_tokens,context_tokens_estimated,budget_overrun_tokens,requested_budget_honored,workspace_file_count,workspace_text_bytes,facts_covered,facts_total,fact_coverage_rate,critical_facts_covered,critical_facts_total,critical_fact_coverage_rate,fact_bearing_text_tokens_estimated,unmapped_context_tokens_estimated,uncovered_fact_ids
+code-none,college_coding_handoff_v1,college_coding,no_persistent_memory,,0,,,4,1109,0,6,0.0,0,6,0.0,0,0,"[""storage_format"", ""storage_reason"", ""dependencies"", ""report_filter"", ""next_step"", ""overdue_order""]"
+code-note,college_coding_handoff_v1,college_coding,repo_note_full,,152,,,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,106,46,"[""overdue_order""]"
+code-bundle,college_coding_handoff_v1,college_coding,paste_workspace_all_files,,469,,,4,1109,2,6,0.3333333333333333,2,6,0.3333333333333333,49,420,"[""storage_reason"", ""dependencies"", ""next_step"", ""overdue_order""]"
+code-nb50,college_coding_handoff_v1,college_coding,notebook_budget_50,50,244,194,False,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,101,143,"[""overdue_order""]"
+code-nb100,college_coding_handoff_v1,college_coding,notebook_budget_100,100,244,144,False,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,101,143,"[""overdue_order""]"
+code-nb300,college_coding_handoff_v1,college_coding,notebook_budget_300,300,244,0,True,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,101,143,"[""overdue_order""]"
+code-nb700,college_coding_handoff_v1,college_coding,notebook_budget_700,700,244,0,True,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,101,143,"[""overdue_order""]"
+code-nb1400,college_coding_handoff_v1,college_coding,notebook_fixed_1400,1400,244,0,True,4,1109,5,6,0.8333333333333334,5,6,0.8333333333333334,101,143,"[""overdue_order""]"
+research-none,college_research_handoff_v1,research_sources,no_persistent_memory,,0,,,3,954,0,5,0.0,0,5,0.0,0,0,"[""source_a_status"", ""source_a_result"", ""source_b_result"", ""cross_provider_cost"", ""next_step""]"
+research-note,college_research_handoff_v1,research_sources,repo_note_full,,168,,,3,954,4,5,0.8,4,5,0.8,137,31,"[""cross_provider_cost""]"
+research-bundle,college_research_handoff_v1,research_sources,paste_workspace_all_files,,326,,,3,954,3,5,0.6,3,5,0.6,265,61,"[""cross_provider_cost"", ""next_step""]"
+research-nb50,college_research_handoff_v1,research_sources,notebook_budget_50,50,264,214,False,3,954,4,5,0.8,4,5,0.8,137,127,"[""cross_provider_cost""]"
+research-nb100,college_research_handoff_v1,research_sources,notebook_budget_100,100,264,164,False,3,954,4,5,0.8,4,5,0.8,137,127,"[""cross_provider_cost""]"
+research-nb300,college_research_handoff_v1,research_sources,notebook_budget_300,300,264,0,True,3,954,4,5,0.8,4,5,0.8,137,127,"[""cross_provider_cost""]"
+research-nb700,college_research_handoff_v1,research_sources,notebook_budget_700,700,264,0,True,3,954,4,5,0.8,4,5,0.8,137,127,"[""cross_provider_cost""]"
+research-nb1400,college_research_handoff_v1,research_sources,notebook_fixed_1400,1400,264,0,True,3,954,4,5,0.8,4,5,0.8,137,127,"[""cross_provider_cost""]"
+present-none,college_presentation_handoff_v1,team_presentation,no_persistent_memory,,0,,,2,812,0,5,0.0,0,4,0.0,0,0,"[""talk_limit"", ""demo"", ""sync_status"", ""next_step"", ""title_decision""]"
+present-note,college_presentation_handoff_v1,team_presentation,repo_note_full,,159,,,2,812,5,5,1.0,4,4,1.0,107,52,[]
+present-bundle,college_presentation_handoff_v1,team_presentation,paste_workspace_all_files,,271,,,2,812,3,5,0.6,3,4,0.75,75,196,"[""demo"", ""title_decision""]"
+present-nb50,college_presentation_handoff_v1,team_presentation,notebook_budget_50,50,263,213,False,2,812,5,5,1.0,4,4,1.0,103,160,[]
+present-nb100,college_presentation_handoff_v1,team_presentation,notebook_budget_100,100,263,163,False,2,812,5,5,1.0,4,4,1.0,103,160,[]
+present-nb300,college_presentation_handoff_v1,team_presentation,notebook_budget_300,300,263,0,True,2,812,5,5,1.0,4,4,1.0,103,160,[]
+present-nb700,college_presentation_handoff_v1,team_presentation,notebook_budget_700,700,263,0,True,2,812,5,5,1.0,4,4,1.0,103,160,[]
+present-nb1400,college_presentation_handoff_v1,team_presentation,notebook_fixed_1400,1400,263,0,True,2,812,5,5,1.0,4,4,1.0,103,160,[]

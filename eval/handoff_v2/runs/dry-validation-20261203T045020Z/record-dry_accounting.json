@@ -1,0 +1,129 @@
+{
+  "record_version": "0.1",
+  "run_id": "dry_accounting_fixture",
+  "batch_id": "dry-validation-20261203T045020Z",
+  "task_id": "dry_fixture_validation",
+  "condition": "notebook",
+  "protocol_mode": "dry_fixture",
+  "replicate": 1,
+  "status": "dry_run",
+  "started_at": "2026-12-03T04:50:21.533861+00:00",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "memory_snapshot_sha256": null,
+  "isolation": {
+    "run_root": "fixture_only",
+    "source_workspace": "fixture_only/source",
+    "target_workspace": "fixture_only/target",
+    "notebook_db": null,
+    "repo_note": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "experimental_factors": {
+    "task_domain": "fixture_validation",
+    "repository_scale": "not_applicable",
+    "repository_file_count": null,
+    "repository_text_bytes": null,
+    "available_text_tokens": null,
+    "available_text_tokenizer": "not_measured",
+    "context_policy": "dry_fixture",
+    "context_budget_tokens": null,
+    "supplied_context_tokens": null,
+    "supplied_context_tokenizer": "not_measured",
+    "retrieved_item_ids": [],
+    "relevant_context_tokens": null,
+    "relevant_context_tokenizer": "not_measured"
+  },
+  "source": {
+    "session_id": "fixture-source-1",
+    "provider": "fixture",
+    "model": "fixture-counter",
+    "version": "n/a",
+    "cli_version": "n/a"
+  },
+  "target": {
+    "session_id": "fixture-target-1",
+    "provider": "fixture",
+    "model": "fixture-counter",
+    "version": "n/a",
+    "cli_version": "n/a"
+  },
+  "turns": {
+    "source": 2,
+    "target_before_followup": 3,
+    "followup": 1
+  },
+  "tokens": {
+    "source_input": 2500,
+    "source_cached_input": 0,
+    "source_output": 180,
+    "target_input": 4000,
+    "target_cached_input": 1200,
+    "target_output": 250,
+    "followup_input_delta": 400,
+    "followup_cached_input_delta": 100,
+    "followup_output_delta": 50,
+    "usage_scope": "cumulative_session"
+  },
+  "time_seconds": {
+    "setup": null,
+    "source": null,
+    "target": null,
+    "followup": null,
+    "human_active": null,
+    "total_until_verified": null
+  },
+  "user_words": {
+    "source_instructions": null,
+    "initial_handoff": null,
+    "followup": null,
+    "correction": null,
+    "manual_memory_transfer": null,
+    "manual_transfer_steps": 0
+  },
+  "memory_operations": {
+    "entries_created": null,
+    "entries_updated": null,
+    "artifacts_reviewed": null
+  },
+  "quality": {
+    "initial": {
+      "facts_correct": 0,
+      "facts_wrong": 0,
+      "facts_unknown": 0,
+      "facts_total": 0,
+      "checks_passed": 0,
+      "checks_total": 0
+    },
+    "final": {
+      "facts_correct": 0,
+      "facts_wrong": 0,
+      "facts_unknown": 0,
+      "facts_total": 0,
+      "checks_passed": 0,
+      "checks_total": 0
+    },
+    "false_claims_committed": 0,
+    "cross_project_leaks": 0,
+    "verified_complete": false
+  },
+  "cost": {
+    "basis": "dry_run",
+    "source_provider_reported_usd": null,
+    "target_provider_reported_usd": null,
+    "followup_provider_reported_usd": null,
+    "source_estimated_usd": null,
+    "target_estimated_usd": null,
+    "followup_estimated_usd": null,
+    "price_date": null,
+    "rate_card_id": null
+  },
+  "tool_calls": [],
+  "mcp_calls": [],
+  "artifacts": {
+    "raw_log": "dry_accounting_events.json",
+    "grader_output": null,
+    "workspace_manifest": null,
+    "notes": "Dummy counters validate accounting only; exclude from empirical results."
+  }
+}

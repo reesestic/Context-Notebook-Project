@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-notebook.local/schemas/handoff-task-v2.json",
+  "title": "Handoff v2 agent-visible task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "protocol_version", "domain", "title", "source_prompt", "receiving_prompt", "workspace_fixture", "gold_id"],
+  "properties": {
+    "task_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$"},
+    "protocol_version": {"type": "string", "const": "0.1"},
+    "domain": {"type": "string", "enum": ["college_coding", "research_sources", "team_presentation"]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 160},
+    "source_prompt": {"type": "string", "minLength": 1},
+    "receiving_prompt": {"type": "string", "minLength": 1},
+    "workspace_fixture": {"type": "string", "pattern": "^[a-zA-Z0-9_./-]+$"},
+    "memory_fixture": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9_./-]+$"},
+    "transfer_direction": {"type": "string", "enum": ["claude_to_codex", "codex_to_claude", "same_provider_new_session", "not_applicable"]},
+    "strata": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["constraint", "sourced_fact", "decision_rationale", "prior_attempt", "current_state", "next_step", "open_question", "stale_or_irrelevant"]}},
+    "gold_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$", "description": "Evaluator lookup only. Never expose gold files to the agent."},
+    "notes": {"type": "string", "maxLength": 1000}
+  }
+}

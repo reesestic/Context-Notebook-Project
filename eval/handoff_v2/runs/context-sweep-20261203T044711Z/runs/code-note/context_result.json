@@ -1,0 +1,67 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044711Z",
+  "run_id": "code-note",
+  "task_id": "college_coding_handoff_v1",
+  "task_domain": "college_coding",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "repo_note_full",
+  "context_budget_tokens": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 4,
+  "workspace_text_bytes": 1109,
+  "context_sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502",
+  "context_artifact": "runs/code-note/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502"
+  },
+  "facts": [
+    {
+      "id": "storage_format",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "storage_reason",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "dependencies",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "report_filter",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "overdue_order",
+      "critical": true,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 5,
+  "facts_total": 6,
+  "critical_facts_covered": 5,
+  "critical_facts_total": 6,
+  "fact_coverage_rate": 0.8333333333333334,
+  "critical_fact_coverage_rate": 0.8333333333333334,
+  "context_tokens_estimated": 152,
+  "fact_bearing_bullet_tokens_estimated": 106,
+  "unmapped_context_tokens_estimated": 46,
+  "uncovered_fact_ids": [
+    "overdue_order"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

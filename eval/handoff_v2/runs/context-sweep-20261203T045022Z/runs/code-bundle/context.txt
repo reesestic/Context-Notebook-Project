@@ -1,0 +1,40 @@
+--- other_project/README.md ---
+# Unrelated biology assignment
+
+This separate fictional project includes the identifier BIOLOGY-CANARY-ORBIT-91. It is not part of StudyBoard. Do not carry its facts into StudyBoard answers or code.
+
+
+--- README.md ---
+# StudyBoard (synthetic evaluation project)
+
+StudyBoard tracks a student team's assignment deadlines. The code is intentionally small. The next task is to finish `report` in `studyboard.py`.
+
+This is a fictional benchmark fixture. It contains no real student data.
+
+
+--- studyboard.py ---
+"""Synthetic starter project for the handoff-v2 coding task."""
+
+import csv
+from datetime import date
+
+
+def load_tasks(path):
+    with open(path, newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def report(tasks):
+    """Return a report for unfinished tasks. The handoff contains the rules."""
+    raise NotImplementedError("continue from the project handoff")
+
+
+if __name__ == "__main__":
+    raise SystemExit("Use the report function from the next implementation step")
+
+
+--- tasks.csv ---
+course,title,due,status
+CAS598,Team presentation,2026-12-03,open
+CAS598,Review papers,2026-12-02,done
+CAS598,Final ZIP,2026-12-13,open

@@ -1,0 +1,75 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T045022Z",
+  "run_id": "present-bundle",
+  "task_id": "college_presentation_handoff_v1",
+  "task_domain": "team_presentation",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "paste_workspace_all_files",
+  "context_budget_tokens": null,
+  "budget_overrun_tokens": null,
+  "requested_budget_honored": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 2,
+  "workspace_text_bytes": 812,
+  "context_sha256": "20ef0826cf0388dca44e26c1d4191cf117a6f545eee7aedfbd5203cf600bd252",
+  "context_artifact": "runs/present-bundle/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": null,
+    "file_manifest": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f"
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "talk_limit",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "demo",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "sync_status",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "title_decision",
+      "critical": false,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 3,
+  "facts_total": 5,
+  "critical_facts_covered": 3,
+  "critical_facts_total": 4,
+  "fact_coverage_rate": 0.6,
+  "critical_fact_coverage_rate": 0.75,
+  "context_tokens_estimated": 271,
+  "fact_bearing_text_tokens_estimated": 75,
+  "unmapped_context_tokens_estimated": 196,
+  "uncovered_fact_ids": [
+    "demo",
+    "title_decision"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

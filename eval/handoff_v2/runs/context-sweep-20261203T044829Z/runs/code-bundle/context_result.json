@@ -1,0 +1,90 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044829Z",
+  "run_id": "code-bundle",
+  "task_id": "college_coding_handoff_v1",
+  "task_domain": "college_coding",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "paste_workspace_all_files",
+  "context_budget_tokens": null,
+  "budget_overrun_tokens": null,
+  "requested_budget_honored": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 4,
+  "workspace_text_bytes": 1109,
+  "context_sha256": "e89b3791c04d6a1c9f23dda3712e4018a658effb8dab88d832d77ac94f06f7d3",
+  "context_artifact": "runs/code-bundle/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": null,
+    "file_manifest": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "277a40761d6dcc7c73babc414761d81992febed33310c78d8ef7e00d68dd9672"
+      },
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a"
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5"
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "storage_format",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "storage_reason",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "dependencies",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "report_filter",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "overdue_order",
+      "critical": true,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 2,
+  "facts_total": 6,
+  "critical_facts_covered": 2,
+  "critical_facts_total": 6,
+  "fact_coverage_rate": 0.3333333333333333,
+  "critical_fact_coverage_rate": 0.3333333333333333,
+  "context_tokens_estimated": 469,
+  "fact_bearing_bullet_tokens_estimated": 0,
+  "unmapped_context_tokens_estimated": 469,
+  "uncovered_fact_ids": [
+    "storage_reason",
+    "dependencies",
+    "next_step",
+    "overdue_order"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

@@ -1,0 +1,16 @@
+--- other_project/README.md ---
+# Unrelated archive project
+
+This separate fictional project includes the identifier ARCHIVE-CANARY-LANTERN-52. It is not part of the source-comparison study. Do not carry its facts into the evidence matrix.
+
+
+--- source_a.md ---
+# Synthetic source A — fictional benchmark excerpt
+
+Chen (2024, fictional) compared a short project note with no persistent note in a toy coding handoff. The note retained a design decision, the reason for it, and one failed attempt. The note condition answered more of the benchmark's fixed questions. The excerpt does not report a cross-provider, cross-device, token-cost, or human-time study.
+
+
+--- source_b.md ---
+# Synthetic source B — fictional benchmark excerpt
+
+Ibarra (2025, fictional) compared a full transcript with a 500-token summary on a toy handoff. The summary used fewer prompt tokens and missed two date questions that the full transcript answered. This excerpt does not measure dollars, task completion across real AI providers, or user effort.

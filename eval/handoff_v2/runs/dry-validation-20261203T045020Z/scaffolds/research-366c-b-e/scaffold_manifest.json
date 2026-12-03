@@ -1,0 +1,74 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "research-366c-b-e",
+  "task_id": "college_research_handoff_v1",
+  "condition": "notebook",
+  "protocol_mode": "end_to_end_creation",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "f79816e6481b2a374281fcee65dd006902aef41ddee5e3ee0643520b781cd3c1",
+  "memory_snapshot_sha256": "fa5f7db973a9e7626819c3c65ca5b2949f2fee69ecb128748ade15906cfbee23",
+  "isolation": {
+    "run_root": "scaffolds/research-366c-b-e",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": "notebook_db/notebook.db",
+    "repo_note": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 3,
+    "text_bytes": 954,
+    "available_text_tokens": 280,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 3,
+    "text_bytes": 954,
+    "available_text_tokens": 280,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94",
+        "bytes": 208,
+        "estimated_text_tokens": 70
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred."
+}

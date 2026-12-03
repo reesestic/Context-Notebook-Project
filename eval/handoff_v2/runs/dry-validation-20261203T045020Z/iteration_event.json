@@ -1,0 +1,27 @@
+{
+  "event": "dry_harness_run",
+  "protocol_version": "0.1",
+  "base_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "batch_id": "dry-validation-20261203T045020Z",
+  "live_model_calls": 0,
+  "scaffolds_created": 18,
+  "isolation_checks": {
+    "expected_scaffolds": 18,
+    "created_scaffolds": 18,
+    "unique_run_roots": 18,
+    "unique_source_workspaces": 18,
+    "unique_target_workspaces": 18,
+    "unique_notebook_databases": 6,
+    "no_gold_in_receiver_workspaces": true,
+    "all_paths_exclusive": true
+  },
+  "accounting_status": "passed",
+  "report_validation": {
+    "total_records": 1,
+    "empirical_records": 0,
+    "excluded_dry_records": 1,
+    "reports_and_charts_written": true
+  },
+  "status": "passed",
+  "empirical_claims": false
+}

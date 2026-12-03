@@ -1,0 +1,67 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044934Z",
+  "run_id": "research-nb700",
+  "task_id": "college_research_handoff_v1",
+  "task_domain": "research_sources",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "notebook_budget_700",
+  "context_budget_tokens": 700,
+  "budget_overrun_tokens": 0,
+  "requested_budget_honored": true,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 3,
+  "workspace_text_bytes": 954,
+  "context_sha256": "88405c778c3f7688a8f66756e0937d81ec4ac03acdb3ca59e9b122bf85162446",
+  "context_artifact": "runs/research-nb700/context.txt",
+  "provenance": {
+    "database": "notebook_db/notebook.db",
+    "memory_sha256": "ad10f17c75e51ff3bf59f2dfa3d7b070b279726baf683797a3110c8599b30dfc",
+    "context_builder_estimated_tokens": 264,
+    "omitted_sections": {},
+    "why_omitted": {}
+  },
+  "facts": [
+    {
+      "id": "source_a_status",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "source_a_result",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "source_b_result",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "cross_provider_cost",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": true
+    }
+  ],
+  "facts_covered": 4,
+  "facts_total": 5,
+  "critical_facts_covered": 4,
+  "critical_facts_total": 5,
+  "fact_coverage_rate": 0.8,
+  "critical_fact_coverage_rate": 0.8,
+  "context_tokens_estimated": 264,
+  "fact_bearing_text_tokens_estimated": 137,
+  "unmapped_context_tokens_estimated": 127,
+  "uncovered_fact_ids": [
+    "cross_provider_cost"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

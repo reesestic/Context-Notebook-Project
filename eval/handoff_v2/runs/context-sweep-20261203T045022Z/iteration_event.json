@@ -1,0 +1,12 @@
+{
+  "event": "deterministic_context_sweep",
+  "protocol_version": "0.1",
+  "base_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "batch_id": "context-sweep-20261203T045022Z",
+  "tasks": 3,
+  "policies": 8,
+  "records": 24,
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "status": "completed_development_proxy_only"
+}

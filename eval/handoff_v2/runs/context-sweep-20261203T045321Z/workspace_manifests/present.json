@@ -1,0 +1,21 @@
+{
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "file_count": 2,
+  "text_bytes": 812,
+  "available_text_tokens": 238,
+  "files": [
+    {
+      "path": "other_project/README.md",
+      "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+      "bytes": 199,
+      "estimated_text_tokens": 68
+    },
+    {
+      "path": "team_brief.md",
+      "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+      "bytes": 613,
+      "estimated_text_tokens": 170
+    }
+  ],
+  "manifest_sha256": "bb65222458bf01e916bee94c1c1d677acd6db07cdc3a23210932825c742f4970"
+}

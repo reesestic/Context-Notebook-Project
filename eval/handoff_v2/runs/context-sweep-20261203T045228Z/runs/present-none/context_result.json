@@ -1,0 +1,73 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T045228Z",
+  "run_id": "present-none",
+  "task_id": "college_presentation_handoff_v1",
+  "task_domain": "team_presentation",
+  "task_definition_sha256": "762874d2f1e3babee77ed9e445b75b70f0f2e5fce62ea4765cc53c45cb59b41f",
+  "answer_key_sha256": "1ad03889aa2c2190c18071b192a68a93a1bee5b088d88d6ed977197d4428c511",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "no_persistent_memory",
+  "context_budget_tokens": null,
+  "budget_overrun_tokens": null,
+  "requested_budget_honored": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 2,
+  "workspace_text_bytes": 812,
+  "workspace_available_text_tokens": 238,
+  "workspace_manifest_sha256": "bb65222458bf01e916bee94c1c1d677acd6db07cdc3a23210932825c742f4970",
+  "workspace_manifest": "workspace_manifests/present.json",
+  "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "context_artifact": "runs/present-none/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": null
+  },
+  "facts": [
+    {
+      "id": "talk_limit",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "demo",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "sync_status",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "title_decision",
+      "critical": false,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 0,
+  "facts_total": 5,
+  "critical_facts_covered": 0,
+  "critical_facts_total": 4,
+  "fact_coverage_rate": 0.0,
+  "critical_fact_coverage_rate": 0.0,
+  "context_tokens_estimated": 0,
+  "fact_bearing_text_tokens_estimated": 0,
+  "unmapped_context_tokens_estimated": 0,
+  "uncovered_fact_ids": [
+    "talk_limit",
+    "demo",
+    "sync_status",
+    "next_step",
+    "title_decision"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

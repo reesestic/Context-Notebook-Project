@@ -1,0 +1,62 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "present-1b55-b-c",
+  "task_id": "college_presentation_handoff_v1",
+  "condition": "notebook",
+  "protocol_mode": "controlled_retrieval",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "762874d2f1e3babee77ed9e445b75b70f0f2e5fce62ea4765cc53c45cb59b41f",
+  "memory_snapshot_sha256": "cc896c6a0299ed0118844598c8b2e93bba1780893fddd8986f768395aa7fe0c9",
+  "isolation": {
+    "run_root": "scaffolds/present-1b55-b-c",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": "notebook_db/notebook.db",
+    "repo_note": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 2,
+    "text_bytes": 812,
+    "available_text_tokens": 238,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199,
+        "estimated_text_tokens": 68
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+        "bytes": 613,
+        "estimated_text_tokens": 170
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 2,
+    "text_bytes": 812,
+    "available_text_tokens": 238,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "109cbe25cd48a22bf7e8b16d3654f8ddbabb22416648d40d1917fc53220e1a2f",
+        "bytes": 199,
+        "estimated_text_tokens": 68
+      },
+      {
+        "path": "team_brief.md",
+        "sha256": "23c2debc3ecde4c61c6a051e500e518f7a23a8689fd7caf455c218e648c5752b",
+        "bytes": 613,
+        "estimated_text_tokens": 170
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred."
+}

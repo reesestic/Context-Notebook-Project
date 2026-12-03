@@ -1,0 +1,74 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "college_coding_handoff_v1__notebook__controlled_retrieval",
+  "task_id": "college_coding_handoff_v1",
+  "condition": "notebook",
+  "protocol_mode": "controlled_retrieval",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "2717912958c5629e5d561ef88a37ea3543566087336ef9c187d27345b1238a8d",
+  "memory_snapshot_sha256": "955b936de6a1f677b9f736feecb71375d34ef4878de5c5fb6449319ca123292a",
+  "isolation": {
+    "run_root": "scaffolds/college_coding_handoff_v1__notebook__controlled_retrieval",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": "notebook_db/notebook.db",
+    "repo_note": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 3,
+    "text_bytes": 910,
+    "available_text_tokens": 338,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 3,
+    "text_bytes": 910,
+    "available_text_tokens": 338,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "README.md",
+        "sha256": "b8f966617d9b02b1a05758aebe5ea3b80fbd01d1194b616f7f51b593462cfa1a",
+        "bytes": 265,
+        "estimated_text_tokens": 88
+      },
+      {
+        "path": "studyboard.py",
+        "sha256": "f61084a2cc702f3548ecc75ec56d22d16efdf5ad312280ad23ccdc8905ff21a5",
+        "bytes": 510,
+        "estimated_text_tokens": 179
+      },
+      {
+        "path": "tasks.csv",
+        "sha256": "ab5654e8155aebe733a9c51e2e7381ccdccafc872b413e5cce806a91fb996177",
+        "bytes": 135,
+        "estimated_text_tokens": 71
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred."
+}

@@ -1,0 +1,62 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044829Z",
+  "run_id": "present-note",
+  "task_id": "college_presentation_handoff_v1",
+  "task_domain": "team_presentation",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "repo_note_full",
+  "context_budget_tokens": null,
+  "budget_overrun_tokens": null,
+  "requested_budget_honored": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 2,
+  "workspace_text_bytes": 812,
+  "context_sha256": "ca002cf7dcf897583e8722e9328555ac7bcd1420314eb31bbddc44166545f5b3",
+  "context_artifact": "runs/present-note/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": "ca002cf7dcf897583e8722e9328555ac7bcd1420314eb31bbddc44166545f5b3"
+  },
+  "facts": [
+    {
+      "id": "talk_limit",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "demo",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "sync_status",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "title_decision",
+      "critical": false,
+      "covered_in_context": true
+    }
+  ],
+  "facts_covered": 5,
+  "facts_total": 5,
+  "critical_facts_covered": 4,
+  "critical_facts_total": 4,
+  "fact_coverage_rate": 1.0,
+  "critical_fact_coverage_rate": 1.0,
+  "context_tokens_estimated": 159,
+  "fact_bearing_bullet_tokens_estimated": 107,
+  "unmapped_context_tokens_estimated": 52,
+  "uncovered_fact_ids": [],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

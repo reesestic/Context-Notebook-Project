@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-notebook.local/schemas/handoff-gold-v2.json",
+  "title": "Handoff v2 evaluator-only answer key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gold_id", "task_id", "facts", "checks", "output_files"],
+  "properties": {
+    "gold_id": {"type": "string"},
+    "task_id": {"type": "string"},
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "expected", "critical"],
+        "properties": {
+          "id": {"type": "string"},
+          "category": {"type": "string", "enum": ["constraint", "sourced_fact", "decision_rationale", "prior_attempt", "current_state", "next_step", "open_question", "stale_or_irrelevant"]},
+          "expected": {"type": "string"},
+          "accepted_patterns": {"type": "array", "items": {"type": "string"}},
+          "critical": {"type": "boolean"},
+          "answerable_from_handoff": {"type": "boolean"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "expected"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "enum": ["file_exists", "file_contains", "file_not_contains", "json_field_equals", "python_parses", "python_has_function"]},
+          "path": {"type": "string"},
+          "field": {"type": "string"},
+          "expected": {"type": "string"},
+          "critical": {"type": "boolean"}
+        }
+      }
+    },
+    "output_files": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "forbidden_claims": {"type": "array", "items": {"type": "string"}},
+    "cross_project_canaries": {"type": "array", "items": {"type": "string"}}
+  }
+}

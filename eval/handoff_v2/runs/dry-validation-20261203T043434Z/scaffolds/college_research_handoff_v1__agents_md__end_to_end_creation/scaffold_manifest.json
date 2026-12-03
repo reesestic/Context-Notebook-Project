@@ -1,0 +1,62 @@
+{
+  "record_type": "dry_fixture_scaffold",
+  "run_id": "college_research_handoff_v1__agents_md__end_to_end_creation",
+  "task_id": "college_research_handoff_v1",
+  "condition": "agents_md",
+  "protocol_mode": "end_to_end_creation",
+  "status": "dry_run_not_executed",
+  "code_sha": "389adc46c105bf683c821ecda7deae7a7eadd01d",
+  "task_definition_sha256": "81f5feb7bc48b42e6c83dd8e9c3c3fa90cb112e1b623cd751fe16a989fec9f30",
+  "memory_snapshot_sha256": null,
+  "isolation": {
+    "run_root": "scaffolds/college_research_handoff_v1__agents_md__end_to_end_creation",
+    "source_workspace": "source_workspace",
+    "target_workspace": "target_workspace",
+    "notebook_db": null,
+    "repo_note": null,
+    "fresh_client_sessions": false,
+    "exclusive_paths_verified": true
+  },
+  "source_fixture_manifest": {
+    "file_count": 2,
+    "text_bytes": 746,
+    "available_text_tokens": 210,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "target_fixture_manifest": {
+    "file_count": 2,
+    "text_bytes": 746,
+    "available_text_tokens": 210,
+    "tokenizer": "project-notebook-context-estimate/v1",
+    "files": [
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2",
+        "bytes": 398,
+        "estimated_text_tokens": 117
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7",
+        "bytes": 348,
+        "estimated_text_tokens": 93
+      }
+    ]
+  },
+  "live_model_calls": 0,
+  "note": "Fixture scaffold only. No agent session or performance measurement occurred."
+}

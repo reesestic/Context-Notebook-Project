@@ -1,0 +1,70 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044711Z",
+  "run_id": "code-nb1400",
+  "task_id": "college_coding_handoff_v1",
+  "task_domain": "college_coding",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "notebook_fixed_1400",
+  "context_budget_tokens": 1400,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 4,
+  "workspace_text_bytes": 1109,
+  "context_sha256": "c0cbedfd5b7f61ec6684bae9732ec875a4f4ef49444f40478564ffef7827079d",
+  "context_artifact": "runs/code-nb1400/context.txt",
+  "provenance": {
+    "database": "notebook_db/notebook.db",
+    "memory_sha256": "50a318c5b40209bcd3414553eaeee2c4fef1c2c823d7b9cee50f2554f2f8e502",
+    "context_builder_estimated_tokens": 244,
+    "omitted_sections": {},
+    "why_omitted": {}
+  },
+  "facts": [
+    {
+      "id": "storage_format",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "storage_reason",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "dependencies",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "report_filter",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "overdue_order",
+      "critical": true,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 5,
+  "facts_total": 6,
+  "critical_facts_covered": 5,
+  "critical_facts_total": 6,
+  "fact_coverage_rate": 0.8333333333333334,
+  "critical_fact_coverage_rate": 0.8333333333333334,
+  "context_tokens_estimated": 244,
+  "fact_bearing_bullet_tokens_estimated": 0,
+  "unmapped_context_tokens_estimated": 244,
+  "uncovered_fact_ids": [
+    "overdue_order"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}

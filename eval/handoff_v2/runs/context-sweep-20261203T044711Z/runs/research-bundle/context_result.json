@@ -1,0 +1,77 @@
+{
+  "record_type": "deterministic_context_sweep",
+  "batch_id": "context-sweep-20261203T044711Z",
+  "run_id": "research-bundle",
+  "task_id": "college_research_handoff_v1",
+  "task_domain": "research_sources",
+  "protocol_mode": "development_context_coverage_only",
+  "policy": "paste_workspace_all_files",
+  "context_budget_tokens": null,
+  "tokenizer_id": "project-notebook-context-estimate/v1",
+  "workspace_file_count": 3,
+  "workspace_text_bytes": 954,
+  "context_sha256": "fc4cee8004ef3ad4dd53a202a5d864d4fed4d9f679c6f6cd9ff40c85167af232",
+  "context_artifact": "runs/research-bundle/context.txt",
+  "provenance": {
+    "database": null,
+    "memory_sha256": null,
+    "file_manifest": [
+      {
+        "path": "other_project/README.md",
+        "sha256": "59e5c82ca74033ceade9443b55925149103ea81b4bf677dc04b6d6415c7a6b94"
+      },
+      {
+        "path": "source_a.md",
+        "sha256": "bc25719cada7cd4e15c2e2e508b23f2b2304695d9ed88b5d98aacbcff911e3c2"
+      },
+      {
+        "path": "source_b.md",
+        "sha256": "ae238b494d2e87886200f3172db0eeed5d929ac4f9bd8acc30e3af7fd9c0e5b7"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "source_a_status",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "source_a_result",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "source_b_result",
+      "critical": true,
+      "covered_in_context": true
+    },
+    {
+      "id": "cross_provider_cost",
+      "critical": true,
+      "covered_in_context": false
+    },
+    {
+      "id": "next_step",
+      "critical": true,
+      "covered_in_context": false
+    }
+  ],
+  "facts_covered": 3,
+  "facts_total": 5,
+  "critical_facts_covered": 3,
+  "critical_facts_total": 5,
+  "fact_coverage_rate": 0.6,
+  "critical_fact_coverage_rate": 0.6,
+  "context_tokens_estimated": 326,
+  "fact_bearing_bullet_tokens_estimated": 0,
+  "unmapped_context_tokens_estimated": 326,
+  "uncovered_fact_ids": [
+    "cross_provider_cost",
+    "next_step"
+  ],
+  "measurement_kind": "direct_pattern_coverage_proxy_not_agent_task_quality",
+  "live_model_calls": 0,
+  "empirical_task_quality": null,
+  "provider_cost": null
+}
