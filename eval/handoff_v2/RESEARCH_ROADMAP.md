@@ -201,11 +201,12 @@ The working folder is already a Git repository at baseline SHA
 this checkout detached from that remote and pointed only at their own
 destination. In Git setup step G1, the local `origin` URL was changed to
 `https://github.com/reesestic/Context-Notebook-Project.git`; the old URL is not
-configured as a remote, and `main` no longer tracks the old `origin/main` ref.
-This changes only local Git config and cannot change the friend's GitHub repo.
-The research folder remains untracked. An authenticated `git ls-remote` check
-returned no refs for the destination, so it appears to have no branches yet;
-no push was attempted.
+configured as a remote, old tracking references were cleared, and this does
+not change the friend's GitHub repo. The destination had no refs at the first
+inspection. In G2, the full `eval/handoff_v2/` folder, including synthetic
+dry-run databases and logs, was committed and pushed to the personal repo's
+`main` branch; the remote tip was verified. The current checkout tracks only
+the personal `origin/main`. See `ITERATION_LOG.jsonl` for the commit IDs.
 
 Changing the remote does **not** erase inherited commits. Decide before the
 first push whether to retain the copied commit ancestry (useful provenance and
